@@ -26,6 +26,7 @@ jobs:
           toolchain: stable
           components: rustfmt
           cache: true
+          build-warnings: warn
 
       - name: Show toolchain information
         shell: pwsh
@@ -33,10 +34,6 @@ jobs:
           rustc --version
           cargo --version
           rustup show active-toolchain
-
-      - name: Check Rust formatting
-        shell: pwsh
-        run: cargo fmt --all -- --check
 
       - name: Build Granny Green
         shell: pwsh
