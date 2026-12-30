@@ -28,7 +28,6 @@ This is an early prototype, not a finished game. Online co-op, destructible envi
 | D / Right Arrow | Accelerate |
 | A / Left Arrow | Brake |
 | Shift | Boost |
-| Esc | Quit |
 
 The character rolls forward automatically. Try jumping over the course obstacles and collecting the apples.
 
