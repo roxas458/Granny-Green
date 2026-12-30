@@ -142,7 +142,7 @@ pub fn setup_level(
     commands.spawn((
         DirectionalLight {
             illuminance: 12_000.0,
-            shadows_enabled: true,
+            shadow_maps_enabled: true,
             ..default()
         },
         Transform::from_rotation(Quat::from_euler(
