@@ -1,0 +1,90 @@
+name: Windows x64 Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Windows x64 Release
+    runs-on: windows-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7.0.1
+
+      - name: Install stable Rust
+        uses: actions-rust-lang/setup-rust-toolchain@v2
+        with:
+          toolchain: stable
+          components: rustfmt
+          cache: true
+
+      - name: Show toolchain information
+        shell: pwsh
+        run: |
+          rustc --version
+          cargo --version
+          rustup show active-toolchain
+
+      - name: Check Rust formatting
+        shell: pwsh
+        run: cargo fmt --all -- --check
+
+      - name: Build Granny Green
+        shell: pwsh
+        run: cargo build --release --target x86_64-pc-windows-msvc
+
+      - name: Package Windows ZIP
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          $targetDir = Join-Path $env:GITHUB_WORKSPACE "target\x86_64-pc-windows-msvc\release"
+          $exePath = Join-Path $targetDir "granny-green.exe"
+          if (-not (Test-Path $exePath)) {
+            throw "Build output not found: $exePath"
+          }
+
+          $staging = Join-Path $env:GITHUB_WORKSPACE "dist\Granny-Green-0.1.0-Windows-x64"
+          New-Item -ItemType Directory -Force -Path $staging | Out-Null
+
+          Copy-Item $exePath $staging
+          Copy-Item (Join-Path $env:GITHUB_WORKSPACE "README.md") $staging
+          Copy-Item (Join-Path $env:GITHUB_WORKSPACE "LICENSE") $staging
+
+          @"
+          Granny Green 0.1.0 — Windows x64
+
+          Run granny-green.exe to start the prototype.
+
+          Controls:
+            SPACE       Jump
+            A / LEFT    Brake
+            D / RIGHT   Accelerate
+            SHIFT       Boost
+
+          This is an early gameplay prototype. Online co-op and Android are not
+          included in this build yet.
+          "@ | Set-Content -Path (Join-Path $staging "HOW_TO_RUN.txt") -Encoding utf8
+
+          $zipPath = Join-Path $env:GITHUB_WORKSPACE "dist\Granny-Green-0.1.0-Windows-x64.zip"
+          New-Item -ItemType Directory -Force -Path (Split-Path $zipPath) | Out-Null
+          Compress-Archive -Path (Join-Path $staging "*") -DestinationPath $zipPath -Force
+
+          Get-Item $zipPath | Select-Object FullName, Length
+
+      - name: Upload Windows ZIP
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: Granny-Green-0.1.0-Windows-x64
+          path: dist/Granny-Green-0.1.0-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30

@@ -52,6 +52,14 @@ Useful checks:
     cargo fmt --check
     cargo check
 
+## Build with GitHub Actions
+
+The Windows x64 release package is built manually. Open the repository's **Actions** tab, select **Windows x64 Build**, click **Run workflow**, and start the workflow on `main`.
+
+When the run succeeds, open that run and download the `Granny-Green-0.1.0-Windows-x64` artifact. The ZIP contains the executable, README, MIT license, and quick-start instructions.
+
+The workflow runs only on `workflow_dispatch`; pushes and pull requests do not start builds automatically.
+
 ## Technology
 
 - **Bevy 0.20.1** — rendering, ECS, input, audio, and application framework.
