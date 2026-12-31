@@ -2,7 +2,7 @@ use avian3d::prelude::{Collider, LinearVelocity, LockedAxes, RigidBody};
 use bevy::prelude::*;
 
 use super::components::{
-    GameEntity, GrannyVisualRoot, Skater, SkatingLimb, WheelVisual,
+    GameEntity, GameProgress, GrannyVisualRoot, Skater, SkatingLimb, WheelVisual,
 };
 
 pub fn spawn_player(
@@ -469,7 +469,11 @@ pub fn spin_wheels(
 pub fn animate_granny(
     time: Res<Time>,
     player_query: Query<(&Transform, &LinearVelocity), With<Skater>>,
-    mut visual_roots: Query<&mut Transform, (With<GrannyVisualRoot>, Without<Skater>)>,
+    progress: Res<GameProgress>,
+    mut visual_roots: Query<
+        (&mut Transform, &mut Visibility),
+        (With<GrannyVisualRoot>, Without<Skater>),
+    >,
     mut limbs: Query<(&mut Transform, &SkatingLimb), Without<GrannyVisualRoot>>,
 ) {
     let Some((player_transform, velocity)) = player_query.iter().next() else {
@@ -480,7 +484,7 @@ pub fn animate_granny(
     let airborne = player_transform.translation.y > 0.86;
     let seconds = time.elapsed_secs();
 
-    for mut root in &mut visual_roots {
+    for (mut root, mut visibility) in &mut visual_roots {
         root.translation.y = -0.69
             + if airborne {
                 -0.035
@@ -490,6 +494,14 @@ pub fn animate_granny(
         root.rotation = Quat::from_rotation_z(
             if airborne { -0.10 } else { -0.025 * moving },
         );
+
+        *visibility = if progress.invulnerable_timer > 0.0
+            && (seconds * 17.0).sin() > 0.0
+        {
+            Visibility::Hidden
+        } else {
+            Visibility::Inherited
+        };
     }
 
     for (mut transform, limb) in &mut limbs {
