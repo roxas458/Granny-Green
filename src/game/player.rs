@@ -115,6 +115,9 @@ pub fn spawn_granny_visuals(
     let boot_sole_mesh = meshes.add(Cuboid::new(0.57, 0.06, 0.35));
     let scarf_tail_mesh = meshes.add(Cuboid::new(0.22, 0.52, 0.12));
     let coat_stitch_mesh = meshes.add(Cuboid::new(0.035, 0.48, 0.035));
+    let glasses_bridge_mesh = meshes.add(Cuboid::new(0.06, 0.035, 0.08));
+    let coat_hem_mesh = meshes.add(Cuboid::new(0.06, 0.06, 0.72));
+    let apron_trim_mesh = meshes.add(Cuboid::new(0.06, 0.035, 0.32));
 
     commands.entity(parent_entity).with_children(|container| {
         container
@@ -326,7 +329,7 @@ pub fn spawn_granny_visuals(
                     ));
                 }
                 parent.spawn((
-                    Mesh3d(Cuboid::new(0.06, 0.035, 0.08)),
+                    Mesh3d(glasses_bridge_mesh.clone()),
                     MeshMaterial3d(glasses.clone()),
                     Transform::from_xyz(0.405, 2.03, 0.0),
                 ));
@@ -359,12 +362,12 @@ pub fn spawn_granny_visuals(
                 ));
                 // A little coat hem and apron trim add readable silhouettes.
                 parent.spawn((
-                    Mesh3d(Cuboid::new(0.06, 0.06, 0.72)),
+                    Mesh3d(coat_hem_mesh.clone()),
                     MeshMaterial3d(coat_dark.clone()),
                     Transform::from_xyz(-0.02, 0.70, 0.0),
                 ));
                 parent.spawn((
-                    Mesh3d(Cuboid::new(0.06, 0.035, 0.32)),
+                    Mesh3d(apron_trim_mesh.clone()),
                     MeshMaterial3d(button_gold.clone()),
                     Transform::from_xyz(0.37, 0.98, 0.0),
                 ));
