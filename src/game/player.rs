@@ -103,7 +103,13 @@ pub fn spawn_granny_visuals(
     let boot_sole_mesh = meshes.add(Cuboid::new(0.57, 0.06, 0.35));
     let scarf_tail_mesh = meshes.add(Cuboid::new(0.22, 0.52, 0.12));
 
-    commands.entity(parent_entity).with_children(|parent| {
+    commands.entity(parent_entity).with_children(|container| {
+        container
+            .spawn((
+                Transform::from_xyz(0.0, -1.0, 0.0),
+                Visibility::default(),
+            ))
+            .with_children(|parent| {
         parent.spawn((
             Mesh3d(skirt_mesh.clone()),
             MeshMaterial3d(skirt_material.clone()),
@@ -288,6 +294,7 @@ pub fn spawn_granny_visuals(
             Transform::from_xyz(-0.33, 1.42, 0.02)
                 .with_rotation(Quat::from_rotation_z(-0.24)),
         ));
+            });
     });
 }
 

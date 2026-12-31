@@ -140,7 +140,7 @@ pub fn spawn_menu_scene(
     let granny = commands
         .spawn((
             Name::new("Granny Green — Menu Character"),
-            Transform::from_xyz(2.45, 0.55, 0.28)
+            Transform::from_xyz(2.45, 1.41, 0.28)
                 .with_rotation(Quat::from_rotation_y(-0.12)),
             Visibility::default(),
             MenuEntity,
