@@ -14,7 +14,7 @@ pub fn spawn_hud(mut commands: Commands) {
     ));
 
     commands.spawn((
-        Text::new("ENDLESS ORCHARD\nDISTANCE  0 m     SCORE  0\nAPPLES  0     HEARTS  ♥ ♥ ♥"),
+        Text::new("ENDLESS ORCHARD\nDISTANCE  0 m     SCORE  0\nAPPLES  0     LIVES  3/3"),
         TextFont {
             font_size: FontSize::Px(19.0),
             ..default()
