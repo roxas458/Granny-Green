@@ -63,6 +63,7 @@ pub fn setup_level(
 ) {
     progress.begin_run();
     runtime.next_chunk_index = 3;
+    runtime.world_offset = 0.0;
 
     let assets = CourseAssets {
         ground_mesh: meshes.add(Cuboid::new(CHUNK_LENGTH, 0.48, 42.0)),
@@ -169,18 +170,52 @@ pub fn setup_level(
 
 pub fn stream_course(
     mut commands: Commands,
-    player_query: Query<&Transform, With<Skater>>,
+    mut player_query: Query<
+        &mut Transform,
+        (With<Skater>, Without<CourseChunk>, Without<Camera3d>),
+    >,
     mut runtime: ResMut<CourseRuntime>,
     assets: Res<CourseAssets>,
-    chunks: Query<(Entity, &CourseChunk)>,
+    mut chunks: Query<
+        (Entity, &mut CourseChunk, &mut Transform),
+        (Without<Skater>, Without<Camera3d>),
+    >,
+    mut camera_query: Query<
+        &mut Transform,
+        (With<Camera3d>, Without<Skater>, Without<CourseChunk>),
+    >,
     mut progress: ResMut<GameProgress>,
 ) {
-    let Some(player) = player_query.iter().next() else {
+    let Ok(mut player_transform) = player_query.single_mut() else {
         return;
     };
 
-    let player_x = player.translation.x.max(0.0);
-    let distance = player_x.floor();
+    let mut player_x = player_transform.translation.x.max(0.0);
+
+    // Keep world-space coordinates close to the origin during very long runs.
+    // The logical distance and chunk indices remain continuous after rebasing.
+    if player_x > 1_024.0 {
+        let chunks_to_shift = (player_x / CHUNK_LENGTH).floor() as i64 - 4;
+        if chunks_to_shift > 0 {
+            let offset = chunks_to_shift as f32 * CHUNK_LENGTH;
+            player_transform.translation.x -= offset;
+            player_x -= offset;
+
+            for mut camera_transform in &mut camera_query {
+                camera_transform.translation.x -= offset;
+            }
+
+            for (_, mut chunk, mut transform) in &mut chunks {
+                transform.translation.x -= offset;
+                chunk.index -= chunks_to_shift;
+            }
+
+            runtime.next_chunk_index -= chunks_to_shift;
+            runtime.world_offset += offset;
+        }
+    }
+
+    let distance = runtime.world_offset + player_x.floor();
     if progress.distance != distance {
         progress.distance = distance;
         progress.score = (progress.distance as u32).saturating_mul(10)
@@ -195,7 +230,7 @@ pub fn stream_course(
     }
 
     let remove_before = player_x - KEEP_BEHIND;
-    for (entity, chunk) in &chunks {
+    for (entity, chunk, _) in &mut chunks {
         let chunk_end = chunk.index as f32 * CHUNK_LENGTH + CHUNK_LENGTH * 0.5;
         if chunk_end < remove_before {
             commands.entity(entity).despawn();
