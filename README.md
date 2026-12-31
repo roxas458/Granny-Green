@@ -6,7 +6,7 @@ Built with **Rust + Bevy + Avian3D**. Development starts on **Windows x64**, wit
 
 > Granny Green is an independent project. It does not use Granny Smith's characters, levels, artwork, audio, or other proprietary assets.
 
-## Current milestone — 0.2.0 Visual Refresh
+## Current milestone — 0.2.1 Compatibility & Diagnostics
 
 - Polished title screen with a 3D orchard diorama and original Granny Green character.
 - Start Game and Quit buttons, with a dedicated controls panel.
@@ -15,7 +15,9 @@ Built with **Rust + Bevy + Avian3D**. Development starts on **Windows x64**, wit
 - Directional sunlight, shadow maps, ambient light, distance fog, and filmic tonemapping.
 - Improved gameplay HUD and apple counter.
 - Reduced Bevy feature selection: 3D + UI only, without unused Bevy 2D and audio profiles.
-- Release binary configured for symbol stripping and full LTO.
+- Compatibility pass: 1280×720 startup window, no forced 4× MSAA, and no point-light shadow map in the title scene.
+- Windows diagnostic console enabled; Rust panic details are also written to `granny-green-crash.log` beside the executable.
+- The downloadable Actions artifact contains the game files directly and needs only one extraction.
 
 This remains an early visual/gameplay prototype. Character skeletal animation, breakable props, rope/grab mechanics, full campaign progression, online co-op, and Android are still planned.
 
@@ -47,7 +49,7 @@ For an optimized build, use: cargo run --release
 
 Open the repository's **Actions** tab, select **Windows x64 Build**, click **Run workflow**, and start it on main.
 
-When the run succeeds, download the **Granny-Green-0.2.0-Windows-x64** artifact from that workflow run. The ZIP contains the executable, README, MIT license, and quick-start instructions.
+When the run succeeds, download the **Granny-Green-0.2.1-Windows-x64** artifact and extract it once. Run `Run Granny Green.bat` to keep startup output visible. If the game closes, send `granny-green-crash.log` and the console error.
 
 The workflow runs only on workflow_dispatch; pushes do not start builds automatically.
 
