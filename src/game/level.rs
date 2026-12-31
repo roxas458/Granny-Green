@@ -64,10 +64,10 @@ pub fn setup_level(
     runtime.next_chunk_index = 3;
 
     let assets = CourseAssets {
-        ground_mesh: meshes.add(Cuboid::new(CHUNK_LENGTH + 1.0, 0.5, 42.0)),
-        road_mesh: meshes.add(Cuboid::new(CHUNK_LENGTH + 1.0, 0.10, ROAD_WIDTH)),
-        edge_mesh: meshes.add(Cuboid::new(CHUNK_LENGTH + 1.0, 0.10, 0.16)),
-        dash_mesh: meshes.add(Cuboid::new(2.4, 0.025, 0.11)),
+        ground_mesh: meshes.add(Cuboid::new(CHUNK_LENGTH, 0.48, 42.0)),
+        road_mesh: meshes.add(Cuboid::new(CHUNK_LENGTH, 0.04, ROAD_WIDTH)),
+        edge_mesh: meshes.add(Cuboid::new(CHUNK_LENGTH, 0.04, 0.16)),
+        dash_mesh: meshes.add(Cuboid::new(2.4, 0.015, 0.11)),
         hill_mesh: meshes.add(Sphere::new(1.0).mesh().uv(20, 14)),
         trunk_mesh: meshes.add(Cylinder::new(0.24, 2.65)),
         canopy_mesh: meshes.add(Sphere::new(1.0).mesh().uv(20, 14)),
@@ -207,21 +207,21 @@ fn spawn_course_chunk(commands: &mut Commands, assets: &CourseAssets, index: i64
     let start = center - CHUNK_LENGTH * 0.5;
     let theme = index.rem_euclid(3);
 
-    // Every segment overlaps its neighbours slightly, so seams never expose a gap.
+    // Segment meshes meet edge-to-edge. Coplanar overlaps caused visible z-fighting.
     commands.spawn((
         Name::new(format!("Endless ground chunk {index}")),
         Mesh3d(assets.ground_mesh.clone()),
         MeshMaterial3d(assets.ground.clone()),
-        Transform::from_xyz(center, -0.25, 0.0),
+        Transform::from_xyz(center, -0.26, 0.0),
         RigidBody::Static,
-        Collider::cuboid(CHUNK_LENGTH + 1.0, 0.5, 42.0),
+        Collider::cuboid(CHUNK_LENGTH, 0.5, 42.0),
         GameEntity,
         CourseChunk { index },
     ));
     commands.spawn((
         Mesh3d(assets.road_mesh.clone()),
         MeshMaterial3d(assets.road.clone()),
-        Transform::from_xyz(center, 0.055, 0.0),
+        Transform::from_xyz(center, -0.02, 0.0),
         GameEntity,
         CourseChunk { index },
     ));
@@ -230,7 +230,7 @@ fn spawn_course_chunk(commands: &mut Commands, assets: &CourseAssets, index: i64
         commands.spawn((
             Mesh3d(assets.edge_mesh.clone()),
             MeshMaterial3d(assets.road_edge.clone()),
-            Transform::from_xyz(center, 0.12, z),
+            Transform::from_xyz(center, 0.03, z),
             GameEntity,
             CourseChunk { index },
         ));
@@ -239,7 +239,7 @@ fn spawn_course_chunk(commands: &mut Commands, assets: &CourseAssets, index: i64
         commands.spawn((
             Mesh3d(assets.dash_mesh.clone()),
             MeshMaterial3d(assets.dash.clone()),
-            Transform::from_xyz(x, 0.12, 0.0),
+            Transform::from_xyz(x, 0.02, 0.0),
             GameEntity,
             CourseChunk { index },
         ));
