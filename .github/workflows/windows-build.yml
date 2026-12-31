@@ -50,7 +50,7 @@ jobs:
             throw "Build output not found: $exePath"
           }
 
-          $staging = Join-Path $env:GITHUB_WORKSPACE "dist\Granny-Green-0.3.0-Windows-x64"
+          $staging = Join-Path $env:GITHUB_WORKSPACE "dist\Granny-Green-0.4.0-Windows-x64"
           New-Item -ItemType Directory -Force -Path $staging | Out-Null
 
           Copy-Item $exePath $staging
@@ -67,7 +67,7 @@ jobs:
           ) | Set-Content -Path (Join-Path $staging "Run Granny Green.bat") -Encoding ascii
 
           @(
-            "Granny Green 0.3.0 — Windows x64"
+            "Granny Green 0.4.0 — Windows x64"
             ""
             "Extract this artifact once. Run Run Granny Green.bat to start the prototype and keep diagnostic output visible."
             ""
@@ -78,6 +78,9 @@ jobs:
             "  A / LEFT    Brake"
             "  D / RIGHT   Accelerate"
             "  SHIFT       Boost"
+            ""
+            "Best score: granny-green-record.txt (created beside the EXE)."
+            "Settings: granny-green-settings.ini (created beside the EXE)."
             ""
             "If the game closes, keep the console message and send granny-green-crash.log."
             ""
@@ -90,7 +93,7 @@ jobs:
       - name: Upload Windows game files
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: Granny-Green-0.3.0-Windows-x64
-          path: dist/Granny-Green-0.3.0-Windows-x64/*
+          name: Granny-Green-0.4.0-Windows-x64
+          path: dist/Granny-Green-0.4.0-Windows-x64/*
           if-no-files-found: error
           retention-days: 30
