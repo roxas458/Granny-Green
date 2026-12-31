@@ -9,7 +9,7 @@ Built with **Rust + Bevy + Avian3D**. The first release target is **Windows x64*
 ## Current milestone — 0.3.0 Endless Orchard & Gameplay Polish
 
 - **Endless course streaming:** the road is generated in connected 48-metre segments ahead of the skater. Segments far behind are removed, so the course does not stop at a fixed end and scene memory stays bounded.
-- **Procedural orchard variety:** changing tree layouts, rolling hills, fence lines, flower beds, clouds, apple trails and lane-based crate obstacles.
+- **Procedural orchard variety:** changing tree layouts, rolling hills, fence lines, flower beds, clouds, apple trails, lane-based crate obstacles and rare barn/windmill landmarks.
 - **Expanded skating controls:** move between lanes, accelerate, brake, boost and jump.
 - **More forgiving jumping:** jump buffering and a short coyote-time window make edge jumps and quick reactions feel more consistent.
 - **Character polish:** a more detailed original Granny Green with silver curls, bun, spectacles, expressive face, earrings, scarf, coat trim, apron, gloves, boots and four roller wheels.
