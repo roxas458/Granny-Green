@@ -2,7 +2,7 @@ use avian3d::prelude::{Collider, RigidBody};
 use bevy::prelude::*;
 
 use super::components::{
-    Apple, CourseChunk, CourseRuntime, GameEntity, GameProgress, GameSettings, Skater,
+    Apple, CourseChunk, CourseRuntime, GameEntity, GameProgress, GameSettings, Hazard, Skater,
 };
 
 const CHUNK_LENGTH: f32 = 48.0;
@@ -60,8 +60,7 @@ pub fn setup_level(
     mut runtime: ResMut<CourseRuntime>,
     settings: Res<GameSettings>,
 ) {
-    progress.apples = 0;
-    progress.distance = 0.0;
+    progress.begin_run();
     runtime.next_chunk_index = 3;
 
     let assets = CourseAssets {
@@ -175,6 +174,8 @@ pub fn stream_course(
     let distance = player_x.floor();
     if progress.distance != distance {
         progress.distance = distance;
+        progress.score = (progress.distance as u32).saturating_mul(10)
+            .saturating_add(progress.apples.saturating_mul(100));
     }
 
     while (runtime.next_chunk_index as f32 * CHUNK_LENGTH) - CHUNK_LENGTH * 0.5
@@ -319,8 +320,7 @@ fn spawn_course_chunk(commands: &mut Commands, assets: &CourseAssets, index: i64
                 Name::new("Orchard crate obstacle"),
                 Transform::from_xyz(start + 32.0, 0.58, lane),
                 Visibility::default(),
-                RigidBody::Static,
-                Collider::cuboid(1.15, 1.15, 1.15),
+                Hazard,
                 GameEntity,
                 CourseChunk { index },
             ))
@@ -605,7 +605,9 @@ pub fn collect_apples(
     for (entity, apple_transform) in &apple_query {
         if pickup_origin.distance_squared(apple_transform.translation) < 1.15 * 1.15 {
             commands.entity(entity).despawn();
-            progress.apples += 1;
+            progress.apples = progress.apples.saturating_add(1);
+            progress.score = (progress.distance as u32).saturating_mul(10)
+                .saturating_add(progress.apples.saturating_mul(100));
         }
     }
 }
