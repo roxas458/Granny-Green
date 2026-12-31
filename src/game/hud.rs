@@ -14,9 +14,9 @@ pub fn spawn_hud(mut commands: Commands) {
     ));
 
     commands.spawn((
-        Text::new("ENDLESS ORCHARD\nDISTANCE  0 m     APPLES  0"),
+        Text::new("ENDLESS ORCHARD\nDISTANCE  0 m     SCORE  0\nAPPLES  0     HEARTS  ♥ ♥ ♥"),
         TextFont {
-            font_size: FontSize::Px(20.0),
+            font_size: FontSize::Px(19.0),
             ..default()
         },
         TextColor(Color::srgb(0.10, 0.17, 0.10)),
@@ -25,10 +25,12 @@ pub fn spawn_hud(mut commands: Commands) {
             top: px(20.0),
             left: px(22.0),
             padding: UiRect::axes(px(18.0), px(13.0)),
+            border: UiRect::all(px(1.0)),
             border_radius: BorderRadius::all(px(14.0)),
             ..default()
         },
-        BackgroundColor(Color::srgba(0.98, 0.96, 0.84, 0.90)),
+        BorderColor::all(Color::srgba(0.38, 0.48, 0.25, 0.25)),
+        BackgroundColor(Color::srgba(0.98, 0.96, 0.84, 0.93)),
         HudText,
         GameEntity,
     ));
@@ -48,8 +50,28 @@ pub fn spawn_hud(mut commands: Commands) {
             border_radius: BorderRadius::all(px(10.0)),
             ..default()
         },
-        BackgroundColor(Color::srgba(0.04, 0.12, 0.065, 0.80)),
+        BackgroundColor(Color::srgba(0.04, 0.12, 0.065, 0.82)),
         ControlsHint,
+        GameEntity,
+    ));
+
+    commands.spawn((
+        Text::new("NEW BEST!"),
+        TextFont {
+            font_size: FontSize::Px(16.0),
+            ..default()
+        },
+        TextColor(Color::srgb(0.99, 0.75, 0.20)),
+        Node {
+            position_type: PositionType::Absolute,
+            top: px(24.0),
+            right: px(28.0),
+            padding: UiRect::all(px(10.0)),
+            border_radius: BorderRadius::all(px(10.0)),
+            display: Display::None,
+            ..default()
+        },
+        BackgroundColor(Color::srgba(0.04, 0.12, 0.065, 0.82)),
         GameEntity,
     ));
 }
@@ -62,10 +84,18 @@ pub fn update_hud(
 ) {
     if progress.is_changed() {
         for mut text in &mut hud {
+            let hearts = match progress.lives {
+                3 => "♥ ♥ ♥",
+                2 => "♥ ♥",
+                1 => "♥",
+                _ => "—",
+            };
             text.0 = format!(
-                "ENDLESS ORCHARD\nDISTANCE  {} m     APPLES  {}",
+                "ENDLESS ORCHARD\nDISTANCE  {} m     SCORE  {}\nAPPLES  {}     HEARTS  {}",
                 progress.distance as u32,
-                progress.apples
+                progress.score,
+                progress.apples,
+                hearts
             );
         }
     }
