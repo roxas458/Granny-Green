@@ -65,7 +65,7 @@ fn main() {
             (spawn_menu_scene, spawn_results_ui),
         )
         .add_systems(OnExit(GameMode::Results), cleanup_menu)
-        .add_systems(Update, apply_graphics_settings)
+        .add_systems(Update, (apply_graphics_settings, save_game_settings))
         .add_systems(
             Update,
             (animate_menu_scene, update_menu_button_styles).run_if(in_state(GameMode::Menu)),
@@ -103,8 +103,10 @@ fn main() {
 fn return_to_menu(
     keyboard: Res<ButtonInput<KeyCode>>,
     mut next_mode: ResMut<NextState<GameMode>>,
+    mut progress: ResMut<GameProgress>,
 ) {
     if keyboard.just_pressed(KeyCode::Escape) {
+        progress.finish_run();
         next_mode.set(GameMode::Menu);
     }
 }
@@ -115,6 +117,12 @@ fn return_from_settings(
 ) {
     if keyboard.just_pressed(KeyCode::Escape) {
         next_mode.set(GameMode::Menu);
+    }
+}
+
+fn save_game_settings(settings: Res<GameSettings>) {
+    if settings.is_changed() {
+        settings.save();
     }
 }
 
