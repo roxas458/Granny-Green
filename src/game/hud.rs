@@ -75,13 +75,14 @@ pub fn update_hud(
         }
     }
 
-    if settings.is_changed() {
-        for mut node in &mut hints {
-            node.display = if settings.show_controls {
-                Display::Flex
-            } else {
-                Display::None
-            };
+    let target_display = if settings.show_controls {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    for mut node in &mut hints {
+        if node.display != target_display {
+            node.display = target_display;
         }
     }
 }
