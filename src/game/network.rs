@@ -84,7 +84,7 @@ pub fn install_network(app: &mut App, session: &CoopSession) -> Result<(), Box<d
                 current_time,
                 max_clients: 1,
                 protocol_id: PROTOCOL_ID,
-                public_addresses: vec![bind_addr],
+                public_addresses: vec![session.address.ok_or("Missing advertised host IP")?],
                 authentication: ServerAuthentication::Unsecure,
             };
             let transport = NetcodeServerTransport::new(server_config, socket)?;
