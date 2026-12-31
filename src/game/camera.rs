@@ -9,7 +9,7 @@ pub fn spawn_camera(mut commands: Commands) {
     commands.spawn((
         Camera3d::default(),
         Projection::Orthographic(OrthographicProjection {
-            scale: 0.018,
+            scaling_mode: ScalingMode::FixedVertical { viewport_height: 13.0 },
             ..OrthographicProjection::default_3d()
         }),
         Msaa::Sample4,
