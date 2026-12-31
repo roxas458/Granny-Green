@@ -86,10 +86,14 @@ fn install_panic_log() {
         .unwrap_or_else(|| PathBuf::from("granny-green-crash.log"));
 
     std::panic::set_hook(Box::new(move |panic_info| {
+        let report = format!(
+            "=== Granny Green panic ===\n{panic_info}\n\nBacktrace:\n{}",
+            Backtrace::force_capture()
+        );
+        eprintln!("{report}");
+
         if let Ok(mut file) = OpenOptions::new().create(true).append(true).open(&log_path) {
-            let _ = writeln!(file, "=== Granny Green panic ===");
-            let _ = writeln!(file, "{panic_info}");
-            let _ = writeln!(file, "Backtrace:\n{}", Backtrace::force_capture());
+            let _ = writeln!(file, "{report}");
         }
     }));
 }
