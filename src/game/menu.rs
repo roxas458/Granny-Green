@@ -282,7 +282,7 @@ pub fn spawn_menu_scene(
     }
 }
 
-pub fn spawn_menu_ui(mut commands: Commands) {
+pub fn spawn_menu_ui(mut commands: Commands, progress: Res<GameProgress>) {
     commands.spawn((Camera2d, Camera { order: 1, clear_color: ClearColorConfig::None, ..default() }, MenuEntity));
 
     commands.spawn((
@@ -367,6 +367,28 @@ pub fn spawn_menu_ui(mut commands: Commands) {
                             ..default()
                         },
                         TextColor(Color::srgb(0.80, 0.86, 0.76)),
+                    ),
+                    (
+                        Node {
+                            padding: UiRect::all(px(14.0)),
+                            flex_direction: FlexDirection::Column,
+                            row_gap: px(7.0),
+                            border_radius: BorderRadius::all(px(15.0)),
+                            ..default()
+                        },
+                        BackgroundColor(Color::srgba(0.88, 0.94, 0.77, 0.07)),
+                        children![
+                            (
+                                Text::new(format!("PERSONAL BEST  {}", progress.best_score)),
+                                TextFont { font_size: FontSize::Px(14.0), ..default() },
+                                TextColor(GOLD),
+                            ),
+                            (
+                                Text::new("SPACE  JUMP     W / S  CHANGE LANE\nA  BRAKE     D  ACCELERATE     SHIFT  BOOST"),
+                                TextFont { font_size: FontSize::Px(12.0), ..default() },
+                                TextColor(Color::srgb(0.86, 0.90, 0.80)),
+                            ),
+                        ],
                     ),
                     (
                         Node {
