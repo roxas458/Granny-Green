@@ -79,7 +79,6 @@ fn return_to_menu(
     }
 }
 
-
 fn install_panic_log() {
     let log_path = std::env::current_exe()
         .ok()
@@ -90,7 +89,7 @@ fn install_panic_log() {
         if let Ok(mut file) = OpenOptions::new().create(true).append(true).open(&log_path) {
             let _ = writeln!(file, "=== Granny Green panic ===");
             let _ = writeln!(file, "{panic_info}");
-            let _ = writeln!(file, "Backtrace:\\n{}", Backtrace::force_capture());
+            let _ = writeln!(file, "Backtrace:\n{}", Backtrace::force_capture());
         }
     }));
 }
