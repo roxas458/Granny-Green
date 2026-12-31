@@ -1,24 +1,28 @@
 # Granny Green
 
-**Granny Green** is an original 3D roller-skating adventure. Race through a countryside orchard, dodge obstacles, switch lanes, jump for apples and see how far the road takes you.
+**Granny Green** is an original 3D roller-skating arcade game. Race through an endless countryside orchard, change lanes, jump over crates, collect apples and beat your personal best.
 
-Built with **Rust + Bevy + Avian3D**. The first release target is **Windows x64**. Android and cooperative play remain future development goals.
+Built with **Rust + Bevy + Avian3D**. The first release target is **Windows x64**. Cooperative play and Android remain future development goals.
 
 > Granny Green is an independent project. It does not use Granny Smith's characters, levels, artwork, audio, or other proprietary assets.
 
-## Current milestone — 0.3.0 Endless Orchard & Gameplay Polish
+## Current milestone — 0.4.0 Endless Arcade & Visual Stabilization
 
-- **Endless course streaming:** the road is generated in connected 48-metre segments ahead of the skater. Segments far behind are removed, so the course does not stop at a fixed end and scene memory stays bounded.
-- **Procedural orchard variety:** changing tree layouts, rolling hills, fence lines, flower beds, clouds, apple trails, lane-based crate obstacles and rare barn/windmill landmarks.
-- **Expanded skating controls:** move between lanes, accelerate, brake, boost and jump.
-- **More forgiving jumping:** jump buffering and a short coyote-time window make edge jumps and quick reactions feel more consistent.
-- **Character polish:** a more detailed original Granny Green with silver curls, bun, spectacles, expressive face, earrings, scarf, coat trim, apron, gloves, boots and four roller wheels.
-- **Character motion:** skating limb swing, wheel spin, body lean and a small movement bob.
-- **Settings screen:** switch shadow quality, smooth/direct camera follow and control-hint visibility. Changes apply while playing.
-- **Endless-run HUD:** live distance and collected apple count.
-- **Manual Windows packaging:** the ZIP contains the EXE, README, license, launcher and quick-start notes.
+- **Endless course streaming:** the road is generated in connected 48-metre chunks ahead of the skater. Old chunks are removed behind the player.
+- **Long-run precision:** the local world origin is periodically rebased, preserving cumulative distance while preventing very large floating-point coordinates from causing camera and geometry jitter.
+- **No coplanar chunk overlap:** ground and road meshes meet edge-to-edge instead of overlapping, removing a source of z-fighting and flickering at segment seams.
+- **Visual stability:** 2.5D orthographic gameplay camera, 4× MSAA, deband dithering, tuned cascade shadow distances and shadow bias.
+- **Living orchard:** changing tree layouts, rolling hills, fence lines, flower beds, clouds, apple trails, barn and windmill landmarks. Windmill rotors animate.
+- **Obstacle patterns:** safe stretches, central crates, side-lane crates and alternating obstacles. Obstacles can be avoided by lane changes or jumped over.
+- **Skating controls:** automatic forward movement, acceleration, braking, boost, lane movement and jumping.
+- **More forgiving movement:** jump buffering, coyote time, gradual speed progression and short invulnerability after a hit.
+- **Complete endless-run loop:** three lives, obstacle hits, apple collection, score, results screen, retry and return-to-menu flow.
+- **Persistent records:** the best score is stored in granny-green-record.txt beside the executable.
+- **Persistent settings:** shadows, camera follow, control hints and anti-aliasing are saved in granny-green-settings.ini.
+- **Character animation:** detailed original Granny Green with silver curls, spectacles, expressive face, scarf, coat trim, apron, boots and roller wheels, plus skating motion and hit feedback.
+- **In-run HUD:** live distance, score, apples and remaining lives.
 
-This is a more complete endless-run prototype, not yet a finished commercial game. It still needs hands-on playtesting and tuning. Full skeletal animation, sound and music, save data, campaign objectives, breakable props, co-op and Android are not implemented yet.
+This is now a self-contained playable endless-arcade prototype with a start-to-results game loop. It is not yet a full commercial release: sound/music, authored campaign levels, breakable props, full skeletal animation, online co-op and Android are still planned.
 
 ## Controls
 
@@ -29,19 +33,20 @@ This is a more complete endless-run prototype, not yet a finished commercial gam
 | D / Right Arrow | Accelerate |
 | A / Left Arrow | Brake |
 | Shift | Boost |
-| Esc | Return to menu |
+| Esc | End the current run and return to menu |
 
-The skater rolls forward automatically. Use lane movement to avoid crates and line up with apple trails.
+The skater rolls forward automatically. Switch lanes to avoid crates and collect apple trails. You have three lives per run.
 
 ## Settings
 
 Open **Settings** from the main menu:
 
-- **Shadows:** High or Low. Low disables directional-light shadow maps.
+- **Shadows:** High or Low. Low disables directional-light shadow maps and reduces shadow-map resolution.
 - **Camera:** Smooth follow or direct follow.
 - **Control hints:** show or hide the on-screen control guide.
+- **Anti-aliasing:** 4× MSAA or Off.
 
-These options are applied immediately. The current build does not yet include audio settings because sound and music are not integrated.
+Settings are applied immediately and stored in granny-green-settings.ini beside the executable. The best score is stored in granny-green-record.txt.
 
 ## Build on Windows
 
@@ -53,23 +58,21 @@ Requirements:
 
 Run with Cargo:
 
-```powershell
-cargo run
-```
+    cargo run
 
 For an optimized build:
 
-```powershell
-cargo run --release
-```
+    cargo run --release
 
 ## Manual Windows build
 
-Open the repository's **Actions** tab, select **Windows x64 Build**, click **Run workflow**, and start it on `main`.
+Open the repository's **Actions** tab, select **Windows x64 Build**, click **Run workflow**, and start it on main.
 
-When the run succeeds, download the **Granny-Green-0.3.0-Windows-x64** artifact and extract it once. Run `Run Granny Green.bat` to keep startup output visible. If the game closes, send `granny-green-crash.log` and the console error.
+When the run succeeds, download the **Granny-Green-0.4.0-Windows-x64** artifact and extract it once. Run **Run Granny Green.bat** to keep startup output visible. The record and settings files are created beside the EXE when the game writes them.
 
-The workflow runs only on `workflow_dispatch`; pushes do not start builds automatically.
+If the game closes, send granny-green-crash.log and the console error.
+
+The workflow runs only on workflow_dispatch; pushes do not start builds automatically.
 
 ## Technology
 
@@ -79,8 +82,8 @@ The workflow runs only on `workflow_dispatch`; pushes do not start builds automa
 
 ## Roadmap
 
-See [docs/ROADMAP.md](docs/ROADMAP.md).
+See docs/ROADMAP.md.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See LICENSE.
