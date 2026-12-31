@@ -37,11 +37,17 @@ pub struct CoopSession {
 impl CoopSession {
     pub fn from_args() -> Result<Self, String> {
         let args: Vec<String> = std::env::args().skip(1).collect();
-        if args.iter().any(|arg| arg == "--host") {
+        if let Some(index) = args.iter().position(|arg| arg == "--host") {
+            let host_ip = args.get(index + 1).ok_or_else(|| {
+                format!("Missing host IP after --host. Example: --host 26.12.34.56")
+            })?;
+            let address = format!("{host_ip}:{COOP_PORT}")
+                .parse::<SocketAddr>()
+                .map_err(|_| format!("Invalid host IP: {host_ip}. Enter an IPv4 address."))?;
             return Ok(Self {
                 role: SessionRole::Host,
-                address: None,
-                status: format!("HOST • UDP {COOP_PORT}"),
+                address: Some(address),
+                status: format!("HOST • {address}"),
             });
         }
 
@@ -249,7 +255,12 @@ pub fn receive_remote_input(
         return;
     };
 
-    for client_id in server.clients_id() {
+    let clients = server.clients_id();
+    if clients.is_empty() {
+        *remote_input = RemoteInput::default();
+        return;
+    }
+    for client_id in clients {
         while let Some(message) = server.receive_message(client_id, DefaultChannel::Unreliable) {
             if let Ok(packet) = bincode::deserialize::<ClientInputPacket>(&message) {
                 remote_input.lane_up = packet.lane_up;
@@ -412,24 +423,27 @@ pub fn update_session_status(
     server: Option<Res<RenetServer>>,
     client: Option<Res<RenetClient>>,
 ) {
-    match session.role {
-        SessionRole::Solo => session.status = "SOLO RUN".to_owned(),
+    let status = match session.role {
+        SessionRole::Solo => "SOLO RUN".to_owned(),
         SessionRole::Host => {
-            let connected = server.as_ref().map_or(0, |server| server.clients_id().len());
-            session.status = if connected > 0 {
+            let connected = server.as_ref().map_or(0, |server| server.connected_clients());
+            if connected > 0 {
                 "HOST • PLAYER 2 CONNECTED".to_owned()
             } else {
                 format!("HOST • WAITING ON UDP {COOP_PORT}")
-            };
+            }
         }
         SessionRole::Client => {
             let connected = client.as_ref().is_some_and(|client| client.is_connected());
-            session.status = if connected {
+            if connected {
                 "CONNECTED • PLAYER 2".to_owned()
             } else {
                 "CONNECTING TO HOST…".to_owned()
-            };
+            }
         }
+    };
+    if session.status != status {
+        session.status = status;
     }
 }
 
