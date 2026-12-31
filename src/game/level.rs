@@ -564,6 +564,7 @@ fn spawn_windmill(
         parent
             .spawn((
                 Transform::from_xyz(0.0, 4.15, 0.24),
+                Visibility::default(),
                 WindmillRotor,
             ))
             .with_children(|rotor| {
