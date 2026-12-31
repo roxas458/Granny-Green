@@ -73,6 +73,8 @@ jobs:
             ""
             "Controls:"
             "  SPACE       Jump"
+            "  W / S       Change lane"
+            "  UP / DOWN   Change lane"
             "  A / LEFT    Brake"
             "  D / RIGHT   Accelerate"
             "  SHIFT       Boost"
