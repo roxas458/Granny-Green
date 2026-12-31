@@ -23,12 +23,25 @@ use game::{
         update_settings_labels,
     },
     player::{animate_granny, drive_player, spawn_player, spin_wheels},
+    network::{
+        apply_server_snapshots, install_network, is_authoritative, receive_remote_input,
+        send_client_input, send_host_snapshot, update_session_status, CoopSession,
+        PendingWorldEvents, RemoteInput, SnapshotClock,
+    },
 };
 
-fn main() {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     install_panic_log();
 
-    App::new()
+    let session = CoopSession::from_args().map_err(|message| {
+        std::io::Error::new(std::io::ErrorKind::InvalidInput, message)
+    })?;
+
+    let mut app = App::new();
+    app.insert_resource(session.clone())
+        .init_resource::<RemoteInput>()
+        .init_resource::<PendingWorldEvents>()
+        .init_resource::<SnapshotClock>()
         .insert_resource(ClearColor(Color::srgb(0.57, 0.78, 0.91)))
         .insert_resource(GlobalAmbientLight {
             color: Color::srgb(0.88, 0.93, 0.98),
@@ -49,8 +62,11 @@ fn main() {
                 }),
                 ..default()
             }),
-        )
-        .init_state::<GameMode>()
+        );
+
+    install_network(&mut app, &session)?;
+
+    app.init_state::<GameMode>()
         .add_plugins(PhysicsPlugins::default())
         .add_systems(OnEnter(GameMode::Menu), (spawn_menu_scene, spawn_menu_ui))
         .add_systems(OnExit(GameMode::Menu), cleanup_menu)
@@ -73,7 +89,30 @@ fn main() {
         .add_systems(Update, (apply_graphics_settings, save_game_settings))
         .add_systems(
             Update,
-            pause_toggle.run_if(in_state(GameMode::Playing)),
+            receive_remote_input.run_if(resource_exists::<bevy_renet::RenetServer>),
+        )
+        .add_systems(
+            Update,
+            send_client_input.run_if(resource_exists::<bevy_renet::RenetClient>),
+        )
+        .add_systems(
+            Update,
+            apply_server_snapshots
+                .run_if(resource_exists::<bevy_renet::RenetClient>)
+                .before(drive_player),
+        )
+        .add_systems(
+            Update,
+            send_host_snapshot
+                .run_if(resource_exists::<bevy_renet::RenetServer>)
+                .after(update_hud),
+        )
+        .add_systems(Update, update_session_status)
+        .add_systems(
+            Update,
+            pause_toggle
+                .run_if(in_state(GameMode::Playing))
+                .run_if(is_authoritative),
         )
         .add_systems(
             Update,
@@ -114,17 +153,19 @@ fn main() {
                 animate_apples,
                 animate_windmills,
                 animate_powerups,
-                collect_apples,
-                collect_powerups,
-                detect_hazards,
+                collect_apples.run_if(is_authoritative),
+                collect_powerups.run_if(is_authoritative),
+                detect_hazards.run_if(is_authoritative),
                 follow_camera,
                 update_hud,
             )
                 .chain()
                 .run_if(in_state(GameMode::Playing))
                 .run_if(game_is_running),
-        )
-        .run();
+        );
+
+    app.run();
+    Ok(())
 }
 
 fn game_is_running(progress: Res<GameProgress>) -> bool {
