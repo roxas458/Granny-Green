@@ -15,7 +15,7 @@ use super::{
         SettingsOption,
         SettingsValueLabel,
     },
-    network::{CoopSession, SessionRole, COOP_PORT},
+    network::{CoopSession, SessionRole},
     player::spawn_granny_visuals,
 };
 
