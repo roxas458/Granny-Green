@@ -55,25 +55,6 @@ pub fn spawn_hud(mut commands: Commands) {
         GameEntity,
     ));
 
-    commands.spawn((
-        Text::new("NEW BEST!"),
-        TextFont {
-            font_size: FontSize::Px(16.0),
-            ..default()
-        },
-        TextColor(Color::srgb(0.99, 0.75, 0.20)),
-        Node {
-            position_type: PositionType::Absolute,
-            top: px(24.0),
-            right: px(28.0),
-            padding: UiRect::all(px(10.0)),
-            border_radius: BorderRadius::all(px(10.0)),
-            display: Display::None,
-            ..default()
-        },
-        BackgroundColor(Color::srgba(0.04, 0.12, 0.065, 0.82)),
-        GameEntity,
-    ));
 }
 
 pub fn update_hud(
