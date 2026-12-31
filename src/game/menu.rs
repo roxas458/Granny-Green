@@ -12,7 +12,7 @@ use super::{
 };
 
 #[derive(Component)]
-struct MenuButton {
+pub(crate) struct MenuButton {
     primary: bool,
 }
 
