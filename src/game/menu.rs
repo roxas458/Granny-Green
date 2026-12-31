@@ -265,7 +265,7 @@ pub fn spawn_menu_scene(
 }
 
 pub fn spawn_menu_ui(mut commands: Commands) {
-    commands.spawn((Camera2d, Camera { order: 1, ..default() }, MenuEntity));
+    commands.spawn((Camera2d, Camera { order: 1, clear_color: ClearColorConfig::None, ..default() }, MenuEntity));
 
     commands.spawn((
         Node {

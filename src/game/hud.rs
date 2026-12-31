@@ -3,7 +3,7 @@ use bevy::prelude::*;
 use super::components::{GameEntity, GameProgress, HudText};
 
 pub fn spawn_hud(mut commands: Commands) {
-    commands.spawn((Camera2d, Camera { order: 1, ..default() }, GameEntity));
+    commands.spawn((Camera2d, Camera { order: 1, clear_color: ClearColorConfig::None, ..default() }, GameEntity));
 
     commands.spawn((
         Text::new("ORCHARD RUSH   •   LEVEL 01\nAPPLES  0 / 16"),
