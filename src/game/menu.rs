@@ -56,6 +56,8 @@ pub fn spawn_menu_scene(
 
     commands.spawn((
         Camera3d::default(),
+        Msaa::Sample4,
+        DebandDither::Enabled,
         Tonemapping::TonyMcMapface,
         DistanceFog {
             color: Color::srgba(0.57, 0.78, 0.91, 1.0),
@@ -455,6 +457,10 @@ pub fn spawn_settings_ui(mut commands: Commands) {
                     observe(toggle_controls),
                 ),
                 (
+                    settings_option_button("ANTI-ALIASING: 4X", SettingsOption::AntiAliasing),
+                    observe(toggle_anti_aliasing),
+                ),
+                (
                     Node {
                         padding: UiRect::all(px(15.0)),
                         flex_direction: FlexDirection::Column,
@@ -533,6 +539,10 @@ fn toggle_controls(_: On<Activate>, mut settings: ResMut<GameSettings>) {
     settings.show_controls = !settings.show_controls;
 }
 
+fn toggle_anti_aliasing(_: On<Activate>, mut settings: ResMut<GameSettings>) {
+    settings.anti_aliasing = !settings.anti_aliasing;
+}
+
 pub fn update_settings_labels(
     settings: Res<GameSettings>,
     mut labels: Query<(&mut Text, &SettingsValueLabel)>,
@@ -550,6 +560,10 @@ pub fn update_settings_labels(
             SettingsOption::Controls => format!(
                 "CONTROL HINTS: {}",
                 if settings.show_controls { "ON" } else { "OFF" }
+            ),
+            SettingsOption::AntiAliasing => format!(
+                "ANTI-ALIASING: {}",
+                if settings.anti_aliasing { "4X MSAA" } else { "OFF" }
             ),
         };
         if text.0 != value {
