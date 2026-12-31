@@ -83,6 +83,7 @@ pub struct SettingsValueLabel(pub SettingsOption);
 #[derive(Resource, Default)]
 pub struct CourseRuntime {
     pub next_chunk_index: i64,
+    pub world_offset: f32,
 }
 
 #[derive(Resource)]
