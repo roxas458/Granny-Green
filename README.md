@@ -12,7 +12,7 @@ Built with **Rust + Bevy + Avian3D**. The first release target is **Windows x64*
 - **Long-run precision:** the local world origin is periodically rebased, preserving cumulative distance while preventing very large floating-point coordinates from causing camera and geometry jitter.
 - **No coplanar chunk overlap:** ground and road meshes meet edge-to-edge instead of overlapping, removing a source of z-fighting and flickering at segment seams.
 - **Visual stability:** 2.5D orthographic gameplay camera, 4× MSAA, deband dithering, tuned cascade shadow distances and shadow bias.
-- **Living orchard:** changing tree layouts, rolling hills, fence lines, flower beds, clouds, apple trails, barn and windmill landmarks. Windmill rotors animate.
+- **Living orchard:** changing tree layouts, rolling hills, fence lines, flower beds, clouds, apple trails, barn and windmill landmarks. Green, autumn and sunlit biome palettes change as the run progresses; windmill rotors animate.
 - **Obstacle patterns:** safe stretches, central crates, side-lane crates and alternating obstacles. Obstacles can be avoided by lane changes or jumped over.
 - **Skating controls:** automatic forward movement, acceleration, braking, boost, lane movement and jumping.
 - **More forgiving movement:** jump buffering, coyote time, gradual speed progression and short invulnerability after a hit.
