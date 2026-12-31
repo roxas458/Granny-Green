@@ -89,7 +89,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .add_systems(Update, (apply_graphics_settings, save_game_settings))
         .add_systems(
             Update,
-            receive_remote_input.run_if(resource_exists::<bevy_renet::RenetServer>),
+            receive_remote_input
+                .run_if(resource_exists::<bevy_renet::RenetServer>)
+                .before(drive_player),
         )
         .add_systems(
             Update,
