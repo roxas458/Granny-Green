@@ -11,14 +11,14 @@ use avian3d::prelude::PhysicsPlugins;
 use bevy::prelude::*;
 use game::{
     camera::{follow_camera, spawn_camera},
-    components::{GameMode, GameProgress},
+    components::{GameMode, GameProgress, GameSettings},
     hud::{spawn_hud, update_hud},
-    level::{animate_apples, collect_apples, setup_level},
+    level::{animate_apples, collect_apples, setup_level, stream_course},
     menu::{
         animate_menu_scene, cleanup_game, cleanup_menu, spawn_menu_scene, spawn_menu_ui,
-        update_menu_button_styles,
+        spawn_settings_ui, update_menu_button_styles, update_settings_labels,
     },
-    player::{drive_player, spawn_player, spin_wheels},
+    player::{animate_granny, drive_player, spawn_player, spin_wheels},
 };
 
 fn main() {
@@ -32,6 +32,8 @@ fn main() {
             ..default()
         })
         .init_resource::<GameProgress>()
+        .init_resource::<GameSettings>()
+        .init_resource::<game::components::CourseRuntime>()
         .add_plugins(
             DefaultPlugins.set(WindowPlugin {
                 primary_window: Some(Window {
@@ -47,7 +49,15 @@ fn main() {
         .add_plugins(PhysicsPlugins::default())
         .add_systems(OnEnter(GameMode::Menu), (spawn_menu_scene, spawn_menu_ui))
         .add_systems(OnExit(GameMode::Menu), cleanup_menu)
-        .add_systems(OnEnter(GameMode::Playing), (setup_level, spawn_player, spawn_camera, spawn_hud))
+        .add_systems(
+            OnEnter(GameMode::Settings),
+            (spawn_menu_scene, spawn_settings_ui),
+        )
+        .add_systems(OnExit(GameMode::Settings), cleanup_menu)
+        .add_systems(
+            OnEnter(GameMode::Playing),
+            (setup_level, spawn_player, spawn_camera, spawn_hud),
+        )
         .add_systems(OnExit(GameMode::Playing), cleanup_game)
         .add_systems(
             Update,
@@ -56,12 +66,25 @@ fn main() {
         .add_systems(
             Update,
             (
+                animate_menu_scene,
+                update_menu_button_styles,
+                update_settings_labels,
+                return_from_settings,
+            )
+                .run_if(in_state(GameMode::Settings)),
+        )
+        .add_systems(
+            Update,
+            (
                 drive_player,
                 spin_wheels,
+                animate_granny,
+                stream_course,
                 animate_apples,
                 collect_apples,
                 follow_camera,
                 update_hud,
+                apply_graphics_settings,
                 return_to_menu,
             )
                 .chain()
@@ -76,6 +99,28 @@ fn return_to_menu(
 ) {
     if keyboard.just_pressed(KeyCode::Escape) {
         next_mode.set(GameMode::Menu);
+    }
+}
+
+fn return_from_settings(
+    keyboard: Res<ButtonInput<KeyCode>>,
+    mut next_mode: ResMut<NextState<GameMode>>,
+) {
+    if keyboard.just_pressed(KeyCode::Escape) {
+        next_mode.set(GameMode::Menu);
+    }
+}
+
+fn apply_graphics_settings(
+    settings: Res<GameSettings>,
+    mut lights: Query<&mut DirectionalLight>,
+) {
+    if !settings.is_changed() {
+        return;
+    }
+
+    for mut light in &mut lights {
+        light.shadow_maps_enabled = settings.high_quality_shadows;
     }
 }
 
