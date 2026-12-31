@@ -50,12 +50,53 @@ jobs:
             throw "Build output not found: $exePath"
           }
 
-          $staging = Join-Path $env:GITHUB_WORKSPACE "dist\Granny-Green-0.5.0-Windows-x64"
+          $staging = Join-Path $env:GITHUB_WORKSPACE "dist\Granny-Green-0.6.0-Windows-x64"
           New-Item -ItemType Directory -Force -Path $staging | Out-Null
 
           Copy-Item $exePath $staging
           Copy-Item (Join-Path $env:GITHUB_WORKSPACE "README.md") $staging
           Copy-Item (Join-Path $env:GITHUB_WORKSPACE "LICENSE") $staging
+
+          @'
+          @echo off
+          cd /d "%~dp0"
+          echo Granny Green 0.6.0 - Co-op Host
+          echo Enter the IPv4 address of this PC's LAN or Radmin VPN adapter.
+          echo Your available IPv4 addresses:
+          ipconfig | findstr /i "IPv4"
+          echo.
+          set /p HOST_IP="Host IPv4 address: "
+          if "%HOST_IP%"=="" (
+            echo No IP entered.
+            pause
+            exit /b 1
+          )
+          echo.
+          echo Share %HOST_IP%:47821 with your friend.
+          echo Allow Granny Green through Windows Firewall on UDP port 47821.
+          echo Keep this window open while hosting.
+          granny-green.exe --host "%HOST_IP%"
+          echo.
+          echo Host session ended.
+          pause
+          '@ | Set-Content -Path (Join-Path $staging "Host Co-op Session.bat") -Encoding ascii
+
+          @'
+          @echo off
+          cd /d "%~dp0"
+          echo Granny Green 0.6.0 - Join Co-op
+          set /p HOST_IP="Enter host IPv4 address (LAN/Radmin): "
+          if "%HOST_IP%"=="" (
+            echo No host IP entered.
+            pause
+            exit /b 1
+          )
+          echo Connecting to %HOST_IP%:47821 ...
+          granny-green.exe --join "%HOST_IP%:47821"
+          echo.
+          echo Client session ended.
+          pause
+          '@ | Set-Content -Path (Join-Path $staging "Join Co-op Session.bat") -Encoding ascii
 
           @(
             "@echo off"
@@ -67,7 +108,7 @@ jobs:
           ) | Set-Content -Path (Join-Path $staging "Run Granny Green.bat") -Encoding ascii
 
           @(
-            "Granny Green 0.5.0 — Windows x64"
+            "Granny Green 0.6.0 — Windows x64"
             ""
             "Extract this artifact once. Run Run Granny Green.bat to start the prototype and keep diagnostic output visible."
             ""
@@ -96,7 +137,7 @@ jobs:
       - name: Upload Windows game files
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: Granny-Green-0.5.0-Windows-x64
-          path: dist/Granny-Green-0.5.0-Windows-x64/*
+          name: Granny-Green-0.6.0-Windows-x64
+          path: dist/Granny-Green-0.6.0-Windows-x64/*
           if-no-files-found: error
           retention-days: 30
