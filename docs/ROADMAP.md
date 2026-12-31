@@ -22,7 +22,7 @@
 
 - [x] Chunk-based endless course generation ahead of the player.
 - [x] Despawn distant chunks behind the player to bound scene growth.
-- [x] Procedural scenery variations, repeating orchard dressing and collectible trails.
+- [x] Procedural scenery variations, repeating orchard dressing, collectible trails and rare barn/windmill landmarks.
 - [x] Lane-changing movement and obstacles that can be avoided.
 - [x] Jump buffering and coyote time for more reliable jumps.
 - [x] Character detail pass and procedural skating animation.
