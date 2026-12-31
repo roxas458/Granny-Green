@@ -8,6 +8,7 @@ pub enum GameMode {
     Menu,
     Settings,
     Playing,
+    Restarting,
     Results,
 }
 
@@ -37,6 +38,26 @@ pub struct Apple;
 
 #[derive(Component)]
 pub struct Hazard;
+
+#[derive(Component)]
+pub struct PauseOverlay;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PowerUpKind {
+    Shield,
+    Magnet,
+    Boost,
+}
+
+#[derive(Component)]
+pub struct PowerUp(pub PowerUpKind);
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ChallengeKind {
+    CollectApples,
+    TravelDistance,
+    CollectPowerUps,
+}
 
 #[derive(Component)]
 pub struct WindmillRotor;
@@ -153,6 +174,15 @@ pub struct GameProgress {
     pub lives: u8,
     pub invulnerable_timer: f32,
     pub new_record: bool,
+    pub paused: bool,
+    pub shield_charges: u8,
+    pub magnet_timer: f32,
+    pub boost_timer: f32,
+    pub runs_played: u32,
+    pub challenge_kind: ChallengeKind,
+    pub challenge_progress: u32,
+    pub challenge_target: u32,
+    pub challenge_completed: bool,
 }
 
 impl Default for GameProgress {
@@ -165,12 +195,38 @@ impl Default for GameProgress {
             lives: 3,
             invulnerable_timer: 0.0,
             new_record: false,
+            paused: false,
+            shield_charges: 0,
+            magnet_timer: 0.0,
+            boost_timer: 0.0,
+            runs_played: 0,
+            challenge_kind: ChallengeKind::CollectApples,
+            challenge_progress: 0,
+            challenge_target: 8,
+            challenge_completed: false,
         }
     }
 }
 
 impl GameProgress {
     pub fn begin_run(&mut self) {
+        self.runs_played = self.runs_played.wrapping_add(1);
+        self.challenge_kind = match self.runs_played % 3 {
+            0 => ChallengeKind::CollectApples,
+            1 => ChallengeKind::TravelDistance,
+            _ => ChallengeKind::CollectPowerUps,
+        };
+        self.challenge_target = match self.challenge_kind {
+            ChallengeKind::CollectApples => 10,
+            ChallengeKind::TravelDistance => 500,
+            ChallengeKind::CollectPowerUps => 3,
+        };
+        self.challenge_progress = 0;
+        self.challenge_completed = false;
+        self.paused = false;
+        self.shield_charges = 0;
+        self.magnet_timer = 0.0;
+        self.boost_timer = 0.0;
         self.apples = 0;
         self.distance = 0.0;
         self.score = 0;
