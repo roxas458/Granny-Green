@@ -392,7 +392,7 @@ pub fn spawn_menu_ui(mut commands: Commands) {
                     ),
                     (menu_button("QUIT TO DESKTOP", false), observe(quit_game)),
                     (
-                        Text::new("CO-OP MODE IS IN DEVELOPMENT  •  v0.2.0"),
+                        Text::new("CO-OP MODE IS IN DEVELOPMENT  •  v0.2.1"),
                         TextFont {
                             font_size: FontSize::Px(10.0),
                             ..default()
