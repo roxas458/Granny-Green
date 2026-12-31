@@ -13,7 +13,7 @@ use game::{
     camera::{follow_camera, spawn_camera},
     components::{GameMode, GameProgress, GameSettings},
     hud::{spawn_hud, update_hud},
-    level::{animate_apples, collect_apples, detect_hazards, setup_level, stream_course},
+    level::{animate_apples, animate_windmills, collect_apples, detect_hazards, setup_level, stream_course},
     menu::{
         animate_menu_scene, cleanup_game, cleanup_menu, spawn_menu_scene, spawn_menu_ui,
         spawn_results_ui, spawn_settings_ui, update_menu_button_styles, update_settings_labels,
@@ -88,6 +88,7 @@ fn main() {
                 animate_granny,
                 stream_course,
                 animate_apples,
+                animate_windmills,
                 collect_apples,
                 detect_hazards,
                 follow_camera,
