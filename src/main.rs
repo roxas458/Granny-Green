@@ -124,12 +124,10 @@ fn apply_graphics_settings(
     mut cameras: Query<&mut Msaa, With<Camera3d>>,
     mut shadow_map: ResMut<DirectionalLightShadowMap>,
 ) {
-    if !settings.is_changed() {
-        return;
-    }
-
     for mut light in &mut lights {
-        light.shadow_maps_enabled = settings.high_quality_shadows;
+        if light.shadow_maps_enabled != settings.high_quality_shadows {
+            light.shadow_maps_enabled = settings.high_quality_shadows;
+        }
     }
 
     let target_samples = if settings.anti_aliasing {
@@ -138,10 +136,15 @@ fn apply_graphics_settings(
         Msaa::Off
     };
     for mut msaa in &mut cameras {
-        *msaa = target_samples;
+        if *msaa != target_samples {
+            *msaa = target_samples;
+        }
     }
 
-    shadow_map.size = if settings.high_quality_shadows { 2048 } else { 1024 };
+    let target_shadow_size = if settings.high_quality_shadows { 2048 } else { 1024 };
+    if shadow_map.size != target_shadow_size {
+        shadow_map.size = target_shadow_size;
+    }
 }
 
 fn install_panic_log() {
