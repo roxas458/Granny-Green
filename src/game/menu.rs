@@ -4,8 +4,10 @@ use bevy::{
     ui_widgets::{observe, Activate, Button},
 };
 
+use bevy::core_pipeline::tonemapping::Tonemapping;
+
 use super::{
-    components::{GameMode, MenuEntity, MenuFloat},
+    components::{GameEntity, GameMode, MenuEntity, MenuFloat},
     player::spawn_granny_visuals,
 };
 
@@ -51,6 +53,7 @@ pub fn spawn_menu_scene(
 
     commands.spawn((
         Camera3d::default(),
+        Msaa::Sample4,
         Tonemapping::TonyMcMapface,
         DistanceFog {
             color: Color::srgba(0.57, 0.78, 0.91, 1.0),

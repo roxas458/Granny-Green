@@ -24,7 +24,6 @@ fn main() {
             brightness: 310.0,
             ..default()
         })
-        .insert_resource(Msaa::Sample4)
         .init_resource::<GameProgress>()
         .init_state::<GameMode>()
         .add_plugins(

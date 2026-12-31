@@ -1,10 +1,11 @@
-use bevy::prelude::*;
+use bevy::{core_pipeline::tonemapping::Tonemapping, prelude::*};
 
 use super::components::{GameEntity, Skater};
 
 pub fn spawn_camera(mut commands: Commands) {
     commands.spawn((
         Camera3d::default(),
+        Msaa::Sample4,
         Tonemapping::TonyMcMapface,
         DistanceFog {
             color: Color::srgba(0.57, 0.78, 0.91, 1.0),
