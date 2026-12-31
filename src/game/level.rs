@@ -258,10 +258,14 @@ pub fn stream_course(
 
     let distance = runtime.world_offset + player_x.floor();
     if progress.distance != distance {
+        let previous_distance = progress.distance as u32;
         progress.distance = distance;
+        let distance_gained = (distance as u32).saturating_sub(previous_distance);
+        progress.advance_challenge(ChallengeKind::TravelDistance, distance_gained);
         progress.score = (progress.distance as u32).saturating_mul(10)
             .saturating_add(progress.apples.saturating_mul(100))
-            .saturating_add(progress.challenge_bonus);
+            .saturating_add(progress.challenge_bonus)
+            .saturating_add(progress.powerup_bonus);
     }
 
     while (runtime.next_chunk_index as f32 * CHUNK_LENGTH) - CHUNK_LENGTH * 0.5
@@ -882,6 +886,7 @@ pub fn collect_powerups(
             }
         }
         progress.advance_challenge(ChallengeKind::CollectPowerUps, 1);
+        progress.powerup_bonus = progress.powerup_bonus.saturating_add(75);
         progress.score = progress.score.saturating_add(75);
     }
 }
@@ -911,7 +916,8 @@ pub fn collect_apples(
             progress.advance_challenge(ChallengeKind::CollectApples, 1);
             progress.score = (progress.distance as u32).saturating_mul(10)
                 .saturating_add(progress.apples.saturating_mul(100))
-                .saturating_add(progress.challenge_bonus);
+                .saturating_add(progress.challenge_bonus)
+                .saturating_add(progress.powerup_bonus);
         }
     }
 }
