@@ -8,7 +8,7 @@ use bevy::core_pipeline::tonemapping::Tonemapping;
 
 use super::{
     components::{
-        GameEntity, GameMode, GameSettings, MenuEntity, MenuFloat, SettingsOption,
+        GameEntity, GameMode, GameProgress, GameSettings, MenuEntity, MenuFloat, SettingsOption,
         SettingsValueLabel,
     },
     player::spawn_granny_visuals,
@@ -488,6 +488,98 @@ pub fn spawn_settings_ui(mut commands: Commands) {
                     TextFont { font_size: FontSize::Px(11.0), ..default() },
                     TextColor(Color::srgba(0.80, 0.88, 0.76, 0.72)),
                 ),
+            ],
+        )],
+    ));
+}
+
+pub fn spawn_results_ui(mut commands: Commands, progress: Res<GameProgress>) {
+    commands.spawn((
+        Camera2d,
+        Camera {
+            order: 1,
+            clear_color: ClearColorConfig::None,
+            ..default()
+        },
+        MenuEntity,
+    ));
+
+    commands.spawn((
+        Node {
+            width: percent(100),
+            height: percent(100),
+            align_items: AlignItems::Center,
+            justify_content: JustifyContent::Center,
+            padding: UiRect::all(px(28.0)),
+            ..default()
+        },
+        BackgroundColor(Color::srgba(0.015, 0.055, 0.035, 0.34)),
+        MenuEntity,
+        children![(
+            Node {
+                width: px(560.0),
+                padding: UiRect::all(px(34.0)),
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Center,
+                row_gap: px(15.0),
+                border: UiRect::all(px(1.0)),
+                border_radius: BorderRadius::all(px(26.0)),
+                ..default()
+            },
+            BorderColor::all(Color::srgba(0.88, 0.93, 0.73, 0.24)),
+            BackgroundColor(Color::srgba(0.025, 0.085, 0.052, 0.96)),
+            children![
+                (
+                    Text::new("RUN COMPLETE"),
+                    TextFont { font_size: FontSize::Px(36.0), ..default() },
+                    TextColor(CREAM),
+                ),
+                (
+                    Text::new("Granny needs a little rest. The orchard will still be here."),
+                    TextFont { font_size: FontSize::Px(14.0), ..default() },
+                    TextColor(Color::srgb(0.80, 0.86, 0.76)),
+                ),
+                (
+                    Text::new(format!("{}", progress.score)),
+                    TextFont { font_size: FontSize::Px(66.0), ..default() },
+                    TextColor(LEAF),
+                    TextShadow::default(),
+                ),
+                (
+                    Text::new("YOUR SCORE"),
+                    TextFont { font_size: FontSize::Px(12.0), ..default() },
+                    TextColor(GOLD),
+                ),
+                (
+                    Node {
+                        width: percent(100),
+                        padding: UiRect::all(px(15.0)),
+                        flex_direction: FlexDirection::Column,
+                        row_gap: px(8.0),
+                        border_radius: BorderRadius::all(px(15.0)),
+                        ..default()
+                    },
+                    BackgroundColor(Color::srgba(0.88, 0.94, 0.77, 0.07)),
+                    children![
+                        (
+                            Text::new(format!("DISTANCE     {} m", progress.distance as u32)),
+                            TextFont { font_size: FontSize::Px(17.0), ..default() },
+                            TextColor(CREAM),
+                        ),
+                        (
+                            Text::new(format!("APPLES       {}", progress.apples)),
+                            TextFont { font_size: FontSize::Px(17.0), ..default() },
+                            TextColor(CREAM),
+                        ),
+                        (
+                            Text::new(format!("BEST SCORE   {}", progress.best_score)),
+                            TextFont { font_size: FontSize::Px(17.0), ..default() },
+                            TextColor(GOLD),
+                        ),
+                    ],
+                ),
+                (menu_button("PLAY AGAIN", true), observe(start_game)),
+                (menu_button("MAIN MENU", false), observe(back_to_menu)),
             ],
         )],
     ));
