@@ -1,337 +1,122 @@
 use avian3d::prelude::{Collider, RigidBody};
 use bevy::prelude::*;
 
-use super::components::{Apple, GameEntity, GameProgress, Skater};
+use super::components::{
+    Apple, CourseChunk, CourseRuntime, GameEntity, GameProgress, Skater,
+};
+
+const CHUNK_LENGTH: f32 = 48.0;
+const ROAD_WIDTH: f32 = 8.0;
+const KEEP_AHEAD: f32 = 144.0;
+const KEEP_BEHIND: f32 = 96.0;
+
+#[derive(Resource)]
+struct CourseAssets {
+    ground_mesh: Handle<Mesh>,
+    road_mesh: Handle<Mesh>,
+    edge_mesh: Handle<Mesh>,
+    dash_mesh: Handle<Mesh>,
+    hill_mesh: Handle<Mesh>,
+    trunk_mesh: Handle<Mesh>,
+    canopy_mesh: Handle<Mesh>,
+    bush_mesh: Handle<Mesh>,
+    apple_mesh: Handle<Mesh>,
+    stem_mesh: Handle<Mesh>,
+    leaf_mesh: Handle<Mesh>,
+    cloud_mesh: Handle<Mesh>,
+    crate_mesh: Handle<Mesh>,
+    fence_post_mesh: Handle<Mesh>,
+    fence_rail_mesh: Handle<Mesh>,
+    ground: Handle<StandardMaterial>,
+    road: Handle<StandardMaterial>,
+    road_edge: Handle<StandardMaterial>,
+    dash: Handle<StandardMaterial>,
+    bark: Handle<StandardMaterial>,
+    foliage: Handle<StandardMaterial>,
+    foliage_light: Handle<StandardMaterial>,
+    apple_red: Handle<StandardMaterial>,
+    apple_green: Handle<StandardMaterial>,
+    leaf: Handle<StandardMaterial>,
+    flower_yellow: Handle<StandardMaterial>,
+    flower_white: Handle<StandardMaterial>,
+    cloud: Handle<StandardMaterial>,
+    crate_wood: Handle<StandardMaterial>,
+    crate_trim: Handle<StandardMaterial>,
+}
 
 pub fn setup_level(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut progress: ResMut<GameProgress>,
+    mut runtime: ResMut<CourseRuntime>,
 ) {
     progress.apples = 0;
-    progress.total_apples = 16;
+    progress.distance = 0.0;
+    runtime.next_chunk_index = 3;
 
-    let grass = materials.add(StandardMaterial {
-        base_color: Color::srgb(0.31, 0.56, 0.25),
-        perceptual_roughness: 0.98,
-        ..default()
-    });
-    let grass_light = materials.add(Color::srgb(0.43, 0.67, 0.32));
-    let road = materials.add(StandardMaterial {
-        base_color: Color::srgb(0.62, 0.47, 0.29),
-        perceptual_roughness: 0.96,
-        ..default()
-    });
-    let road_edge = materials.add(Color::srgb(0.97, 0.78, 0.36));
-    let wood = materials.add(StandardMaterial {
-        base_color: Color::srgb(0.43, 0.25, 0.14),
-        perceptual_roughness: 0.86,
-        ..default()
-    });
-    let wood_light = materials.add(Color::srgb(0.72, 0.49, 0.25));
-    let apple_red = materials.add(StandardMaterial {
-        base_color: Color::srgb(0.83, 0.16, 0.10),
-        perceptual_roughness: 0.34,
-        ..default()
-    });
-    let apple_green = materials.add(Color::srgb(0.54, 0.78, 0.18));
-    let leaf = materials.add(Color::srgb(0.13, 0.42, 0.16));
-    let bark = materials.add(Color::srgb(0.32, 0.19, 0.12));
-    let canopy = materials.add(Color::srgb(0.18, 0.46, 0.20));
-    let canopy_light = materials.add(Color::srgb(0.35, 0.65, 0.26));
-    let flower_yellow = materials.add(Color::srgb(0.98, 0.79, 0.25));
-    let flower_white = materials.add(Color::srgb(0.98, 0.94, 0.81));
+    let assets = CourseAssets {
+        ground_mesh: meshes.add(Cuboid::new(CHUNK_LENGTH + 1.0, 0.5, 42.0)),
+        road_mesh: meshes.add(Cuboid::new(CHUNK_LENGTH + 1.0, 0.10, ROAD_WIDTH)),
+        edge_mesh: meshes.add(Cuboid::new(CHUNK_LENGTH + 1.0, 0.10, 0.16)),
+        dash_mesh: meshes.add(Cuboid::new(2.4, 0.025, 0.11)),
+        hill_mesh: meshes.add(Sphere::new(1.0).mesh().uv(20, 14)),
+        trunk_mesh: meshes.add(Cylinder::new(0.24, 2.65)),
+        canopy_mesh: meshes.add(Sphere::new(1.0).mesh().uv(20, 14)),
+        bush_mesh: meshes.add(Sphere::new(1.0).mesh().uv(14, 10)),
+        apple_mesh: meshes.add(Sphere::new(0.34).mesh().uv(24, 16)),
+        stem_mesh: meshes.add(Capsule3d::new(0.025, 0.13)),
+        leaf_mesh: meshes.add(Sphere::new(0.12).mesh().uv(12, 8)),
+        cloud_mesh: meshes.add(Sphere::new(1.0).mesh().uv(16, 12)),
+        crate_mesh: meshes.add(Cuboid::new(1.15, 1.15, 1.15)),
+        fence_post_mesh: meshes.add(Cuboid::new(0.16, 0.94, 0.16)),
+        fence_rail_mesh: meshes.add(Cuboid::new(5.2, 0.12, 0.12)),
+        ground: materials.add(StandardMaterial {
+            base_color: Color::srgb(0.31, 0.56, 0.25),
+            perceptual_roughness: 0.98,
+            ..default()
+        }),
+        road: materials.add(StandardMaterial {
+            base_color: Color::srgb(0.62, 0.47, 0.29),
+            perceptual_roughness: 0.96,
+            ..default()
+        }),
+        road_edge: materials.add(Color::srgb(0.97, 0.78, 0.36)),
+        dash: materials.add(Color::srgb(0.97, 0.88, 0.62)),
+        bark: materials.add(Color::srgb(0.32, 0.19, 0.12)),
+        foliage: materials.add(Color::srgb(0.16, 0.43, 0.18)),
+        foliage_light: materials.add(Color::srgb(0.36, 0.67, 0.27)),
+        apple_red: materials.add(StandardMaterial {
+            base_color: Color::srgb(0.86, 0.16, 0.10),
+            perceptual_roughness: 0.34,
+            ..default()
+        }),
+        apple_green: materials.add(StandardMaterial {
+            base_color: Color::srgb(0.56, 0.80, 0.18),
+            perceptual_roughness: 0.36,
+            ..default()
+        }),
+        leaf: materials.add(Color::srgb(0.13, 0.42, 0.16)),
+        flower_yellow: materials.add(Color::srgb(0.98, 0.79, 0.25)),
+        flower_white: materials.add(Color::srgb(0.98, 0.94, 0.81)),
+        cloud: materials.add(Color::srgb(0.97, 0.97, 0.90)),
+        crate_wood: materials.add(StandardMaterial {
+            base_color: Color::srgb(0.45, 0.27, 0.15),
+            perceptual_roughness: 0.88,
+            ..default()
+        }),
+        crate_trim: materials.add(Color::srgb(0.78, 0.55, 0.29)),
+    };
 
-    commands.spawn((
-        Name::new("Orchard ground"),
-        Mesh3d(meshes.add(Cuboid::new(190.0, 0.5, 34.0))),
-        MeshMaterial3d(grass.clone()),
-        Transform::from_xyz(75.0, -0.25, 0.0),
-        RigidBody::Static,
-        Collider::cuboid(190.0, 0.5, 34.0),
-        GameEntity,
-    ));
-    commands.spawn((
-        Name::new("Golden orchard track"),
-        Mesh3d(meshes.add(Cuboid::new(190.0, 0.10, 8.0))),
-        MeshMaterial3d(road.clone()),
-        Transform::from_xyz(75.0, 0.055, 0.0),
-        GameEntity,
-    ));
-
-    // Painted lane edges and little centre dashes.
-    for z in [-3.88, 3.88] {
-        commands.spawn((
-            Mesh3d(meshes.add(Cuboid::new(190.0, 0.10, 0.16))),
-            MeshMaterial3d(road_edge.clone()),
-            Transform::from_xyz(75.0, 0.12, z),
-            GameEntity,
-        ));
-    }
-    let dash_mesh = meshes.add(Cuboid::new(2.7, 0.025, 0.11));
-    let dash_material = materials.add(Color::srgb(0.97, 0.88, 0.62));
-    for x in (0..27).map(|index| index as f32 * 6.6 - 7.0) {
-        commands.spawn((
-            Mesh3d(dash_mesh.clone()),
-            MeshMaterial3d(dash_material.clone()),
-            Transform::from_xyz(x, 0.12, 0.0),
-            GameEntity,
-        ));
+    for index in -1..=2 {
+        spawn_course_chunk(&mut commands, &assets, index);
     }
 
-    // Rolling hills, placed well behind the playable road.
-    let hill_mesh = meshes.add(Sphere::new(1.0).mesh().uv(20, 14));
-    for (x, z, scale, material) in [
-        (10.0, -18.0, Vec3::new(17.0, 5.0, 7.0), grass_light.clone()),
-        (37.0, -20.0, Vec3::new(19.0, 6.0, 8.0), canopy_light.clone()),
-        (66.0, -18.0, Vec3::new(21.0, 5.5, 7.0), grass_light.clone()),
-        (92.0, -17.0, Vec3::new(18.0, 5.0, 7.0), canopy.clone()),
-    ] {
-        commands.spawn((
-            Mesh3d(hill_mesh.clone()),
-            MeshMaterial3d(material),
-            Transform::from_xyz(x, -0.6, z).with_scale(scale),
-            GameEntity,
-        ));
-    }
-
-    // Orchard trees are grouped under a single entity each to keep the scene tidy.
-    let trunk_mesh = meshes.add(Cylinder::new(0.23, 2.35));
-    let canopy_mesh = meshes.add(Sphere::new(1.0).mesh().uv(18, 12));
-    for (x, z, scale) in [
-        (4.0, -9.0, 0.9),
-        (16.0, 10.0, 1.0),
-        (28.0, -10.0, 1.1),
-        (43.0, 10.0, 1.0),
-        (58.0, -10.0, 0.95),
-        (73.0, 10.0, 1.15),
-        (88.0, -10.0, 0.95),
-        (103.0, 9.0, 1.05),
-    ] {
-        let tree = commands
-            .spawn((
-                Transform::from_xyz(x, 0.0, z).with_scale(Vec3::splat(scale)),
-                Visibility::default(),
-                GameEntity,
-            ))
-            .id();
-        commands.entity(tree).with_children(|parent| {
-            parent.spawn((
-                Mesh3d(trunk_mesh.clone()),
-                MeshMaterial3d(bark.clone()),
-                Transform::from_xyz(0.0, 1.18, 0.0),
-            ));
-            for (offset, size, material) in [
-                (Vec3::new(0.0, 2.65, 0.0), Vec3::splat(1.35), canopy.clone()),
-                (Vec3::new(0.78, 2.35, 0.18), Vec3::splat(0.83), canopy_light.clone()),
-                (Vec3::new(-0.72, 2.32, -0.12), Vec3::splat(0.90), canopy.clone()),
-                (Vec3::new(0.03, 3.35, -0.05), Vec3::splat(0.76), canopy_light.clone()),
-            ] {
-                parent.spawn((
-                    Mesh3d(canopy_mesh.clone()),
-                    MeshMaterial3d(material),
-                    Transform::from_translation(offset).with_scale(size),
-                ));
-            }
-        });
-    }
-
-    // Picket fence sections on both sides of the route.
-    for z in [-6.0, 6.0] {
-        for x in (0..17).map(|index| index as f32 * 6.2 + 2.0) {
-            let fence = commands
-                .spawn((
-                    Transform::from_xyz(x, 0.0, z),
-                    Visibility::default(),
-                    GameEntity,
-                ))
-                .id();
-            commands.entity(fence).with_children(|parent| {
-                for post_x in [-2.7, 2.7] {
-                    parent.spawn((
-                        Mesh3d(meshes.add(Cuboid::new(0.16, 0.84, 0.16))),
-                        MeshMaterial3d(wood.clone()),
-                        Transform::from_xyz(post_x, 0.42, 0.0),
-                    ));
-                    parent.spawn((
-                        Mesh3d(meshes.add(Cone::new(0.13, 0.20))),
-                        MeshMaterial3d(wood_light.clone()),
-                        Transform::from_xyz(post_x, 0.93, 0.0),
-                    ));
-                }
-                for y in [0.30, 0.68] {
-                    parent.spawn((
-                        Mesh3d(meshes.add(Cuboid::new(5.6, 0.12, 0.12))),
-                        MeshMaterial3d(wood_light.clone()),
-                        Transform::from_xyz(0.0, y, 0.0),
-                    ));
-                }
-            });
-        }
-    }
-
-    // Wooden crates are solid obstacles with a few bright trim boards.
-    for (x, height) in [
-        (23.0, 0.72),
-        (37.0, 0.88),
-        (53.0, 0.66),
-        (69.0, 0.82),
-        (84.0, 0.74),
-    ] {
-        let crate_entity = commands
-            .spawn((
-                Name::new("Orchard crate"),
-                Transform::from_xyz(x, height * 0.5 + 0.12, 0.0),
-                Visibility::default(),
-                RigidBody::Static,
-                Collider::cuboid(1.30, height, 1.55),
-                GameEntity,
-            ))
-            .id();
-        commands.entity(crate_entity).with_children(|parent| {
-            parent.spawn((
-                Mesh3d(meshes.add(Cuboid::new(1.30, height, 1.55))),
-                MeshMaterial3d(wood.clone()),
-            ));
-            for z in [-0.41, 0.41] {
-                parent.spawn((
-                    Mesh3d(meshes.add(Cuboid::new(1.36, 0.10, 0.12))),
-                    MeshMaterial3d(wood_light.clone()),
-                    Transform::from_xyz(0.0, 0.0, z),
-                ));
-            }
-            parent.spawn((
-                Mesh3d(meshes.add(Cuboid::new(0.10, height + 0.05, 0.08))),
-                MeshMaterial3d(wood_light.clone()),
-                Transform::from_xyz(0.0, 0.0, 0.80),
-            ));
-        });
-    }
-
-    // A timber ramp gives the early section a more playful rhythm.
-    commands.spawn((
-        Name::new("Orchard jump ramp"),
-        Mesh3d(meshes.add(Cuboid::new(5.2, 0.35, 4.5))),
-        MeshMaterial3d(wood_light.clone()),
-        Transform::from_xyz(11.0, 0.30, 0.0)
-            .with_rotation(Quat::from_rotation_z(0.12)),
-        RigidBody::Static,
-        Collider::cuboid(5.2, 0.35, 4.5),
-        GameEntity,
-    ));
-
-    // Shrubs and flowers add color to the near roadside without cluttering the track.
-    let bush_mesh = meshes.add(Sphere::new(1.0).mesh().uv(14, 10));
-    for x in (0..22).map(|index| index as f32 * 5.2 + 1.0) {
-        for z in [-5.0, 5.0] {
-            let bush = commands
-                .spawn((
-                    Transform::from_xyz(x, 0.30, z),
-                    Visibility::default(),
-                    GameEntity,
-                ))
-                .id();
-            commands.entity(bush).with_children(|parent| {
-                parent.spawn((
-                    Mesh3d(bush_mesh.clone()),
-                    MeshMaterial3d(canopy_light.clone()),
-                    Transform::from_scale(Vec3::new(0.52, 0.44, 0.50)),
-                ));
-                parent.spawn((
-                    Mesh3d(bush_mesh.clone()),
-                    MeshMaterial3d(canopy.clone()),
-                    Transform::from_xyz(0.34, 0.05, 0.12)
-                        .with_scale(Vec3::splat(0.35)),
-                ));
-            });
-            for (side, petal) in [
-                (-1.0, flower_yellow.clone()),
-                (1.0, flower_white.clone()),
-            ] {
-                commands.spawn((
-                    Mesh3d(bush_mesh.clone()),
-                    MeshMaterial3d(petal),
-                    Transform::from_xyz(x + 0.20, 0.42, z + side * 0.35)
-                        .with_scale(Vec3::splat(0.10)),
-                    GameEntity,
-                ));
-            }
-        }
-    }
-
-    // Apple pickups are arranged in gentle arcs over the track and obstacles.
-    let apple_mesh = meshes.add(Sphere::new(0.34).mesh().uv(24, 16));
-    let stem_mesh = meshes.add(Capsule3d::new(0.025, 0.13));
-    let leaf_mesh = meshes.add(Sphere::new(0.12).mesh().uv(12, 8));
-    let pickup_positions = [
-        (5.0, 1.55),
-        (8.0, 1.70),
-        (15.0, 2.05),
-        (18.0, 2.45),
-        (27.0, 1.75),
-        (31.0, 2.35),
-        (34.0, 2.65),
-        (44.0, 1.72),
-        (48.0, 2.30),
-        (57.0, 1.78),
-        (61.0, 2.45),
-        (65.0, 2.70),
-        (75.0, 1.76),
-        (79.0, 2.40),
-        (90.0, 1.78),
-        (95.0, 2.32),
-    ];
-    for (x, y) in pickup_positions {
-        let apple = commands
-            .spawn((
-                Name::new("Apple pickup"),
-                Mesh3d(apple_mesh.clone()),
-                MeshMaterial3d(if x as i32 % 2 == 0 {
-                    apple_red.clone()
-                } else {
-                    apple_green.clone()
-                }),
-                Transform::from_xyz(x, y, 0.0),
-                Apple,
-                GameEntity,
-            ))
-            .id();
-        commands.entity(apple).with_children(|parent| {
-            parent.spawn((
-                Mesh3d(stem_mesh.clone()),
-                MeshMaterial3d(bark.clone()),
-                Transform::from_xyz(0.0, 0.36, 0.0),
-            ));
-            parent.spawn((
-                Mesh3d(leaf_mesh.clone()),
-                MeshMaterial3d(leaf.clone()),
-                Transform::from_xyz(0.13, 0.37, 0.0)
-                    .with_scale(Vec3::new(1.0, 0.34, 0.70))
-                    .with_rotation(Quat::from_rotation_z(-0.32)),
-            ));
-        });
-    }
-
-    // Distant orchard clouds.
-    let cloud = meshes.add(Sphere::new(1.0).mesh().uv(16, 12));
-    let cloud_material = materials.add(Color::srgb(0.97, 0.97, 0.90));
-    for (x, y, z, scale) in [
-        (16.0, 7.4, -20.0, Vec3::new(2.6, 0.65, 0.9)),
-        (48.0, 6.6, -19.0, Vec3::new(3.2, 0.75, 1.0)),
-        (80.0, 7.7, -21.0, Vec3::new(2.8, 0.72, 0.95)),
-    ] {
-        commands.spawn((
-            Mesh3d(cloud.clone()),
-            MeshMaterial3d(cloud_material.clone()),
-            Transform::from_xyz(x, y, z).with_scale(scale),
-            GameEntity,
-        ));
-    }
+    commands.insert_resource(assets);
 
     commands.spawn((
         DirectionalLight {
-            illuminance: 12_500.0,
+            illuminance: 13_000.0,
             shadow_maps_enabled: true,
             ..default()
         },
@@ -343,6 +128,339 @@ pub fn setup_level(
         )),
         GameEntity,
     ));
+}
+
+pub fn stream_course(
+    mut commands: Commands,
+    player_query: Query<&Transform, With<Skater>>,
+    mut runtime: ResMut<CourseRuntime>,
+    assets: Res<CourseAssets>,
+    chunks: Query<(Entity, &CourseChunk)>,
+    mut progress: ResMut<GameProgress>,
+) {
+    let Some(player) = player_query.iter().next() else {
+        return;
+    };
+
+    let player_x = player.translation.x.max(0.0);
+    let distance = player_x.floor();
+    if progress.distance != distance {
+        progress.distance = distance;
+    }
+
+    while (runtime.next_chunk_index as f32 * CHUNK_LENGTH) - CHUNK_LENGTH * 0.5
+        < player_x + KEEP_AHEAD
+    {
+        spawn_course_chunk(&mut commands, &assets, runtime.next_chunk_index);
+        runtime.next_chunk_index += 1;
+    }
+
+    let remove_before = player_x - KEEP_BEHIND;
+    for (entity, chunk) in &chunks {
+        let chunk_end = chunk.index as f32 * CHUNK_LENGTH + CHUNK_LENGTH * 0.5;
+        if chunk_end < remove_before {
+            commands.entity(entity).despawn();
+        }
+    }
+}
+
+fn spawn_course_chunk(commands: &mut Commands, assets: &CourseAssets, index: i64) {
+    let center = index as f32 * CHUNK_LENGTH;
+    let start = center - CHUNK_LENGTH * 0.5;
+    let theme = index.rem_euclid(3);
+
+    // Every segment overlaps its neighbours slightly, so seams never expose a gap.
+    commands.spawn((
+        Name::new(format!("Endless ground chunk {index}")),
+        Mesh3d(assets.ground_mesh.clone()),
+        MeshMaterial3d(assets.ground.clone()),
+        Transform::from_xyz(center, -0.25, 0.0),
+        RigidBody::Static,
+        Collider::cuboid(CHUNK_LENGTH + 1.0, 0.5, 42.0),
+        GameEntity,
+        CourseChunk { index },
+    ));
+    commands.spawn((
+        Mesh3d(assets.road_mesh.clone()),
+        MeshMaterial3d(assets.road.clone()),
+        Transform::from_xyz(center, 0.055, 0.0),
+        GameEntity,
+        CourseChunk { index },
+    ));
+
+    for z in [-3.88, 3.88] {
+        commands.spawn((
+            Mesh3d(assets.edge_mesh.clone()),
+            MeshMaterial3d(assets.road_edge.clone()),
+            Transform::from_xyz(center, 0.12, z),
+            GameEntity,
+            CourseChunk { index },
+        ));
+    }
+    for x in (0..7).map(|slot| start + 3.0 + slot as f32 * 6.8) {
+        commands.spawn((
+            Mesh3d(assets.dash_mesh.clone()),
+            MeshMaterial3d(assets.dash.clone()),
+            Transform::from_xyz(x, 0.12, 0.0),
+            GameEntity,
+            CourseChunk { index },
+        ));
+    }
+
+    // Different scenery rhythms every few chunks keep the endless route from feeling tiled.
+    for side in [-1.0_f32, 1.0] {
+        let tree_positions = match theme {
+            0 => [start + 8.0, start + 31.0],
+            1 => [start + 15.0, start + 39.0],
+            _ => [start + 5.0, start + 25.0],
+        };
+        for (slot, x) in tree_positions.into_iter().enumerate() {
+            let size = 0.82 + sample(index, slot as i64 + (side as i64 * 3)) * 0.38;
+            spawn_tree(commands, assets, index, x, side * 9.5, size);
+        }
+
+        // Continuous fences and flower beds make the route readable at speed.
+        let fence = commands
+            .spawn((
+                Transform::from_xyz(center, 0.0, side * 6.7),
+                Visibility::default(),
+                GameEntity,
+                CourseChunk { index },
+            ))
+            .id();
+        commands.entity(fence).with_children(|parent| {
+            for x in [-2.55, 2.55] {
+                parent.spawn((
+                    Mesh3d(assets.fence_post_mesh.clone()),
+                    MeshMaterial3d(assets.crate_wood.clone()),
+                    Transform::from_xyz(x, 0.47, 0.0),
+                ));
+            }
+            for y in [0.30, 0.69] {
+                parent.spawn((
+                    Mesh3d(assets.fence_rail_mesh.clone()),
+                    MeshMaterial3d(assets.crate_trim.clone()),
+                    Transform::from_xyz(0.0, y, 0.0),
+                ));
+            }
+        });
+
+        for slot in 0..4 {
+            let x = start + 4.0 + slot as f32 * 12.0;
+            let position = Vec3::new(x, 0.28, side * 5.2);
+            spawn_bush(commands, assets, index, position, theme);
+        }
+
+        let hill_scale = if theme == 1 { 1.0 } else { 0.86 };
+        spawn_piece(
+            commands,
+            assets.hill_mesh.clone(),
+            if side > 0.0 {
+                assets.foliage_light.clone()
+            } else {
+                assets.foliage.clone()
+            },
+            Vec3::new(center + 10.0, -0.65, side * 18.0),
+            Vec3::new(13.0 * hill_scale, 4.5, 6.0),
+            index,
+        );
+        let cloud_x = start + 13.0 + sample(index, side as i64 + 8) * 21.0;
+        spawn_piece(
+            commands,
+            assets.cloud_mesh.clone(),
+            assets.cloud.clone(),
+            Vec3::new(cloud_x, 7.0 + sample(index, 12) * 1.2, side * 19.0),
+            Vec3::new(2.8, 0.68, 0.9),
+            index,
+        );
+    }
+
+    // A small obstacle changes lane from chunk to chunk; every obstacle has room to pass.
+    if index.rem_euclid(3) != 0 {
+        let lane = if index.rem_euclid(2) == 0 { -1.65 } else { 1.65 };
+        let obstacle = commands
+            .spawn((
+                Name::new("Orchard crate obstacle"),
+                Transform::from_xyz(start + 32.0, 0.58, lane),
+                Visibility::default(),
+                RigidBody::Static,
+                Collider::cuboid(1.15, 1.15, 1.15),
+                GameEntity,
+                CourseChunk { index },
+            ))
+            .id();
+        commands.entity(obstacle).with_children(|parent| {
+            parent.spawn((
+                Mesh3d(assets.crate_mesh.clone()),
+                MeshMaterial3d(assets.crate_wood.clone()),
+            ));
+            for z in [-0.42, 0.42] {
+                parent.spawn((
+                    Mesh3d(assets.fence_rail_mesh.clone()),
+                    MeshMaterial3d(assets.crate_trim.clone()),
+                    Transform::from_xyz(0.0, 0.0, z)
+                        .with_scale(Vec3::new(0.24, 1.0, 1.0)),
+                ));
+            }
+        });
+    }
+
+    // Apples are generated per chunk, in several lanes and gentle vertical arcs.
+    for slot in 0..9 {
+        let x = start + 4.0 + slot as f32 * 5.0;
+        let lane = match (slot + index.rem_euclid(3) as i32) % 3 {
+            0 => -1.75,
+            1 => 0.0,
+            _ => 1.75,
+        };
+        let arc = ((slot as f32 / 8.0) * std::f32::consts::PI).sin();
+        let y = 1.55 + arc * 0.72;
+        let apple = commands
+            .spawn((
+                Name::new("Endless apple pickup"),
+                Mesh3d(assets.apple_mesh.clone()),
+                MeshMaterial3d(if (index + slot as i64).rem_euclid(2) == 0 {
+                    assets.apple_red.clone()
+                } else {
+                    assets.apple_green.clone()
+                }),
+                Transform::from_xyz(x, y, lane),
+                Apple,
+                GameEntity,
+                CourseChunk { index },
+            ))
+            .id();
+        commands.entity(apple).with_children(|parent| {
+            parent.spawn((
+                Mesh3d(assets.stem_mesh.clone()),
+                MeshMaterial3d(assets.bark.clone()),
+                Transform::from_xyz(0.0, 0.36, 0.0),
+            ));
+            parent.spawn((
+                Mesh3d(assets.leaf_mesh.clone()),
+                MeshMaterial3d(assets.leaf.clone()),
+                Transform::from_xyz(0.13, 0.37, 0.0)
+                    .with_scale(Vec3::new(1.0, 0.34, 0.70))
+                    .with_rotation(Quat::from_rotation_z(-0.32)),
+            ));
+        });
+    }
+}
+
+fn spawn_tree(
+    commands: &mut Commands,
+    assets: &CourseAssets,
+    index: i64,
+    x: f32,
+    z: f32,
+    scale: f32,
+) {
+    let tree = commands
+        .spawn((
+            Transform::from_xyz(x, 0.0, z).with_scale(Vec3::splat(scale)),
+            Visibility::default(),
+            GameEntity,
+            CourseChunk { index },
+        ))
+        .id();
+    commands.entity(tree).with_children(|parent| {
+        parent.spawn((
+            Mesh3d(assets.trunk_mesh.clone()),
+            MeshMaterial3d(assets.bark.clone()),
+            Transform::from_xyz(0.0, 1.32, 0.0),
+        ));
+        for (offset, size, material) in [
+            (Vec3::new(0.0, 2.70, 0.0), Vec3::splat(1.45), assets.foliage.clone()),
+            (
+                Vec3::new(0.82, 2.42, 0.15),
+                Vec3::splat(0.88),
+                assets.foliage_light.clone(),
+            ),
+            (
+                Vec3::new(-0.78, 2.42, -0.10),
+                Vec3::splat(0.92),
+                assets.foliage.clone(),
+            ),
+            (
+                Vec3::new(0.08, 3.48, 0.0),
+                Vec3::splat(0.78),
+                assets.foliage_light.clone(),
+            ),
+        ] {
+            parent.spawn((
+                Mesh3d(assets.canopy_mesh.clone()),
+                MeshMaterial3d(material),
+                Transform::from_translation(offset).with_scale(size),
+            ));
+        }
+    });
+}
+
+fn spawn_bush(
+    commands: &mut Commands,
+    assets: &CourseAssets,
+    index: i64,
+    position: Vec3,
+    theme: i64,
+) {
+    let bush = commands
+        .spawn((
+            Transform::from_translation(position),
+            Visibility::default(),
+            GameEntity,
+            CourseChunk { index },
+        ))
+        .id();
+    commands.entity(bush).with_children(|parent| {
+        parent.spawn((
+            Mesh3d(assets.bush_mesh.clone()),
+            MeshMaterial3d(assets.foliage_light.clone()),
+            Transform::from_scale(Vec3::new(0.58, 0.43, 0.52)),
+        ));
+        parent.spawn((
+            Mesh3d(assets.bush_mesh.clone()),
+            MeshMaterial3d(assets.foliage.clone()),
+            Transform::from_xyz(0.38, 0.04, 0.12).with_scale(Vec3::splat(0.36)),
+        ));
+        for (side, petal) in [
+            (-1.0, assets.flower_yellow.clone()),
+            (1.0, if theme == 1 {
+                assets.flower_white.clone()
+            } else {
+                assets.flower_yellow.clone()
+            }),
+        ] {
+            parent.spawn((
+                Mesh3d(assets.bush_mesh.clone()),
+                MeshMaterial3d(petal),
+                Transform::from_xyz(0.20, 0.42, side * 0.34)
+                    .with_scale(Vec3::splat(0.105)),
+            ));
+        }
+    });
+}
+
+fn spawn_piece(
+    commands: &mut Commands,
+    mesh: Handle<Mesh>,
+    material: Handle<StandardMaterial>,
+    position: Vec3,
+    scale: Vec3,
+    index: i64,
+) {
+    commands.spawn((
+        Mesh3d(mesh),
+        MeshMaterial3d(material),
+        Transform::from_translation(position).with_scale(scale),
+        GameEntity,
+        CourseChunk { index },
+    ));
+}
+
+fn sample(index: i64, slot: i64) -> f32 {
+    let value = (index.wrapping_mul(73).wrapping_add(slot.wrapping_mul(41)))
+        .rem_euclid(997);
+    value as f32 / 997.0
 }
 
 pub fn animate_apples(time: Res<Time>, mut apples: Query<&mut Transform, With<Apple>>) {
@@ -363,7 +481,7 @@ pub fn collect_apples(
 
     let pickup_origin = player_transform.translation + Vec3::new(0.0, 1.25, 0.0);
     for (entity, apple_transform) in &apple_query {
-        if pickup_origin.distance_squared(apple_transform.translation) < 1.05 * 1.05 {
+        if pickup_origin.distance_squared(apple_transform.translation) < 1.15 * 1.15 {
             commands.entity(entity).despawn();
             progress.apples += 1;
         }
