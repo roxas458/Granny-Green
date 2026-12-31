@@ -2,7 +2,7 @@
 name = "granny-green"
 version = "0.6.0"
 edition = "2024"
-description = "An endless 3D roller-skating arcade adventure with challenges and power-ups."
+description = "A 3D roller-skating arcade adventure with two-player network co-op."
 license = "MIT"
 publish = false
 
