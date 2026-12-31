@@ -1,4 +1,5 @@
 use bevy::{
+    camera::ScalingMode,
     core_pipeline::tonemapping::{DebandDither, Tonemapping},
     prelude::*,
 };
