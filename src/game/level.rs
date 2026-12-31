@@ -5,6 +5,7 @@ use super::components::{
     Apple, ChallengeKind, CourseChunk, CourseRuntime, GameEntity, GameProgress, GameSettings,
     Hazard, PowerUp, PowerUpKind, Skater, WindmillRotor,
 };
+use super::network::{push_world_event, CoopSession, PendingWorldEvents, SessionRole};
 
 const CHUNK_LENGTH: f32 = 48.0;
 const ROAD_WIDTH: f32 = 8.0;
@@ -226,20 +227,26 @@ pub fn stream_course(
     >,
     mut progress: ResMut<GameProgress>,
 ) {
-    let Ok(mut player_transform) = player_query.single_mut() else {
+    let mut min_x = f32::MAX;
+    let mut max_x = f32::MIN;
+    for transform in &mut player_query {
+        min_x = min_x.min(transform.translation.x.max(0.0));
+        max_x = max_x.max(transform.translation.x.max(0.0));
+    }
+    if min_x == f32::MAX {
         return;
-    };
+    }
 
-    let mut player_x = player_transform.translation.x.max(0.0);
-
-    // Keep world-space coordinates close to the origin during very long runs.
-    // The logical distance and chunk indices remain continuous after rebasing.
-    if player_x > 1_024.0 {
-        let chunks_to_shift = (player_x / CHUNK_LENGTH).floor() as i64 - 4;
+    // Rebase both skaters and the shared course together so their relative positions stay stable.
+    if min_x > 1_024.0 {
+        let chunks_to_shift = (min_x / CHUNK_LENGTH).floor() as i64 - 4;
         if chunks_to_shift > 0 {
             let offset = chunks_to_shift as f32 * CHUNK_LENGTH;
-            player_transform.translation.x -= offset;
-            player_x -= offset;
+            for mut player_transform in &mut player_query {
+                player_transform.translation.x -= offset;
+            }
+            min_x -= offset;
+            max_x -= offset;
 
             for mut camera_transform in &mut camera_query {
                 camera_transform.translation.x -= offset;
@@ -256,7 +263,8 @@ pub fn stream_course(
         }
     }
 
-    let distance = runtime.world_offset + player_x.floor();
+    // Team distance follows the slower skater so nobody is silently left behind.
+    let distance = runtime.world_offset + min_x.floor();
     if progress.distance != distance {
         let previous_distance = progress.distance as u32;
         progress.distance = distance;
@@ -269,7 +277,7 @@ pub fn stream_course(
     }
 
     while (runtime.next_chunk_index as f32 * CHUNK_LENGTH) - CHUNK_LENGTH * 0.5
-        < player_x + KEEP_AHEAD
+        < max_x + KEEP_AHEAD
     {
         let local_index = runtime.next_chunk_index;
         let global_index = local_index + runtime.world_chunk_offset;
@@ -277,7 +285,7 @@ pub fn stream_course(
         runtime.next_chunk_index += 1;
     }
 
-    let remove_before = player_x - KEEP_BEHIND;
+    let remove_before = min_x - KEEP_BEHIND;
     for (entity, chunk, _) in &mut chunks {
         let chunk_end = chunk.index as f32 * CHUNK_LENGTH + CHUNK_LENGTH * 0.5;
         if chunk_end < remove_before {
@@ -795,42 +803,48 @@ pub fn detect_hazards(
     mut player_query: Query<(&Transform, &mut avian3d::prelude::LinearVelocity), With<Skater>>,
     hazards: Query<(Entity, &Transform), With<Hazard>>,
     mut progress: ResMut<GameProgress>,
+    session: Res<CoopSession>,
+    mut world_events: ResMut<PendingWorldEvents>,
     mut next_mode: ResMut<NextState<super::components::GameMode>>,
 ) {
     let delta = time.delta_secs().min(0.05);
     progress.invulnerable_timer = (progress.invulnerable_timer - delta).max(0.0);
-
-    let Ok((player_transform, mut velocity)) = player_query.single_mut() else {
-        return;
-    };
-
     if progress.invulnerable_timer > 0.0 {
         return;
     }
 
-    for (entity, hazard_transform) in &hazards {
-        let horizontal_gap = (player_transform.translation.x - hazard_transform.translation.x).abs();
-        let lane_gap = (player_transform.translation.z - hazard_transform.translation.z).abs();
-        let has_jumped_over = player_transform.translation.y > 1.90;
+    'players: for (player_transform, mut velocity) in &mut player_query {
+        for (entity, hazard_transform) in &hazards {
+            let horizontal_gap =
+                (player_transform.translation.x - hazard_transform.translation.x).abs();
+            let lane_gap =
+                (player_transform.translation.z - hazard_transform.translation.z).abs();
+            let has_jumped_over = player_transform.translation.y > 1.90;
 
-        if horizontal_gap < 0.92 && lane_gap < 0.92 && !has_jumped_over {
-            commands.entity(entity).despawn();
-            if progress.shield_charges > 0 {
-                progress.shield_charges -= 1;
-                progress.powerup_bonus = progress.powerup_bonus.saturating_add(100);
-                progress.score = progress.score.saturating_add(100);
-            } else {
-                progress.lives = progress.lives.saturating_sub(1);
-            }
-            progress.invulnerable_timer = 1.15;
-            velocity.0.x = (velocity.0.x * 0.42).max(2.4);
-            velocity.0.y = 3.0;
+            if horizontal_gap < 0.92 && lane_gap < 0.92 && !has_jumped_over {
+                commands.entity(entity).despawn();
+                if session.role == SessionRole::Host {
+                    push_world_event(&mut world_events, 1, hazard_transform.translation);
+                }
 
-            if progress.lives == 0 {
-                progress.finish_run();
-                next_mode.set(super::components::GameMode::Results);
+                if progress.shield_charges > 0 {
+                    progress.shield_charges -= 1;
+                    progress.powerup_bonus = progress.powerup_bonus.saturating_add(100);
+                    progress.score = progress.score.saturating_add(100);
+                } else {
+                    progress.lives = progress.lives.saturating_sub(1);
+                }
+
+                progress.invulnerable_timer = 1.15;
+                velocity.0.x = (velocity.0.x * 0.42).max(2.4);
+                velocity.0.y = 3.0;
+
+                if progress.lives == 0 {
+                    progress.finish_run();
+                    next_mode.set(super::components::GameMode::Results);
+                }
+                break 'players;
             }
-            break;
         }
     }
 }
@@ -863,18 +877,23 @@ pub fn collect_powerups(
     player_query: Query<&Transform, With<Skater>>,
     pickups: Query<(Entity, &Transform, &PowerUp)>,
     mut progress: ResMut<GameProgress>,
+    session: Res<CoopSession>,
+    mut world_events: ResMut<PendingWorldEvents>,
 ) {
-    let Some(player) = player_query.iter().next() else {
-        return;
-    };
-    let pickup_origin = player.translation + Vec3::new(0.0, 1.2, 0.0);
-
     for (entity, transform, powerup) in &pickups {
-        if pickup_origin.distance_squared(transform.translation) > 2.0 * 2.0 {
+        let collected = player_query.iter().any(|player| {
+            let origin = player.translation + Vec3::new(0.0, 1.2, 0.0);
+            origin.distance_squared(transform.translation) <= 4.0
+        });
+        if !collected {
             continue;
         }
 
         commands.entity(entity).despawn();
+        if session.role == SessionRole::Host {
+            push_world_event(&mut world_events, 2, transform.translation);
+        }
+
         match powerup.0 {
             PowerUpKind::Shield => {
                 progress.shield_charges = progress.shield_charges.saturating_add(1).min(3);
@@ -903,22 +922,30 @@ pub fn collect_apples(
     player_query: Query<&Transform, With<Skater>>,
     apple_query: Query<(Entity, &Transform), With<Apple>>,
     mut progress: ResMut<GameProgress>,
+    session: Res<CoopSession>,
+    mut world_events: ResMut<PendingWorldEvents>,
 ) {
-    let Some(player_transform) = player_query.iter().next() else {
-        return;
-    };
-
-    let pickup_origin = player_transform.translation + Vec3::new(0.0, 1.25, 0.0);
     let pickup_range = if progress.magnet_timer > 0.0 { 4.2 } else { 1.15 };
+    let pickup_range_squared = pickup_range * pickup_range;
+
     for (entity, apple_transform) in &apple_query {
-        if pickup_origin.distance_squared(apple_transform.translation) < pickup_range * pickup_range {
-            commands.entity(entity).despawn();
-            progress.apples = progress.apples.saturating_add(1);
-            progress.advance_challenge(ChallengeKind::CollectApples, 1);
-            progress.score = (progress.distance as u32).saturating_mul(10)
-                .saturating_add(progress.apples.saturating_mul(100))
-                .saturating_add(progress.challenge_bonus)
-                .saturating_add(progress.powerup_bonus);
+        let collected = player_query.iter().any(|player| {
+            let origin = player.translation + Vec3::new(0.0, 1.25, 0.0);
+            origin.distance_squared(apple_transform.translation) < pickup_range_squared
+        });
+        if !collected {
+            continue;
         }
+
+        commands.entity(entity).despawn();
+        if session.role == SessionRole::Host {
+            push_world_event(&mut world_events, 0, apple_transform.translation);
+        }
+        progress.apples = progress.apples.saturating_add(1);
+        progress.advance_challenge(ChallengeKind::CollectApples, 1);
+        progress.score = (progress.distance as u32).saturating_mul(10)
+            .saturating_add(progress.apples.saturating_mul(100))
+            .saturating_add(progress.challenge_bonus)
+            .saturating_add(progress.powerup_bonus);
     }
 }
