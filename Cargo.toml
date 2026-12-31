@@ -1,6 +1,6 @@
 [package]
 name = "granny-green"
-version = "0.5.0"
+version = "0.6.0"
 edition = "2024"
 description = "An endless 3D roller-skating arcade adventure with challenges and power-ups."
 license = "MIT"
