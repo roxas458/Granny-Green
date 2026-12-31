@@ -193,8 +193,12 @@ fn return_from_settings(
 
 fn return_from_results(
     keyboard: Res<ButtonInput<KeyCode>>,
+    session: Res<CoopSession>,
     mut next_mode: ResMut<NextState<GameMode>>,
 ) {
+    if session.role == game::network::SessionRole::Client {
+        return;
+    }
     if keyboard.just_pressed(KeyCode::Escape) {
         next_mode.set(GameMode::Menu);
     }
