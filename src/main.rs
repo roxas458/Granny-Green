@@ -32,7 +32,6 @@ fn main() {
             ..default()
         })
         .init_resource::<GameProgress>()
-        .init_state::<GameMode>()
         .add_plugins(
             DefaultPlugins.set(WindowPlugin {
                 primary_window: Some(Window {
@@ -44,6 +43,7 @@ fn main() {
                 ..default()
             }),
         )
+        .init_state::<GameMode>()
         .add_plugins(PhysicsPlugins::default())
         .add_systems(OnEnter(GameMode::Menu), (spawn_menu_scene, spawn_menu_ui))
         .add_systems(OnExit(GameMode::Menu), cleanup_menu)
