@@ -4,37 +4,40 @@
 
 - [x] Rust + Bevy application skeleton.
 - [x] Avian3D physics integration.
-- [x] Side-on 3D test course and follow camera.
-- [x] Automatic forward rolling, braking, boost, and jumping.
+- [x] Side-on 3D course and follow camera.
+- [x] Automatic forward rolling, braking, boost and jumping.
 - [x] Apple pickups and HUD counter.
 - [x] First Windows x64 build.
 
 ## 0.2.0 — Visual Refresh
 
 - [x] Designed main menu with a 3D orchard diorama.
-- [x] Original Granny Green character rebuilt from detailed stylized meshes.
-- [x] Layered countryside environment, trees, fences, bushes, flowers, and props.
-- [x] Filmic tonemapping, ambient lighting, fog, and directional shadows.
+- [x] Original Granny Green character built from detailed stylized meshes.
+- [x] Layered countryside environment, trees, fences, bushes, flowers and props.
+- [x] Filmic tonemapping, ambient lighting, fog and directional shadows.
 - [x] Improved in-game HUD and clear control hints.
 - [x] Remove unused Bevy 2D and audio feature profiles.
-- [ ] Verify the new Windows build and tune performance from hands-on testing.
 
-## 0.3.0 — Character Feel and Arcade Physics
+## 0.3.0 — Endless Orchard & Gameplay Polish
 
-- [ ] Dedicated skating controller with coyote time and jump buffering.
-- [ ] Sliding, landing recovery, ragdoll-like stumbles, and trick scoring.
-- [ ] Skeletal character animation and expressive reactions.
-- [ ] Breakable crates, fences, and lightweight props.
-- [ ] Springboards, handrails, ropes, and grab points.
-- [ ] Finish gate, timer, medals, and restart flow.
+- [x] Chunk-based endless course generation ahead of the player.
+- [x] Despawn distant chunks behind the player to bound scene growth.
+- [x] Procedural scenery variations, repeating orchard dressing and collectible trails.
+- [x] Lane-changing movement and obstacles that can be avoided.
+- [x] Jump buffering and coyote time for more reliable jumps.
+- [x] Character detail pass and procedural skating animation.
+- [x] Settings screen for shadows, camera follow and HUD hints.
+- [x] Live distance and apple counter.
+- [ ] Verify the new Windows build and tune performance from hands-on playtesting.
 
 ## 0.4.0 — First Complete Solo Campaign
 
-- [ ] Authored level data and reusable course pieces.
-- [ ] Multiple themed environments.
-- [ ] Chaser/target character and chase pacing.
-- [ ] Sound effects, music, settings, and save data.
-- [ ] Level progression and unlockable cosmetics.
+- [ ] Authored challenge sections and course-piece variety.
+- [ ] Themed environments beyond the orchard.
+- [ ] Stunts, score multipliers, finish goals and medals.
+- [ ] Breakable props, springboards and handrails.
+- [ ] Sound effects, music, settings persistence and save data.
+- [ ] Progression and unlockable cosmetics.
 
 ## 0.5.0 — Cooperative Multiplayer
 
@@ -56,7 +59,7 @@
 ## Project principles
 
 - Windows is the first development and validation target.
-- Keep gameplay, input, rendering, and networking modular for Android.
-- Prefer original code, characters, levels, audio, and art.
+- Keep gameplay, input, rendering and networking modular for Android.
+- Prefer original code, characters, levels, audio and art.
 - Do not copy Granny Smith assets or proprietary level designs.
 - GitHub Actions builds remain manually triggered.
