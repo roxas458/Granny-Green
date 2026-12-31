@@ -610,6 +610,15 @@ pub fn spawn_results_ui(mut commands: Commands, progress: Res<GameProgress>) {
                             TextColor(CREAM),
                         ),
                         (
+                            Text::new(if progress.challenge_completed {
+                                "CHALLENGE    COMPLETE  +500"
+                            } else {
+                                "CHALLENGE    INCOMPLETE"
+                            }),
+                            TextFont { font_size: FontSize::Px(15.0), ..default() },
+                            TextColor(if progress.challenge_completed { LEAF } else { CREAM }),
+                        ),
+                        (
                             Text::new(format!("BEST SCORE   {}", progress.best_score)),
                             TextFont { font_size: FontSize::Px(17.0), ..default() },
                             TextColor(GOLD),
