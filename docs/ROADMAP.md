@@ -41,6 +41,7 @@
 - [x] Retry and return-to-menu flow.
 - [x] Persist graphics and control settings beside the executable.
 - [x] Animate distant windmill landmarks.
+- [x] Cycle through green, autumn and sunlit orchard biome palettes.
 - [ ] Verify the Windows build and tune performance through hands-on playtesting.
 
 ## 0.5.0 — Content & Presentation
