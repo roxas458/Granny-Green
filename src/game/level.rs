@@ -356,33 +356,18 @@ fn spawn_course_chunk(commands: &mut Commands, assets: &CourseAssets, index: i64
         _ => {}
     }
 
-    // A small obstacle changes lane from chunk to chunk; every obstacle has room to pass.
-    if index.rem_euclid(3) != 0 {
-        let lane = if index.rem_euclid(2) == 0 { -1.65 } else { 1.65 };
-        let obstacle = commands
-            .spawn((
-                Name::new("Orchard crate obstacle"),
-                Transform::from_xyz(start + 32.0, 0.58, lane),
-                Visibility::default(),
-                Hazard,
-                GameEntity,
-                CourseChunk { index },
-            ))
-            .id();
-        commands.entity(obstacle).with_children(|parent| {
-            parent.spawn((
-                Mesh3d(assets.crate_mesh.clone()),
-                MeshMaterial3d(assets.crate_wood.clone()),
-            ));
-            for z in [-0.42, 0.42] {
-                parent.spawn((
-                    Mesh3d(assets.fence_rail_mesh.clone()),
-                    MeshMaterial3d(assets.crate_trim.clone()),
-                    Transform::from_xyz(0.0, 0.0, z)
-                        .with_scale(Vec3::new(0.24, 1.0, 1.0)),
-                ));
-            }
-        });
+    // Readable obstacle patterns leave a clear route, but require active lane changes.
+    match index.rem_euclid(4) {
+        1 => spawn_hazard(commands, assets, index, start + 32.0, 0.0),
+        2 => {
+            let lane = if index.rem_euclid(2) == 0 { -1.75 } else { 1.75 };
+            spawn_hazard(commands, assets, index, start + 30.0, lane);
+        }
+        3 => {
+            spawn_hazard(commands, assets, index, start + 15.0, -1.75);
+            spawn_hazard(commands, assets, index, start + 35.0, 1.75);
+        }
+        _ => {}
     }
 
     // Apples are generated per chunk, in several lanes and gentle vertical arcs.
@@ -425,6 +410,39 @@ fn spawn_course_chunk(commands: &mut Commands, assets: &CourseAssets, index: i64
             ));
         });
     }
+}
+
+fn spawn_hazard(
+    commands: &mut Commands,
+    assets: &CourseAssets,
+    index: i64,
+    x: f32,
+    lane: f32,
+) {
+    let obstacle = commands
+        .spawn((
+            Name::new("Orchard crate obstacle"),
+            Transform::from_xyz(x, 0.58, lane),
+            Visibility::default(),
+            Hazard,
+            GameEntity,
+            CourseChunk { index },
+        ))
+        .id();
+    commands.entity(obstacle).with_children(|parent| {
+        parent.spawn((
+            Mesh3d(assets.crate_mesh.clone()),
+            MeshMaterial3d(assets.crate_wood.clone()),
+        ));
+        for z in [-0.42, 0.42] {
+            parent.spawn((
+                Mesh3d(assets.fence_rail_mesh.clone()),
+                MeshMaterial3d(assets.crate_trim.clone()),
+                Transform::from_xyz(0.0, 0.0, z)
+                    .with_scale(Vec3::new(0.24, 1.0, 1.0)),
+            ));
+        }
+    });
 }
 
 fn spawn_barn(
