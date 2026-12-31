@@ -57,31 +57,31 @@ jobs:
           Copy-Item (Join-Path $env:GITHUB_WORKSPACE "README.md") $staging
           Copy-Item (Join-Path $env:GITHUB_WORKSPACE "LICENSE") $staging
 
-          @'
-          @echo off
-          cd /d "%~dp0"
-          granny-green.exe
-          echo.
-          echo Granny Green exited with code %ERRORLEVEL%.
-          pause
-          '@ | Set-Content -Path (Join-Path $staging "Run Granny Green.bat") -Encoding ascii
+          @(
+            "@echo off"
+            'cd /d "%~dp0"'
+            "granny-green.exe"
+            "echo."
+            "echo Granny Green exited with code %ERRORLEVEL%."
+            "pause"
+          ) | Set-Content -Path (Join-Path $staging "Run Granny Green.bat") -Encoding ascii
 
-          @"
-          Granny Green 0.2.1 — Windows x64
-
-          Extract this artifact once. Run Run Granny Green.bat to start the prototype and keep diagnostic output visible.
-
-          Controls:
-            SPACE       Jump
-            A / LEFT    Brake
-            D / RIGHT   Accelerate
-            SHIFT       Boost
-
-          If the game closes, keep the console message and send granny-green-crash.log.
-
-          This is an early gameplay prototype. Online co-op and Android are not
-          included in this build yet.
-          "@ | Set-Content -Path (Join-Path $staging "HOW_TO_RUN.txt") -Encoding utf8
+          @(
+            "Granny Green 0.2.1 — Windows x64"
+            ""
+            "Extract this artifact once. Run Run Granny Green.bat to start the prototype and keep diagnostic output visible."
+            ""
+            "Controls:"
+            "  SPACE       Jump"
+            "  A / LEFT    Brake"
+            "  D / RIGHT   Accelerate"
+            "  SHIFT       Boost"
+            ""
+            "If the game closes, keep the console message and send granny-green-crash.log."
+            ""
+            "This is an early gameplay prototype. Online co-op and Android are not"
+            "included in this build yet."
+          ) | Set-Content -Path (Join-Path $staging "HOW_TO_RUN.txt") -Encoding utf8
 
           Get-ChildItem $staging | Select-Object Name, Length
 
