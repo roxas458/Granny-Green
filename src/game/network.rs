@@ -121,6 +121,7 @@ pub struct RemoteInput {
     pub brake: bool,
     pub boost: bool,
     pub jump: bool,
+    age: f32,
 }
 
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize)]
@@ -248,6 +249,7 @@ pub fn is_authoritative(session: Res<CoopSession>) -> bool {
 }
 
 pub fn receive_remote_input(
+    time: Res<Time<Real>>,
     mut server: Option<ResMut<RenetServer>>,
     mut remote_input: ResMut<RemoteInput>,
 ) {
@@ -255,6 +257,7 @@ pub fn receive_remote_input(
         return;
     };
 
+    remote_input.age += time.delta_secs();
     let clients = server.clients_id();
     if clients.is_empty() {
         *remote_input = RemoteInput::default();
@@ -269,8 +272,14 @@ pub fn receive_remote_input(
                 remote_input.brake = packet.brake;
                 remote_input.boost = packet.boost;
                 remote_input.jump = packet.jump;
+                remote_input.age = 0.0;
             }
         }
+    }
+
+    // Never keep a remote key held indefinitely after packet loss or a frozen client.
+    if remote_input.age > 0.30 {
+        *remote_input = RemoteInput::default();
     }
 }
 
