@@ -1,37 +1,47 @@
 # Granny Green
 
-**Granny Green** is an original 3D roller-skating platformer inspired by the speed, slapstick movement, playful obstacles, and collectible-focused courses of classic arcade platformers. Cooperative play is part of the design goal.
+**Granny Green** is an original 3D roller-skating adventure. Race through a countryside orchard, dodge obstacles, switch lanes, jump for apples and see how far the road takes you.
 
-Built with **Rust + Bevy + Avian3D**. Development starts on **Windows x64**, with Android planned as a later port using the same game code.
+Built with **Rust + Bevy + Avian3D**. The first release target is **Windows x64**. Android and cooperative play remain future development goals.
 
 > Granny Green is an independent project. It does not use Granny Smith's characters, levels, artwork, audio, or other proprietary assets.
 
-## Current milestone — 0.2.1 Compatibility & Diagnostics
+## Current milestone — 0.3.0 Endless Orchard & Gameplay Polish
 
-- Polished title screen with a 3D orchard diorama and original Granny Green character.
-- Start Game and Quit buttons, with a dedicated controls panel.
-- Reworked Granny model: hair curls and bun, spectacles, expressive face, dress, apron, scarf, gloves, boots, and roller wheels.
-- Richer orchard course with rolling hills, fruit trees, picket fences, flower patches, wooden crates, and an improved track palette.
-- Directional sunlight, shadow maps, ambient light, distance fog, and filmic tonemapping.
-- Improved gameplay HUD and apple counter.
-- Reduced Bevy feature selection: 3D + UI only, without unused Bevy 2D and audio profiles.
-- Compatibility pass: 1280×720 startup window, no forced 4× MSAA, and no point-light shadow map in the title scene.
-- Windows diagnostic console enabled; Rust panic details are also written to `granny-green-crash.log` beside the executable.
-- The downloadable Actions artifact contains the game files directly and needs only one extraction.
+- **Endless course streaming:** the road is generated in connected 48-metre segments ahead of the skater. Segments far behind are removed, so the course does not stop at a fixed end and scene memory stays bounded.
+- **Procedural orchard variety:** changing tree layouts, rolling hills, fence lines, flower beds, clouds, apple trails and lane-based crate obstacles.
+- **Expanded skating controls:** move between lanes, accelerate, brake, boost and jump.
+- **More forgiving jumping:** jump buffering and a short coyote-time window make edge jumps and quick reactions feel more consistent.
+- **Character polish:** a more detailed original Granny Green with silver curls, bun, spectacles, expressive face, earrings, scarf, coat trim, apron, gloves, boots and four roller wheels.
+- **Character motion:** skating limb swing, wheel spin, body lean and a small movement bob.
+- **Settings screen:** switch shadow quality, smooth/direct camera follow and control-hint visibility. Changes apply while playing.
+- **Endless-run HUD:** live distance and collected apple count.
+- **Manual Windows packaging:** the ZIP contains the EXE, README, license, launcher and quick-start notes.
 
-This remains an early visual/gameplay prototype. Character skeletal animation, breakable props, rope/grab mechanics, full campaign progression, online co-op, and Android are still planned.
+This is a more complete endless-run prototype, not yet a finished commercial game. It still needs hands-on playtesting and tuning. Full skeletal animation, sound and music, save data, campaign objectives, breakable props, co-op and Android are not implemented yet.
 
 ## Controls
 
 | Key | Action |
 |---|---|
 | Space | Jump |
+| W / S or Up / Down | Change lane |
 | D / Right Arrow | Accelerate |
 | A / Left Arrow | Brake |
 | Shift | Boost |
-| Esc | Return to main menu |
+| Esc | Return to menu |
 
-The skater rolls forward automatically.
+The skater rolls forward automatically. Use lane movement to avoid crates and line up with apple trails.
+
+## Settings
+
+Open **Settings** from the main menu:
+
+- **Shadows:** High or Low. Low disables directional-light shadow maps.
+- **Camera:** Smooth follow or direct follow.
+- **Control hints:** show or hide the on-screen control guide.
+
+These options are applied immediately. The current build does not yet include audio settings because sound and music are not integrated.
 
 ## Build on Windows
 
@@ -41,21 +51,29 @@ Requirements:
 - Visual Studio Build Tools with the C++ workload and Windows SDK
 - A graphics driver compatible with the wgpu renderer
 
-Run with Cargo using the command: cargo run
+Run with Cargo:
 
-For an optimized build, use: cargo run --release
+```powershell
+cargo run
+```
+
+For an optimized build:
+
+```powershell
+cargo run --release
+```
 
 ## Manual Windows build
 
-Open the repository's **Actions** tab, select **Windows x64 Build**, click **Run workflow**, and start it on main.
+Open the repository's **Actions** tab, select **Windows x64 Build**, click **Run workflow**, and start it on `main`.
 
-When the run succeeds, download the **Granny-Green-0.2.1-Windows-x64** artifact and extract it once. Run `Run Granny Green.bat` to keep startup output visible. If the game closes, send `granny-green-crash.log` and the console error.
+When the run succeeds, download the **Granny-Green-0.3.0-Windows-x64** artifact and extract it once. Run `Run Granny Green.bat` to keep startup output visible. If the game closes, send `granny-green-crash.log` and the console error.
 
-The workflow runs only on workflow_dispatch; pushes do not start builds automatically.
+The workflow runs only on `workflow_dispatch`; pushes do not start builds automatically.
 
 ## Technology
 
-- **Bevy 0.20.1** — rendering, ECS, UI, input, and application framework.
+- **Bevy 0.20.1** — rendering, ECS, UI, input and application framework.
 - **Avian3D 0.8.0** — 3D rigid-body physics and collision detection.
 - **Rust 2024 edition**.
 
