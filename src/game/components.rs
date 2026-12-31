@@ -1,4 +1,6 @@
 use bevy::prelude::*;
+use std::fs;
+use std::path::PathBuf;
 
 #[derive(Debug, Clone, Copy, Default, Eq, PartialEq, Hash, States)]
 pub enum GameMode {
@@ -6,6 +8,7 @@ pub enum GameMode {
     Menu,
     Settings,
     Playing,
+    Results,
 }
 
 #[derive(Component)]
@@ -31,6 +34,9 @@ pub struct WheelVisual;
 
 #[derive(Component)]
 pub struct Apple;
+
+#[derive(Component)]
+pub struct Hazard;
 
 #[derive(Component)]
 pub struct HudText;
@@ -65,6 +71,7 @@ pub enum SettingsOption {
     Shadows,
     Camera,
     Controls,
+    AntiAliasing,
 }
 
 #[derive(Component)]
@@ -80,6 +87,7 @@ pub struct GameSettings {
     pub high_quality_shadows: bool,
     pub smooth_camera: bool,
     pub show_controls: bool,
+    pub anti_aliasing: bool,
 }
 
 impl Default for GameSettings {
@@ -88,12 +96,61 @@ impl Default for GameSettings {
             high_quality_shadows: true,
             smooth_camera: true,
             show_controls: true,
+            anti_aliasing: true,
         }
     }
 }
 
-#[derive(Resource, Default)]
+#[derive(Resource)]
 pub struct GameProgress {
     pub apples: u32,
     pub distance: f32,
+    pub score: u32,
+    pub best_score: u32,
+    pub lives: u8,
+    pub invulnerable_timer: f32,
+}
+
+impl Default for GameProgress {
+    fn default() -> Self {
+        Self {
+            apples: 0,
+            distance: 0.0,
+            score: 0,
+            best_score: load_best_score(),
+            lives: 3,
+            invulnerable_timer: 0.0,
+        }
+    }
+}
+
+impl GameProgress {
+    pub fn begin_run(&mut self) {
+        self.apples = 0;
+        self.distance = 0.0;
+        self.score = 0;
+        self.lives = 3;
+        self.invulnerable_timer = 0.0;
+    }
+
+    pub fn finish_run(&mut self) {
+        if self.score > self.best_score {
+            self.best_score = self.score;
+            let _ = fs::write(best_score_path(), self.best_score.to_string());
+        }
+    }
+}
+
+fn best_score_path() -> PathBuf {
+    std::env::current_exe()
+        .ok()
+        .and_then(|path| path.parent().map(|directory| directory.join("granny-green-record.txt")))
+        .unwrap_or_else(|| PathBuf::from("granny-green-record.txt"))
+}
+
+fn load_best_score() -> u32 {
+    fs::read_to_string(best_score_path())
+        .ok()
+        .and_then(|value| value.trim().parse::<u32>().ok())
+        .unwrap_or(0)
 }
