@@ -15,7 +15,7 @@ pub fn spawn_hud(mut commands: Commands, session: Res<CoopSession>) {
     ));
 
     commands.spawn((
-        Text::new("ENDLESS ORCHARD\nDISTANCE  0 m     SCORE  0\nAPPLES  0     LIVES  3/3\nOBJECTIVE  COLLECT 10 APPLES  0/10\nPOWER-UPS  SHIELD 0   MAGNET 0s   BOOST 0s"),
+        Text::new(format!("ENDLESS ORCHARD\n{}\nDISTANCE  0 m     SCORE  0\nAPPLES  0     LIVES  3/3\nOBJECTIVE  COLLECT 10 APPLES  0/10\nPOWER-UPS  SHIELD 0   MAGNET 0s   BOOST 0s", session.status)),
         TextFont {
             font_size: FontSize::Px(16.0),
             ..default()
@@ -37,7 +37,11 @@ pub fn spawn_hud(mut commands: Commands, session: Res<CoopSession>) {
     ));
 
     commands.spawn((
-        Text::new("SPACE  JUMP   •   A  BRAKE   •   D  ACCELERATE   •   SHIFT  BOOST\nW / S or ↑ / ↓  CHANGE LANE   •   ESC  PAUSE"),
+        Text::new(match session.role {
+            SessionRole::Solo => "SPACE  JUMP   •   A/D  BRAKE/ACCELERATE   •   SHIFT  BOOST\nW/S OR ARROWS  CHANGE LANE   •   ESC  PAUSE",
+            SessionRole::Host => "P1: SPACE JUMP • W/S LANE • A/D SPEED • LSHIFT BOOST\nP2: ENTER JUMP • ↑/↓ LANE • ←/→ SPEED • RSHIFT BOOST",
+            SessionRole::Client => "PLAYER 2: ENTER JUMP • ↑/↓ CHANGE LANE\n←/→ BRAKE/ACCELERATE • RIGHT SHIFT BOOST",
+        }),
         TextFont {
             font_size: FontSize::Px(13.0),
             ..default()
@@ -65,7 +69,7 @@ pub fn update_hud(
     mut hud: Query<&mut Text, With<HudText>>,
     mut hints: Query<&mut Node, With<ControlsHint>>,
 ) {
-    if progress.is_changed() {
+    if progress.is_changed() || session.is_changed() {
         for mut text in &mut hud {
             let objective = match progress.challenge_kind {
                 super::components::ChallengeKind::CollectApples => "COLLECT APPLES",
@@ -78,7 +82,7 @@ pub fn update_hud(
                 format!("{}/{}", progress.challenge_progress, progress.challenge_target)
             };
             text.0 = format!(
-                "ENDLESS ORCHARD\nDISTANCE  {} m     SCORE  {}\nAPPLES  {}     LIVES  {}/3\nOBJECTIVE  {}  {}\nPOWER-UPS  SHIELD {}   MAGNET {:.0}s   BOOST {:.0}s",
+                "ENDLESS ORCHARD\n{}\nDISTANCE  {} m     SCORE  {}\nAPPLES  {}     LIVES  {}/3\nOBJECTIVE  {}  {}\nPOWER-UPS  SHIELD {}   MAGNET {:.0}s   BOOST {:.0}s",
                 session.status,
                 progress.distance as u32,
                 progress.score,
