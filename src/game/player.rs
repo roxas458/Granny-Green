@@ -378,10 +378,13 @@ pub fn spawn_granny_visuals(
 pub fn drive_player(
     time: Res<Time>,
     keyboard: Res<ButtonInput<KeyCode>>,
-    progress: Res<GameProgress>,
+    mut progress: ResMut<GameProgress>,
     mut player_query: Query<(&mut Transform, &mut LinearVelocity, &mut Skater)>,
 ) {
     let delta = time.delta_secs().min(0.05);
+
+    progress.magnet_timer = (progress.magnet_timer - delta).max(0.0);
+    progress.boost_timer = (progress.boost_timer - delta).max(0.0);
 
     for (mut transform, mut velocity, mut skater) in &mut player_query {
         if transform.translation.y < -8.0 {
@@ -393,7 +396,8 @@ pub fn drive_player(
         }
 
         let boosting = keyboard.pressed(KeyCode::ShiftLeft)
-            || keyboard.pressed(KeyCode::ShiftRight);
+            || keyboard.pressed(KeyCode::ShiftRight)
+            || progress.boost_timer > 0.0;
         let accelerating = keyboard.pressed(KeyCode::KeyD)
             || keyboard.pressed(KeyCode::ArrowRight);
         let braking = keyboard.pressed(KeyCode::KeyA)
