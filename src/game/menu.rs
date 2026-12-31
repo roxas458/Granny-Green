@@ -801,11 +801,25 @@ fn settings_option_button(label: &'static str, option: SettingsOption) -> impl B
     )
 }
 
-fn open_settings(_: On<Activate>, mut next_mode: ResMut<NextState<GameMode>>) {
+fn open_settings(
+    _: On<Activate>,
+    session: Res<CoopSession>,
+    mut next_mode: ResMut<NextState<GameMode>>,
+) {
+    if session.role == SessionRole::Client {
+        return;
+    }
     next_mode.set(GameMode::Settings);
 }
 
-fn back_to_menu(_: On<Activate>, mut next_mode: ResMut<NextState<GameMode>>) {
+fn back_to_menu(
+    _: On<Activate>,
+    session: Res<CoopSession>,
+    mut next_mode: ResMut<NextState<GameMode>>,
+) {
+    if session.role == SessionRole::Client {
+        return;
+    }
     next_mode.set(GameMode::Menu);
 }
 
