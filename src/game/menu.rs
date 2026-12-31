@@ -362,7 +362,7 @@ pub fn spawn_menu_ui(mut commands: Commands, progress: Res<GameProgress>) {
                         TextColor(Color::srgb(0.98, 0.76, 0.31)),
                     ),
                     (
-                        Text::new("A speedy, silly roller-skating adventure through\norchards, rooftops and all sorts of trouble."),
+                        Text::new("A speedy orchard run with rotating challenges,\npower-ups and plenty of ways to get into trouble."),
                         TextFont {
                             font_size: FontSize::Px(15.0),
                             ..default()
@@ -404,7 +404,7 @@ pub fn spawn_menu_ui(mut commands: Commands, progress: Res<GameProgress>) {
                     (menu_button("SETTINGS", false), observe(open_settings)),
                     (menu_button("QUIT TO DESKTOP", false), observe(quit_game)),
                     (
-                        Text::new("ENDLESS ORCHARD  •  VERSION 0.4.0"),
+                        Text::new("ENDLESS ORCHARD  •  VERSION 0.5.0"),
                         TextFont {
                             font_size: FontSize::Px(10.0),
                             ..default()
