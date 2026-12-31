@@ -40,7 +40,7 @@ pub fn follow_camera(
     };
 
     let target_position = Vec3::new(player.translation.x - 4.8, 6.0, 24.0);
-    let focus = Vec3::new(player.translation.x + 5.2, 1.15, player.translation.z * 0.25);
+    let focus = Vec3::new(player.translation.x + 5.2, 1.15, 0.0);
     let blend = if settings.smooth_camera {
         1.0 - (-4.2 * time.delta_secs()).exp()
     } else {
