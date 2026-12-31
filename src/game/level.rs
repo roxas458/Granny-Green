@@ -585,6 +585,46 @@ fn sample(index: i64, slot: i64) -> f32 {
     value as f32 / 997.0
 }
 
+pub fn detect_hazards(
+    time: Res<Time>,
+    mut commands: Commands,
+    mut player_query: Query<(&Transform, &mut avian3d::prelude::LinearVelocity), With<Skater>>,
+    hazards: Query<(Entity, &Transform), With<Hazard>>,
+    mut progress: ResMut<GameProgress>,
+    mut next_mode: ResMut<NextState<super::components::GameMode>>,
+) {
+    let delta = time.delta_secs().min(0.05);
+    progress.invulnerable_timer = (progress.invulnerable_timer - delta).max(0.0);
+
+    let Ok((player_transform, mut velocity)) = player_query.single_mut() else {
+        return;
+    };
+
+    if progress.invulnerable_timer > 0.0 {
+        return;
+    }
+
+    for (entity, hazard_transform) in &hazards {
+        let horizontal_gap = (player_transform.translation.x - hazard_transform.translation.x).abs();
+        let lane_gap = (player_transform.translation.z - hazard_transform.translation.z).abs();
+        let has_jumped_over = player_transform.translation.y > 1.72;
+
+        if horizontal_gap < 0.92 && lane_gap < 0.92 && !has_jumped_over {
+            commands.entity(entity).despawn();
+            progress.lives = progress.lives.saturating_sub(1);
+            progress.invulnerable_timer = 1.15;
+            velocity.0.x = (velocity.0.x * 0.42).max(2.4);
+            velocity.0.y = 3.0;
+
+            if progress.lives == 0 {
+                progress.finish_run();
+                next_mode.set(super::components::GameMode::Results);
+            }
+            break;
+        }
+    }
+}
+
 pub fn animate_apples(time: Res<Time>, mut apples: Query<&mut Transform, With<Apple>>) {
     for mut transform in &mut apples {
         transform.rotate_y(time.delta_secs() * 1.8);
