@@ -13,10 +13,14 @@ use game::{
     camera::{follow_camera, spawn_camera},
     components::{GameMode, GameProgress, GameSettings},
     hud::{spawn_hud, update_hud},
-    level::{animate_apples, animate_windmills, collect_apples, detect_hazards, setup_level, stream_course},
+    level::{
+        animate_apples, animate_powerups, animate_windmills, collect_apples, collect_powerups,
+        detect_hazards, setup_level, stream_course,
+    },
     menu::{
-        animate_menu_scene, cleanup_game, cleanup_menu, spawn_menu_scene, spawn_menu_ui,
-        spawn_results_ui, spawn_settings_ui, update_menu_button_styles, update_settings_labels,
+        animate_menu_scene, cleanup_game, cleanup_menu, pause_toggle, spawn_menu_scene,
+        spawn_menu_ui, spawn_results_ui, spawn_settings_ui, update_menu_button_styles,
+        update_settings_labels,
     },
     player::{animate_granny, drive_player, spawn_player, spin_wheels},
 };
@@ -60,12 +64,23 @@ fn main() {
             (setup_level, spawn_player, spawn_camera, spawn_hud),
         )
         .add_systems(OnExit(GameMode::Playing), cleanup_game)
+        .add_systems(OnEnter(GameMode::Restarting), queue_restart)
         .add_systems(
             OnEnter(GameMode::Results),
             (spawn_menu_scene, spawn_results_ui),
         )
         .add_systems(OnExit(GameMode::Results), cleanup_menu)
         .add_systems(Update, (apply_graphics_settings, save_game_settings))
+        .add_systems(
+            Update,
+            pause_toggle.run_if(in_state(GameMode::Playing)),
+        )
+        .add_systems(
+            Update,
+            update_menu_button_styles
+                .run_if(in_state(GameMode::Playing))
+                .run_if(game_is_paused),
+        )
         .add_systems(
             Update,
             (animate_menu_scene, update_menu_button_styles).run_if(in_state(GameMode::Menu)),
@@ -98,27 +113,30 @@ fn main() {
                 stream_course,
                 animate_apples,
                 animate_windmills,
+                animate_powerups,
                 collect_apples,
+                collect_powerups,
                 detect_hazards,
                 follow_camera,
                 update_hud,
-                return_to_menu,
             )
                 .chain()
-                .run_if(in_state(GameMode::Playing)),
+                .run_if(in_state(GameMode::Playing))
+                .run_if(game_is_running),
         )
         .run();
 }
 
-fn return_to_menu(
-    keyboard: Res<ButtonInput<KeyCode>>,
-    mut next_mode: ResMut<NextState<GameMode>>,
-    mut progress: ResMut<GameProgress>,
-) {
-    if keyboard.just_pressed(KeyCode::Escape) {
-        progress.finish_run();
-        next_mode.set(GameMode::Menu);
-    }
+fn game_is_running(progress: Res<GameProgress>) -> bool {
+    !progress.paused
+}
+
+fn game_is_paused(progress: Res<GameProgress>) -> bool {
+    progress.paused
+}
+
+fn queue_restart(mut next_mode: ResMut<NextState<GameMode>>) {
+    next_mode.set(GameMode::Playing);
 }
 
 fn return_from_settings(
