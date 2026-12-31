@@ -183,6 +183,7 @@ pub struct GameProgress {
     pub challenge_progress: u32,
     pub challenge_target: u32,
     pub challenge_completed: bool,
+    pub challenge_bonus: u32,
 }
 
 impl Default for GameProgress {
@@ -204,6 +205,7 @@ impl Default for GameProgress {
             challenge_progress: 0,
             challenge_target: 8,
             challenge_completed: false,
+            challenge_bonus: 0,
         }
     }
 }
@@ -223,6 +225,7 @@ impl GameProgress {
         };
         self.challenge_progress = 0;
         self.challenge_completed = false;
+        self.challenge_bonus = 0;
         self.paused = false;
         self.shield_charges = 0;
         self.magnet_timer = 0.0;
@@ -233,6 +236,20 @@ impl GameProgress {
         self.lives = 3;
         self.invulnerable_timer = 0.0;
         self.new_record = false;
+    }
+
+    pub fn advance_challenge(&mut self, kind: ChallengeKind, amount: u32) {
+        if self.challenge_kind != kind || self.challenge_completed {
+            return;
+        }
+
+        self.challenge_progress = self.challenge_progress.saturating_add(amount);
+        if self.challenge_progress >= self.challenge_target {
+            self.challenge_progress = self.challenge_target;
+            self.challenge_completed = true;
+            self.challenge_bonus = self.challenge_bonus.saturating_add(500);
+            self.score = self.score.saturating_add(500);
+        }
     }
 
     pub fn finish_run(&mut self) {
