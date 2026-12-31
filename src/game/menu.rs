@@ -442,20 +442,17 @@ pub fn spawn_settings_ui(mut commands: Commands) {
                     TextFont { font_size: FontSize::Px(15.0), ..default() },
                     TextColor(Color::srgb(0.80, 0.86, 0.76)),
                 ),
-                settings_option_button(
-                    "SHADOWS: HIGH",
-                    SettingsOption::Shadows,
-                    toggle_shadows,
+                (
+                    settings_option_button("SHADOWS: HIGH", SettingsOption::Shadows),
+                    observe(toggle_shadows),
                 ),
-                settings_option_button(
-                    "CAMERA: SMOOTH",
-                    SettingsOption::Camera,
-                    toggle_camera,
+                (
+                    settings_option_button("CAMERA: SMOOTH", SettingsOption::Camera),
+                    observe(toggle_camera),
                 ),
-                settings_option_button(
-                    "CONTROL HINTS: ON",
-                    SettingsOption::Controls,
-                    toggle_controls,
+                (
+                    settings_option_button("CONTROL HINTS: ON", SettingsOption::Controls),
+                    observe(toggle_controls),
                 ),
                 (
                     Node {
@@ -490,11 +487,7 @@ pub fn spawn_settings_ui(mut commands: Commands) {
     ));
 }
 
-fn settings_option_button(
-    label: &'static str,
-    option: SettingsOption,
-    observer: impl Bundle,
-) -> impl Bundle {
+fn settings_option_button(label: &'static str, option: SettingsOption) -> impl Bundle {
     (
         Button,
         Hovered::default(),
@@ -517,7 +510,6 @@ fn settings_option_button(
             TextColor(CREAM),
             SettingsValueLabel(option),
         )],
-        observer,
     )
 }
 
@@ -546,7 +538,7 @@ pub fn update_settings_labels(
     mut labels: Query<(&mut Text, &SettingsValueLabel)>,
 ) {
     for (mut text, label) in &mut labels {
-        text.0 = match label.0 {
+        let value = match label.0 {
             SettingsOption::Shadows => format!(
                 "SHADOWS: {}",
                 if settings.high_quality_shadows { "HIGH" } else { "LOW" }
@@ -560,6 +552,9 @@ pub fn update_settings_labels(
                 if settings.show_controls { "ON" } else { "OFF" }
             ),
         };
+        if text.0 != value {
+            text.0 = value;
+        }
     }
 }
 
