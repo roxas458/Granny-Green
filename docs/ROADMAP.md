@@ -16,35 +16,40 @@
 - [x] Layered countryside environment, trees, fences, bushes, flowers and props.
 - [x] Filmic tonemapping, ambient lighting, fog and directional shadows.
 - [x] Improved in-game HUD and clear control hints.
-- [x] Remove unused Bevy 2D and audio feature profiles.
 
 ## 0.3.0 — Endless Orchard & Gameplay Polish
 
-- [x] Chunk-based endless course generation ahead of the player.
-- [x] Despawn distant chunks behind the player to bound scene growth.
-- [x] Procedural scenery variations, collectible trails and rare barn/windmill landmarks.
-- [x] Lane-changing movement and obstacles that can be avoided.
-- [x] Jump buffering and coyote time.
-- [x] Character detail pass and procedural skating animation.
+- [x] Chunk-based endless course generation and cleanup behind the player.
+- [x] Procedural scenery variations, collectible trails and rare landmarks.
+- [x] Lane-changing movement, obstacles, jump buffering and coyote time.
+- [x] Detailed original character and skating animation.
 - [x] Settings screen and live distance/apple counter.
 
 ## 0.4.0 — Endless Arcade & Visual Stabilization
 
 - [x] Stable orthographic 2.5D gameplay camera.
-- [x] 4× MSAA and deband dithering with a settings toggle.
-- [x] Tuned cascaded shadows and shadow-map quality controls.
-- [x] Remove coplanar mesh overlaps at segment seams.
-- [x] Rebase local world coordinates during long runs to preserve precision.
+- [x] 4× MSAA, deband dithering and tuned cascaded shadows.
+- [x] Remove coplanar chunk overlaps and rebase local coordinates on long runs.
 - [x] Varied lane and jump obstacle patterns.
 - [x] Three-life run loop, hit feedback and end-of-run results.
-- [x] Score, apple bonuses, gradual speed progression and saved best score.
-- [x] Retry and return-to-menu flow.
+- [x] Score, gradual speed progression and saved best score.
 - [x] Persist graphics and control settings beside the executable.
-- [x] Animate distant windmill landmarks.
-- [x] Cycle through green, autumn and sunlit orchard biome palettes.
-- [ ] Verify the Windows build and tune performance through hands-on playtesting.
+- [x] Seasonal orchard biomes and animated windmill landmarks.
 
-## 0.5.0 — Content & Presentation
+## 0.5.0 — Arcade Systems & Run Variety
+
+- [x] Pause overlay with resume, restart and return-to-menu actions.
+- [x] Freeze virtual time while paused without tearing down the active run.
+- [x] Shield power-up that absorbs one obstacle hit.
+- [x] Apple Magnet power-up with timed pickup-radius boost.
+- [x] Speed Burst power-up with temporary acceleration.
+- [x] Animated and color-coded power-up pickups.
+- [x] Three rotating run challenges with progress tracking.
+- [x] Challenge completion bonus and results-screen summary.
+- [x] HUD indicators for objectives, shields and active effect timers.
+- [ ] Verify the Windows build and tune power-up timing / challenge balance through playtesting.
+
+## 0.6.0 — Content & Presentation
 
 - [ ] More distinct orchard seasons and themed regions.
 - [ ] Sound effects, music and audio settings.
@@ -53,16 +58,15 @@
 - [ ] Authored challenge stages and optional objectives.
 - [ ] Cosmetic unlocks and progression.
 
-## 0.6.0 — Cooperative Multiplayer
+## 0.7.0 — Cooperative Multiplayer
 
 - [ ] Two-player session flow and invite code.
 - [ ] Host-authoritative gameplay state.
 - [ ] Networked player movement and jump state.
 - [ ] Shared objectives and revive/rejoin rules.
-- [ ] Cooperative obstacles and synchronized switches.
 - [ ] Latency smoothing and reconnect handling.
 
-## 0.7.0 — Android Port
+## 0.8.0 — Android Port
 
 - [ ] Android ARM64 build configuration.
 - [ ] Touch controls and landscape layout.
