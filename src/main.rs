@@ -8,15 +8,15 @@ use std::{
 };
 
 use avian3d::prelude::PhysicsPlugins;
-use bevy::prelude::*;
+use bevy::{light::DirectionalLightShadowMap, prelude::*};
 use game::{
     camera::{follow_camera, spawn_camera},
     components::{GameMode, GameProgress, GameSettings},
     hud::{spawn_hud, update_hud},
-    level::{animate_apples, collect_apples, setup_level, stream_course},
+    level::{animate_apples, collect_apples, detect_hazards, setup_level, stream_course},
     menu::{
         animate_menu_scene, cleanup_game, cleanup_menu, spawn_menu_scene, spawn_menu_ui,
-        spawn_settings_ui, update_menu_button_styles, update_settings_labels,
+        spawn_results_ui, spawn_settings_ui, update_menu_button_styles, update_settings_labels,
     },
     player::{animate_granny, drive_player, spawn_player, spin_wheels},
 };
@@ -31,6 +31,7 @@ fn main() {
             brightness: 310.0,
             ..default()
         })
+        .insert_resource(DirectionalLightShadowMap { size: 2048 })
         .init_resource::<GameProgress>()
         .init_resource::<GameSettings>()
         .init_resource::<game::components::CourseRuntime>()
@@ -59,6 +60,11 @@ fn main() {
             (setup_level, spawn_player, spawn_camera, spawn_hud),
         )
         .add_systems(OnExit(GameMode::Playing), cleanup_game)
+        .add_systems(
+            OnEnter(GameMode::Results),
+            (spawn_menu_scene, spawn_results_ui),
+        )
+        .add_systems(OnExit(GameMode::Results), cleanup_menu)
         .add_systems(Update, apply_graphics_settings)
         .add_systems(
             Update,
@@ -83,6 +89,7 @@ fn main() {
                 stream_course,
                 animate_apples,
                 collect_apples,
+                detect_hazards,
                 follow_camera,
                 update_hud,
                 return_to_menu,
@@ -114,6 +121,8 @@ fn return_from_settings(
 fn apply_graphics_settings(
     settings: Res<GameSettings>,
     mut lights: Query<&mut DirectionalLight>,
+    mut cameras: Query<&mut Msaa, With<Camera3d>>,
+    mut shadow_map: ResMut<DirectionalLightShadowMap>,
 ) {
     if !settings.is_changed() {
         return;
@@ -122,6 +131,17 @@ fn apply_graphics_settings(
     for mut light in &mut lights {
         light.shadow_maps_enabled = settings.high_quality_shadows;
     }
+
+    let target_samples = if settings.anti_aliasing {
+        Msaa::Sample4
+    } else {
+        Msaa::Off
+    };
+    for mut msaa in &mut cameras {
+        *msaa = target_samples;
+    }
+
+    shadow_map.size = if settings.high_quality_shadows { 2048 } else { 1024 };
 }
 
 fn install_panic_log() {
