@@ -40,6 +40,12 @@ pub struct CourseAssets {
     bark: Handle<StandardMaterial>,
     foliage: Handle<StandardMaterial>,
     foliage_light: Handle<StandardMaterial>,
+    foliage_autumn: Handle<StandardMaterial>,
+    foliage_autumn_light: Handle<StandardMaterial>,
+    foliage_bloom: Handle<StandardMaterial>,
+    ground_autumn: Handle<StandardMaterial>,
+    ground_sunlit: Handle<StandardMaterial>,
+    road_stone: Handle<StandardMaterial>,
     apple_red: Handle<StandardMaterial>,
     apple_green: Handle<StandardMaterial>,
     leaf: Handle<StandardMaterial>,
@@ -101,6 +107,16 @@ pub fn setup_level(
         bark: materials.add(Color::srgb(0.32, 0.19, 0.12)),
         foliage: materials.add(Color::srgb(0.16, 0.43, 0.18)),
         foliage_light: materials.add(Color::srgb(0.36, 0.67, 0.27)),
+        foliage_autumn: materials.add(Color::srgb(0.56, 0.25, 0.12)),
+        foliage_autumn_light: materials.add(Color::srgb(0.88, 0.52, 0.18)),
+        foliage_bloom: materials.add(Color::srgb(0.20, 0.50, 0.27)),
+        ground_autumn: materials.add(Color::srgb(0.47, 0.53, 0.27)),
+        ground_sunlit: materials.add(Color::srgb(0.38, 0.62, 0.29)),
+        road_stone: materials.add(StandardMaterial {
+            base_color: Color::srgb(0.48, 0.43, 0.34),
+            perceptual_roughness: 0.96,
+            ..default()
+        }),
         apple_red: materials.add(StandardMaterial {
             base_color: Color::srgb(0.86, 0.16, 0.10),
             perceptual_roughness: 0.34,
@@ -241,13 +257,38 @@ pub fn stream_course(
 fn spawn_course_chunk(commands: &mut Commands, assets: &CourseAssets, index: i64) {
     let center = index as f32 * CHUNK_LENGTH;
     let start = center - CHUNK_LENGTH * 0.5;
-    let theme = index.rem_euclid(3);
+    let theme = index.div_euclid(4).rem_euclid(3);
+    let (ground_material, foliage_dark, foliage_bright, hill_material) = match theme {
+        0 => (
+            assets.ground.clone(),
+            assets.foliage.clone(),
+            assets.foliage_light.clone(),
+            assets.foliage_light.clone(),
+        ),
+        1 => (
+            assets.ground_autumn.clone(),
+            assets.foliage_autumn.clone(),
+            assets.foliage_autumn_light.clone(),
+            assets.foliage_autumn.clone(),
+        ),
+        _ => (
+            assets.ground_sunlit.clone(),
+            assets.foliage_bloom.clone(),
+            assets.foliage_light.clone(),
+            assets.foliage_bloom.clone(),
+        ),
+    };
+    let road_material = if theme == 2 {
+        assets.road_stone.clone()
+    } else {
+        assets.road.clone()
+    };
 
     // Segment meshes meet edge-to-edge. Coplanar overlaps caused visible z-fighting.
     commands.spawn((
         Name::new(format!("Endless ground chunk {index}")),
         Mesh3d(assets.ground_mesh.clone()),
-        MeshMaterial3d(assets.ground.clone()),
+        MeshMaterial3d(ground_material),
         Transform::from_xyz(center, -0.26, 0.0),
         RigidBody::Static,
         Collider::cuboid(CHUNK_LENGTH, 0.5, 42.0),
@@ -256,7 +297,7 @@ fn spawn_course_chunk(commands: &mut Commands, assets: &CourseAssets, index: i64
     ));
     commands.spawn((
         Mesh3d(assets.road_mesh.clone()),
-        MeshMaterial3d(assets.road.clone()),
+        MeshMaterial3d(road_material),
         Transform::from_xyz(center, -0.02, 0.0),
         GameEntity,
         CourseChunk { index },
@@ -290,7 +331,16 @@ fn spawn_course_chunk(commands: &mut Commands, assets: &CourseAssets, index: i64
         };
         for (slot, x) in tree_positions.into_iter().enumerate() {
             let size = 0.82 + sample(index, slot as i64 + (side as i64 * 3)) * 0.38;
-            spawn_tree(commands, assets, index, x, side * 9.5, size);
+            spawn_tree(
+                commands,
+                assets,
+                index,
+                x,
+                side * 9.5,
+                size,
+                foliage_dark.clone(),
+                foliage_bright.clone(),
+            );
         }
 
         // Continuous fences and flower beds make the route readable at speed.
@@ -330,9 +380,9 @@ fn spawn_course_chunk(commands: &mut Commands, assets: &CourseAssets, index: i64
             commands,
             assets.hill_mesh.clone(),
             if side > 0.0 {
-                assets.foliage_light.clone()
+                hill_material.clone()
             } else {
-                assets.foliage.clone()
+                foliage_dark.clone()
             },
             Vec3::new(center + 10.0, -0.65, side * 18.0),
             Vec3::new(13.0 * hill_scale, 4.5, 6.0),
@@ -545,6 +595,8 @@ fn spawn_tree(
     x: f32,
     z: f32,
     scale: f32,
+    foliage_dark: Handle<StandardMaterial>,
+    foliage_bright: Handle<StandardMaterial>,
 ) {
     let tree = commands
         .spawn((
@@ -561,21 +613,21 @@ fn spawn_tree(
             Transform::from_xyz(0.0, 1.32, 0.0),
         ));
         for (offset, size, material) in [
-            (Vec3::new(0.0, 2.70, 0.0), Vec3::splat(1.45), assets.foliage.clone()),
+            (Vec3::new(0.0, 2.70, 0.0), Vec3::splat(1.45), foliage_dark.clone()),
             (
                 Vec3::new(0.82, 2.42, 0.15),
                 Vec3::splat(0.88),
-                assets.foliage_light.clone(),
+                foliage_bright.clone(),
             ),
             (
                 Vec3::new(-0.78, 2.42, -0.10),
                 Vec3::splat(0.92),
-                assets.foliage.clone(),
+                foliage_dark.clone(),
             ),
             (
                 Vec3::new(0.08, 3.48, 0.0),
                 Vec3::splat(0.78),
-                assets.foliage_light.clone(),
+                foliage_bright.clone(),
             ),
         ] {
             parent.spawn((
@@ -602,15 +654,20 @@ fn spawn_bush(
             CourseChunk { index },
         ))
         .id();
+    let (bush_dark, bush_bright) = match theme {
+        1 => (assets.foliage_autumn.clone(), assets.foliage_autumn_light.clone()),
+        2 => (assets.foliage_bloom.clone(), assets.foliage_light.clone()),
+        _ => (assets.foliage.clone(), assets.foliage_light.clone()),
+    };
     commands.entity(bush).with_children(|parent| {
         parent.spawn((
             Mesh3d(assets.bush_mesh.clone()),
-            MeshMaterial3d(assets.foliage_light.clone()),
+            MeshMaterial3d(bush_bright.clone()),
             Transform::from_scale(Vec3::new(0.58, 0.43, 0.52)),
         ));
         parent.spawn((
             Mesh3d(assets.bush_mesh.clone()),
-            MeshMaterial3d(assets.foliage.clone()),
+            MeshMaterial3d(bush_dark.clone()),
             Transform::from_xyz(0.38, 0.04, 0.12).with_scale(Vec3::splat(0.36)),
         ));
         for (side, petal) in [
