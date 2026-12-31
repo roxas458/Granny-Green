@@ -59,6 +59,7 @@ fn main() {
             (setup_level, spawn_player, spawn_camera, spawn_hud),
         )
         .add_systems(OnExit(GameMode::Playing), cleanup_game)
+        .add_systems(Update, apply_graphics_settings)
         .add_systems(
             Update,
             (animate_menu_scene, update_menu_button_styles).run_if(in_state(GameMode::Menu)),
@@ -84,7 +85,6 @@ fn main() {
                 collect_apples,
                 follow_camera,
                 update_hud,
-                apply_graphics_settings,
                 return_to_menu,
             )
                 .chain()
