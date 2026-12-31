@@ -8,6 +8,10 @@ use super::components::{GameEntity, GameSettings, Skater};
 pub fn spawn_camera(mut commands: Commands) {
     commands.spawn((
         Camera3d::default(),
+        Projection::Orthographic(OrthographicProjection {
+            scale: 0.018,
+            ..OrthographicProjection::default_3d()
+        }),
         Msaa::Sample4,
         DebandDither::Enabled,
         Tonemapping::TonyMcMapface,
