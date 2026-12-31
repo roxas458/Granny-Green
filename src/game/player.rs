@@ -25,7 +25,7 @@ pub fn spawn_player(
                 .lock_rotation_y()
                 .lock_rotation_z(),
             LinearVelocity(Vec3::new(6.5, 0.0, 0.0)),
-            Transform::from_xyz(-2.0, 1.0, 0.0),
+            Transform::from_xyz(-2.0, 0.69, 0.0),
             GameEntity,
         ))
         .id();
@@ -106,7 +106,7 @@ pub fn spawn_granny_visuals(
     commands.entity(parent_entity).with_children(|container| {
         container
             .spawn((
-                Transform::from_xyz(0.0, -1.0, 0.0),
+                Transform::from_xyz(0.0, -0.69, 0.0),
                 Visibility::default(),
             ))
             .with_children(|parent| {
@@ -307,7 +307,7 @@ pub fn drive_player(
 
     for (mut transform, mut velocity, skater) in &mut player_query {
         if transform.translation.y < -8.0 {
-            transform.translation = Vec3::new(transform.translation.x, 1.1, 0.0);
+            transform.translation = Vec3::new(transform.translation.x, 0.69, 0.0);
             velocity.0 = Vec3::new(skater.cruise_speed, 0.0, 0.0);
         }
 
@@ -329,7 +329,7 @@ pub fn drive_player(
         velocity.x += (target_speed - velocity.x) * blend;
         velocity.z = 0.0;
 
-        let grounded = transform.translation.y <= 1.08 && velocity.y <= 0.35;
+        let grounded = transform.translation.y <= 0.77 && velocity.y <= 0.35;
         if keyboard.just_pressed(KeyCode::Space) && grounded {
             velocity.y = skater.jump_impulse;
         }
