@@ -27,6 +27,11 @@ pub struct CourseAssets {
     crate_mesh: Handle<Mesh>,
     fence_post_mesh: Handle<Mesh>,
     fence_rail_mesh: Handle<Mesh>,
+    barn_wall_mesh: Handle<Mesh>,
+    barn_roof_mesh: Handle<Mesh>,
+    barn_door_mesh: Handle<Mesh>,
+    windmill_tower_mesh: Handle<Mesh>,
+    windmill_blade_mesh: Handle<Mesh>,
     ground: Handle<StandardMaterial>,
     road: Handle<StandardMaterial>,
     road_edge: Handle<StandardMaterial>,
@@ -42,6 +47,9 @@ pub struct CourseAssets {
     cloud: Handle<StandardMaterial>,
     crate_wood: Handle<StandardMaterial>,
     crate_trim: Handle<StandardMaterial>,
+    barn_red: Handle<StandardMaterial>,
+    barn_roof: Handle<StandardMaterial>,
+    windmill_cream: Handle<StandardMaterial>,
 }
 
 pub fn setup_level(
@@ -72,6 +80,11 @@ pub fn setup_level(
         crate_mesh: meshes.add(Cuboid::new(1.15, 1.15, 1.15)),
         fence_post_mesh: meshes.add(Cuboid::new(0.16, 0.94, 0.16)),
         fence_rail_mesh: meshes.add(Cuboid::new(5.2, 0.12, 0.12)),
+        barn_wall_mesh: meshes.add(Cuboid::new(4.5, 2.8, 3.2)),
+        barn_roof_mesh: meshes.add(Cuboid::new(5.2, 0.30, 3.8)),
+        barn_door_mesh: meshes.add(Cuboid::new(1.0, 1.8, 0.12)),
+        windmill_tower_mesh: meshes.add(Cylinder::new(0.34, 4.2)),
+        windmill_blade_mesh: meshes.add(Cuboid::new(0.18, 3.5, 0.24)),
         ground: materials.add(StandardMaterial {
             base_color: Color::srgb(0.31, 0.56, 0.25),
             perceptual_roughness: 0.98,
@@ -107,6 +120,21 @@ pub fn setup_level(
             ..default()
         }),
         crate_trim: materials.add(Color::srgb(0.78, 0.55, 0.29)),
+        barn_red: materials.add(StandardMaterial {
+            base_color: Color::srgb(0.63, 0.21, 0.15),
+            perceptual_roughness: 0.94,
+            ..default()
+        }),
+        barn_roof: materials.add(StandardMaterial {
+            base_color: Color::srgb(0.22, 0.29, 0.31),
+            perceptual_roughness: 0.88,
+            ..default()
+        }),
+        windmill_cream: materials.add(StandardMaterial {
+            base_color: Color::srgb(0.88, 0.81, 0.61),
+            perceptual_roughness: 0.90,
+            ..default()
+        }),
     };
 
     for index in -1..=2 {
@@ -276,6 +304,13 @@ fn spawn_course_chunk(commands: &mut Commands, assets: &CourseAssets, index: i64
         );
     }
 
+    // Rare landmarks break up the horizon and make long runs easier to read.
+    match index.rem_euclid(8) {
+        3 => spawn_barn(commands, assets, index, start + 24.0, -14.0),
+        7 => spawn_windmill(commands, assets, index, start + 24.0, -14.0),
+        _ => {}
+    }
+
     // A small obstacle changes lane from chunk to chunk; every obstacle has room to pass.
     if index.rem_euclid(3) != 0 {
         let lane = if index.rem_euclid(2) == 0 { -1.65 } else { 1.65 };
@@ -346,6 +381,92 @@ fn spawn_course_chunk(commands: &mut Commands, assets: &CourseAssets, index: i64
             ));
         });
     }
+}
+
+fn spawn_barn(
+    commands: &mut Commands,
+    assets: &CourseAssets,
+    index: i64,
+    x: f32,
+    z: f32,
+) {
+    let barn = commands
+        .spawn((
+            Name::new("Orchard barn landmark"),
+            Transform::from_xyz(x, 0.0, z),
+            Visibility::default(),
+            GameEntity,
+            CourseChunk { index },
+        ))
+        .id();
+    commands.entity(barn).with_children(|parent| {
+        parent.spawn((
+            Mesh3d(assets.barn_wall_mesh.clone()),
+            MeshMaterial3d(assets.barn_red.clone()),
+            Transform::from_xyz(0.0, 1.4, 0.0),
+        ));
+        parent.spawn((
+            Mesh3d(assets.barn_roof_mesh.clone()),
+            MeshMaterial3d(assets.barn_roof.clone()),
+            Transform::from_xyz(0.0, 2.88, 0.0)
+                .with_rotation(Quat::from_rotation_z(0.035)),
+        ));
+        parent.spawn((
+            Mesh3d(assets.barn_door_mesh.clone()),
+            MeshMaterial3d(assets.crate_wood.clone()),
+            Transform::from_xyz(0.0, 0.90, 1.66),
+        ));
+        for side in [-1.0, 1.0] {
+            parent.spawn((
+                Mesh3d(assets.fence_post_mesh.clone()),
+                MeshMaterial3d(assets.windmill_cream.clone()),
+                Transform::from_xyz(side * 1.45, 1.92, 1.66)
+                    .with_scale(Vec3::new(0.65, 0.75, 0.7)),
+            ));
+        }
+    });
+}
+
+fn spawn_windmill(
+    commands: &mut Commands,
+    assets: &CourseAssets,
+    index: i64,
+    x: f32,
+    z: f32,
+) {
+    let windmill = commands
+        .spawn((
+            Name::new("Old orchard windmill landmark"),
+            Transform::from_xyz(x, 0.0, z),
+            Visibility::default(),
+            GameEntity,
+            CourseChunk { index },
+        ))
+        .id();
+    commands.entity(windmill).with_children(|parent| {
+        parent.spawn((
+            Mesh3d(assets.windmill_tower_mesh.clone()),
+            MeshMaterial3d(assets.windmill_cream.clone()),
+            Transform::from_xyz(0.0, 2.1, 0.0),
+        ));
+        parent.spawn((
+            Mesh3d(assets.windmill_blade_mesh.clone()),
+            MeshMaterial3d(assets.crate_wood.clone()),
+            Transform::from_xyz(0.0, 4.15, 0.24),
+        ));
+        parent.spawn((
+            Mesh3d(assets.windmill_blade_mesh.clone()),
+            MeshMaterial3d(assets.crate_wood.clone()),
+            Transform::from_xyz(0.0, 4.15, 0.24)
+                .with_rotation(Quat::from_rotation_z(std::f32::consts::FRAC_PI_2)),
+        ));
+        parent.spawn((
+            Mesh3d(assets.canopy_mesh.clone()),
+            MeshMaterial3d(assets.crate_trim.clone()),
+            Transform::from_xyz(0.0, 4.15, 0.40)
+                .with_scale(Vec3::splat(0.34)),
+        ));
+    });
 }
 
 fn spawn_tree(
