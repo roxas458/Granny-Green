@@ -563,9 +563,13 @@ pub fn spawn_results_ui(mut commands: Commands, progress: Res<GameProgress>) {
             BackgroundColor(Color::srgba(0.025, 0.085, 0.052, 0.96)),
             children![
                 (
-                    Text::new("RUN COMPLETE"),
+                    Text::new(if progress.new_record {
+                        "NEW PERSONAL BEST!"
+                    } else {
+                        "RUN COMPLETE"
+                    }),
                     TextFont { font_size: FontSize::Px(36.0), ..default() },
-                    TextColor(CREAM),
+                    TextColor(if progress.new_record { GOLD } else { CREAM }),
                 ),
                 (
                     Text::new("Granny needs a little rest. The orchard will still be here."),
