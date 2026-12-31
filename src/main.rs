@@ -83,6 +83,15 @@ fn main() {
         .add_systems(
             Update,
             (
+                animate_menu_scene,
+                update_menu_button_styles,
+                return_from_results,
+            )
+                .run_if(in_state(GameMode::Results)),
+        )
+        .add_systems(
+            Update,
+            (
                 drive_player,
                 spin_wheels,
                 animate_granny,
@@ -113,6 +122,15 @@ fn return_to_menu(
 }
 
 fn return_from_settings(
+    keyboard: Res<ButtonInput<KeyCode>>,
+    mut next_mode: ResMut<NextState<GameMode>>,
+) {
+    if keyboard.just_pressed(KeyCode::Escape) {
+        next_mode.set(GameMode::Menu);
+    }
+}
+
+fn return_from_results(
     keyboard: Res<ButtonInput<KeyCode>>,
     mut next_mode: ResMut<NextState<GameMode>>,
 ) {
