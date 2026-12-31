@@ -70,6 +70,7 @@ pub fn setup_level(
     progress.begin_run();
     runtime.next_chunk_index = 3;
     runtime.world_offset = 0.0;
+    runtime.world_chunk_offset = 0;
 
     let assets = CourseAssets {
         ground_mesh: meshes.add(Cuboid::new(CHUNK_LENGTH, 0.48, 42.0)),
@@ -155,7 +156,7 @@ pub fn setup_level(
     };
 
     for index in -1..=2 {
-        spawn_course_chunk(&mut commands, &assets, index);
+        spawn_course_chunk(&mut commands, &assets, index, index);
     }
 
     commands.insert_resource(assets);
@@ -228,6 +229,7 @@ pub fn stream_course(
 
             runtime.next_chunk_index -= chunks_to_shift;
             runtime.world_offset += offset;
+            runtime.world_chunk_offset += chunks_to_shift;
         }
     }
 
@@ -241,7 +243,9 @@ pub fn stream_course(
     while (runtime.next_chunk_index as f32 * CHUNK_LENGTH) - CHUNK_LENGTH * 0.5
         < player_x + KEEP_AHEAD
     {
-        spawn_course_chunk(&mut commands, &assets, runtime.next_chunk_index);
+        let local_index = runtime.next_chunk_index;
+        let global_index = local_index + runtime.world_chunk_offset;
+        spawn_course_chunk(&mut commands, &assets, local_index, global_index);
         runtime.next_chunk_index += 1;
     }
 
@@ -254,10 +258,15 @@ pub fn stream_course(
     }
 }
 
-fn spawn_course_chunk(commands: &mut Commands, assets: &CourseAssets, index: i64) {
+fn spawn_course_chunk(
+    commands: &mut Commands,
+    assets: &CourseAssets,
+    index: i64,
+    global_index: i64,
+) {
     let center = index as f32 * CHUNK_LENGTH;
     let start = center - CHUNK_LENGTH * 0.5;
-    let theme = index.div_euclid(4).rem_euclid(3);
+    let theme = global_index.div_euclid(4).rem_euclid(3);
     let (ground_material, foliage_dark, foliage_bright, hill_material) = match theme {
         0 => (
             assets.ground.clone(),
@@ -330,7 +339,7 @@ fn spawn_course_chunk(commands: &mut Commands, assets: &CourseAssets, index: i64
             _ => [start + 5.0, start + 25.0],
         };
         for (slot, x) in tree_positions.into_iter().enumerate() {
-            let size = 0.82 + sample(index, slot as i64 + (side as i64 * 3)) * 0.38;
+            let size = 0.82 + sample(global_index, slot as i64 + (side as i64 * 3)) * 0.38;
             spawn_tree(
                 commands,
                 assets,
@@ -388,29 +397,29 @@ fn spawn_course_chunk(commands: &mut Commands, assets: &CourseAssets, index: i64
             Vec3::new(13.0 * hill_scale, 4.5, 6.0),
             index,
         );
-        let cloud_x = start + 13.0 + sample(index, side as i64 + 8) * 21.0;
+        let cloud_x = start + 13.0 + sample(global_index, side as i64 + 8) * 21.0;
         spawn_piece(
             commands,
             assets.cloud_mesh.clone(),
             assets.cloud.clone(),
-            Vec3::new(cloud_x, 7.0 + sample(index, 12) * 1.2, side * 19.0),
+            Vec3::new(cloud_x, 7.0 + sample(global_index, 12) * 1.2, side * 19.0),
             Vec3::new(2.8, 0.68, 0.9),
             index,
         );
     }
 
     // Rare landmarks break up the horizon and make long runs easier to read.
-    match index.rem_euclid(8) {
+    match global_index.rem_euclid(8) {
         3 => spawn_barn(commands, assets, index, start + 24.0, -14.0),
         7 => spawn_windmill(commands, assets, index, start + 24.0, -14.0),
         _ => {}
     }
 
     // Readable obstacle patterns leave a clear route, but require active lane changes.
-    match index.rem_euclid(4) {
+    match global_index.rem_euclid(4) {
         1 => spawn_hazard(commands, assets, index, start + 32.0, 0.0),
         2 => {
-            let lane = if index.rem_euclid(2) == 0 { -1.75 } else { 1.75 };
+            let lane = if global_index.rem_euclid(2) == 0 { -1.75 } else { 1.75 };
             spawn_hazard(commands, assets, index, start + 30.0, lane);
         }
         3 => {
@@ -423,7 +432,7 @@ fn spawn_course_chunk(commands: &mut Commands, assets: &CourseAssets, index: i64
     // Apples are generated per chunk, in several lanes and gentle vertical arcs.
     for slot in 0..9 {
         let x = start + 4.0 + slot as f32 * 5.0;
-        let lane = match (slot + index.rem_euclid(3) as i32) % 3 {
+        let lane = match (slot + global_index.rem_euclid(3) as i32) % 3 {
             0 => -1.75,
             1 => 0.0,
             _ => 1.75,
@@ -434,7 +443,7 @@ fn spawn_course_chunk(commands: &mut Commands, assets: &CourseAssets, index: i64
             .spawn((
                 Name::new("Endless apple pickup"),
                 Mesh3d(assets.apple_mesh.clone()),
-                MeshMaterial3d(if (index + slot as i64).rem_euclid(2) == 0 {
+                MeshMaterial3d(if (global_index + slot as i64).rem_euclid(2) == 0 {
                     assets.apple_red.clone()
                 } else {
                     assets.apple_green.clone()
