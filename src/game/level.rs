@@ -226,6 +226,7 @@ pub fn stream_course(
         (With<Camera3d>, Without<Skater>, Without<CourseChunk>),
     >,
     mut progress: ResMut<GameProgress>,
+    session: Res<CoopSession>,
 ) {
     let mut min_x = f32::MAX;
     let mut max_x = f32::MIN;
@@ -263,17 +264,21 @@ pub fn stream_course(
         }
     }
 
-    // Team distance follows the slower skater so nobody is silently left behind.
-    let distance = runtime.world_offset + min_x.floor();
-    if progress.distance != distance {
-        let previous_distance = progress.distance as u32;
-        progress.distance = distance;
-        let distance_gained = (distance as u32).saturating_sub(previous_distance);
-        progress.advance_challenge(ChallengeKind::TravelDistance, distance_gained);
-        progress.score = (progress.distance as u32).saturating_mul(10)
-            .saturating_add(progress.apples.saturating_mul(100))
-            .saturating_add(progress.challenge_bonus)
-            .saturating_add(progress.powerup_bonus);
+    // Only the host advances shared progress. Clients build the same course locally,
+    // then apply the host's authoritative progress snapshots.
+    if session.role != SessionRole::Client {
+        // Team distance follows the slower skater so nobody is silently left behind.
+        let distance = runtime.world_offset + min_x.floor();
+        if progress.distance != distance {
+            let previous_distance = progress.distance as u32;
+            progress.distance = distance;
+            let distance_gained = (distance as u32).saturating_sub(previous_distance);
+            progress.advance_challenge(ChallengeKind::TravelDistance, distance_gained);
+            progress.score = (progress.distance as u32).saturating_mul(10)
+                .saturating_add(progress.apples.saturating_mul(100))
+                .saturating_add(progress.challenge_bonus)
+                .saturating_add(progress.powerup_bonus);
+        }
     }
 
     while (runtime.next_chunk_index as f32 * CHUNK_LENGTH) - CHUNK_LENGTH * 0.5
