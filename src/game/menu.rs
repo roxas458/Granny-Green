@@ -1,0 +1,501 @@
+use bevy::{
+    picking::hover::Hovered,
+    prelude::*,
+    ui_widgets::{observe, Activate, Button},
+};
+
+use super::{
+    components::{GameMode, MenuEntity, MenuFloat},
+    player::spawn_granny_visuals,
+};
+
+#[derive(Component)]
+struct MenuButton {
+    primary: bool,
+}
+
+const CREAM: Color = Color::srgb(0.98, 0.94, 0.79);
+const INK: Color = Color::srgb(0.055, 0.12, 0.075);
+const LEAF: Color = Color::srgb(0.39, 0.75, 0.22);
+const LEAF_HOVER: Color = Color::srgb(0.52, 0.88, 0.30);
+const GOLD: Color = Color::srgb(0.98, 0.72, 0.22);
+
+pub fn spawn_menu_scene(
+    mut commands: Commands,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+) {
+    let grass = materials.add(StandardMaterial {
+        base_color: Color::srgb(0.31, 0.56, 0.25),
+        perceptual_roughness: 0.96,
+        ..default()
+    });
+    let hill_green = materials.add(Color::srgb(0.43, 0.67, 0.34));
+    let hill_light = materials.add(Color::srgb(0.58, 0.76, 0.42));
+    let wood = materials.add(StandardMaterial {
+        base_color: Color::srgb(0.43, 0.25, 0.14),
+        perceptual_roughness: 0.88,
+        ..default()
+    });
+    let bark = materials.add(Color::srgb(0.32, 0.19, 0.12));
+    let foliage = materials.add(Color::srgb(0.18, 0.47, 0.20));
+    let foliage_light = materials.add(Color::srgb(0.34, 0.66, 0.25));
+    let apple_red = materials.add(StandardMaterial {
+        base_color: Color::srgb(0.88, 0.18, 0.12),
+        perceptual_roughness: 0.32,
+        ..default()
+    });
+    let apple_green = materials.add(Color::srgb(0.57, 0.80, 0.19));
+    let cream = materials.add(Color::srgb(0.96, 0.88, 0.65));
+    let sky_white = materials.add(Color::srgb(0.98, 0.97, 0.88));
+
+    commands.spawn((
+        Camera3d::default(),
+        Tonemapping::TonyMcMapface,
+        DistanceFog {
+            color: Color::srgba(0.57, 0.78, 0.91, 1.0),
+            falloff: FogFalloff::Linear {
+                start: 28.0,
+                end: 78.0,
+            },
+            ..default()
+        },
+        Transform::from_xyz(6.6, 4.7, 14.8)
+            .looking_at(Vec3::new(3.1, 1.65, 0.0), Vec3::Y),
+        MenuEntity,
+    ));
+
+    commands.spawn((
+        DirectionalLight {
+            illuminance: 13_500.0,
+            shadow_maps_enabled: true,
+            ..default()
+        },
+        Transform::from_rotation(Quat::from_euler(
+            EulerRot::XYZ,
+            -0.95,
+            -0.62,
+            0.0,
+        )),
+        MenuEntity,
+    ));
+
+    commands.spawn((
+        PointLight {
+            intensity: 1_800_000.0,
+            range: 26.0,
+            color: Color::srgb(1.0, 0.83, 0.55),
+            shadow_maps_enabled: true,
+            ..default()
+        },
+        Transform::from_xyz(3.2, 6.0, 3.0),
+        MenuEntity,
+    ));
+
+    // A soft rolling orchard landscape fills the whole menu background.
+    commands.spawn((
+        Mesh3d(meshes.add(Plane3d::default().mesh().size(110.0, 75.0))),
+        MeshMaterial3d(grass.clone()),
+        Transform::from_xyz(0.0, -0.16, 0.0),
+        MenuEntity,
+    ));
+
+    let hill_mesh = meshes.add(Sphere::new(1.0).mesh().uv(24, 16));
+    for (x, z, scale, material) in [
+        (-12.0, -12.0, Vec3::new(15.0, 5.0, 7.0), hill_green.clone()),
+        (3.0, -15.0, Vec3::new(17.0, 6.0, 8.0), hill_light.clone()),
+        (17.0, -10.0, Vec3::new(14.0, 5.0, 8.0), hill_green.clone()),
+        (-7.0, 12.0, Vec3::new(16.0, 4.0, 7.0), hill_light.clone()),
+    ] {
+        commands.spawn((
+            Mesh3d(hill_mesh.clone()),
+            MeshMaterial3d(material),
+            Transform::from_xyz(x, 0.1, z).with_scale(scale),
+            MenuEntity,
+        ));
+    }
+
+    // Round presentation platform, with a warm stone top and a green trim ring.
+    commands.spawn((
+        Mesh3d(meshes.add(Cylinder::new(3.15, 0.42))),
+        MeshMaterial3d(wood.clone()),
+        Transform::from_xyz(3.0, 0.20, 0.15),
+        MenuEntity,
+    ));
+    commands.spawn((
+        Mesh3d(meshes.add(Cylinder::new(2.98, 0.10))),
+        MeshMaterial3d(cream.clone()),
+        Transform::from_xyz(3.0, 0.46, 0.15),
+        MenuEntity,
+    ));
+    commands.spawn((
+        Mesh3d(meshes.add(Torus::new(2.92, 0.045))),
+        MeshMaterial3d(apple_green.clone()),
+        Transform::from_xyz(3.0, 0.53, 0.15)
+            .with_rotation(Quat::from_rotation_x(std::f32::consts::FRAC_PI_2)),
+        MenuEntity,
+    ));
+
+    // Granny Green is the hero of the title screen.
+    let granny = commands
+        .spawn((
+            Name::new("Granny Green — Menu Character"),
+            Transform::from_xyz(2.45, 0.55, 0.28)
+                .with_rotation(Quat::from_rotation_y(-0.12)),
+            Visibility::default(),
+            MenuEntity,
+        ))
+        .id();
+    spawn_granny_visuals(&mut commands, granny, &mut meshes, &mut materials);
+
+    // Oversized apple mascot prop.
+    let apple_stem = meshes.add(Capsule3d::new(0.055, 0.28));
+    let apple_leaf = meshes.add(Sphere::new(0.18).mesh().uv(16, 12));
+    let large_apple = commands
+        .spawn((
+            Name::new("Floating orchard apple"),
+            Mesh3d(meshes.add(Sphere::new(0.88).mesh().uv(32, 20))),
+            MeshMaterial3d(apple_red),
+            Transform::from_xyz(6.0, 1.55, 0.1)
+                .with_scale(Vec3::new(1.0, 1.12, 0.90)),
+            MenuFloat {
+                base_height: 1.55,
+                phase: 0.5,
+                speed: 1.3,
+            },
+            MenuEntity,
+        ))
+        .id();
+    commands.entity(large_apple).with_children(|parent| {
+        parent.spawn((
+            Mesh3d(apple_stem.clone()),
+            MeshMaterial3d(wood.clone()),
+            Transform::from_xyz(0.0, 0.94, 0.0)
+                .with_rotation(Quat::from_rotation_z(-0.34)),
+        ));
+        parent.spawn((
+            Mesh3d(apple_leaf.clone()),
+            MeshMaterial3d(apple_green.clone()),
+            Transform::from_xyz(0.18, 1.00, 0.0)
+                .with_scale(Vec3::new(1.0, 0.38, 0.70))
+                .with_rotation(Quat::from_rotation_z(-0.35)),
+        ));
+    });
+
+    // Fruit trees with layered canopies create an orchard silhouette.
+    let trunk_mesh = meshes.add(Cylinder::new(0.28, 2.7));
+    let canopy_mesh = meshes.add(Sphere::new(1.0).mesh().uv(20, 14));
+    for (x, z, size) in [
+        (-2.0, -3.5, 1.0),
+        (8.4, -4.8, 1.25),
+        (11.4, 3.0, 0.85),
+        (-4.2, 4.4, 0.82),
+    ] {
+        let tree = commands
+            .spawn((
+                Transform::from_xyz(x, 0.0, z).with_scale(Vec3::splat(size)),
+                Visibility::default(),
+                MenuEntity,
+            ))
+            .id();
+        commands.entity(tree).with_children(|parent| {
+            parent.spawn((
+                Mesh3d(trunk_mesh.clone()),
+                MeshMaterial3d(bark.clone()),
+                Transform::from_xyz(0.0, 1.35, 0.0),
+            ));
+            for (offset, material, scale) in [
+                (Vec3::new(0.0, 2.85, 0.0), foliage.clone(), Vec3::splat(1.55)),
+                (Vec3::new(0.88, 2.58, 0.20), foliage_light.clone(), Vec3::splat(0.95)),
+                (Vec3::new(-0.82, 2.62, -0.12), foliage.clone(), Vec3::splat(0.98)),
+                (Vec3::new(0.10, 3.62, 0.0), foliage_light.clone(), Vec3::splat(0.86)),
+            ] {
+                parent.spawn((
+                    Mesh3d(canopy_mesh.clone()),
+                    MeshMaterial3d(material),
+                    Transform::from_translation(offset).with_scale(scale),
+                ));
+            }
+        });
+    }
+
+    // Floating green apples add motion to the otherwise calm menu scene.
+    for (position, phase, size) in [
+        (Vec3::new(0.1, 3.2, 1.7), 0.0, 0.28),
+        (Vec3::new(7.6, 3.4, -1.0), 1.7, 0.22),
+        (Vec3::new(9.0, 1.9, 2.6), 2.4, 0.17),
+    ] {
+        commands.spawn((
+            Mesh3d(meshes.add(Sphere::new(1.0).mesh().uv(20, 14))),
+            MeshMaterial3d(apple_green.clone()),
+            Transform::from_translation(position).with_scale(Vec3::splat(size)),
+            MenuFloat {
+                base_height: position.y,
+                phase,
+                speed: 1.5,
+            },
+            MenuEntity,
+        ));
+    }
+
+    // Soft cloud clusters far behind the trees.
+    let cloud_mesh = meshes.add(Sphere::new(1.0).mesh().uv(16, 12));
+    for (x, y, z, scale) in [
+        (-8.0, 6.4, -13.0, Vec3::new(2.2, 0.62, 0.8)),
+        (3.0, 7.4, -18.0, Vec3::new(2.9, 0.72, 0.95)),
+        (13.0, 6.3, -15.0, Vec3::new(2.3, 0.66, 0.85)),
+    ] {
+        commands.spawn((
+            Mesh3d(cloud_mesh.clone()),
+            MeshMaterial3d(sky_white.clone()),
+            Transform::from_xyz(x, y, z).with_scale(scale),
+            MenuEntity,
+        ));
+    }
+
+    // A tiny line of fence posts grounds the scene in a countryside setting.
+    for x in [-0.5, 1.0, 7.8, 9.3] {
+        commands.spawn((
+            Mesh3d(meshes.add(Cuboid::new(0.16, 0.92, 0.16))),
+            MeshMaterial3d(wood.clone()),
+            Transform::from_xyz(x, 0.50, -3.2),
+            MenuEntity,
+        ));
+    }
+}
+
+pub fn spawn_menu_ui(mut commands: Commands) {
+    commands.spawn((Camera2d, MenuEntity));
+
+    commands.spawn((
+        Node {
+            width: percent(100),
+            height: percent(100),
+            padding: UiRect {
+                left: px(54.0),
+                right: px(36.0),
+                top: px(30.0),
+                bottom: px(30.0),
+            },
+            align_items: AlignItems::Center,
+            justify_content: JustifyContent::FlexStart,
+            ..default()
+        },
+        BackgroundColor(Color::srgba(0.025, 0.07, 0.045, 0.16)),
+        MenuEntity,
+        children![
+            (
+                Node {
+                    width: px(470.0),
+                    padding: UiRect::all(px(34.0)),
+                    flex_direction: FlexDirection::Column,
+                    row_gap: px(15.0),
+                    border: UiRect::all(px(1.0)),
+                    border_radius: BorderRadius::all(px(26.0)),
+                    ..default()
+                },
+                BorderColor::all(Color::srgba(0.88, 0.93, 0.73, 0.24)),
+                BackgroundColor(Color::srgba(0.025, 0.085, 0.052, 0.92)),
+                children![
+                    (
+                        Node {
+                            width: px(206.0),
+                            padding: UiRect::axes(px(13.0), px(7.0)),
+                            justify_content: JustifyContent::Center,
+                            align_items: AlignItems::Center,
+                            border_radius: BorderRadius::all(px(20.0)),
+                            ..default()
+                        },
+                        BackgroundColor(Color::srgba(0.98, 0.72, 0.22, 0.16)),
+                        children![(
+                            Text::new("A LITTLE ORCHARD CHAOS"),
+                            TextFont {
+                                font_size: FontSize::Px(12.0),
+                                ..default()
+                            },
+                            TextColor(GOLD),
+                        )],
+                    ),
+                    (
+                        Text::new("GRANNY"),
+                        TextFont {
+                            font_size: FontSize::Px(55.0),
+                            ..default()
+                        },
+                        TextColor(CREAM),
+                        TextShadow::default(),
+                    ),
+                    (
+                        Text::new("GREEN"),
+                        TextFont {
+                            font_size: FontSize::Px(78.0),
+                            ..default()
+                        },
+                        TextColor(LEAF),
+                        TextShadow::default(),
+                    ),
+                    (
+                        Text::new("ROLL INTO TROUBLE."),
+                        TextFont {
+                            font_size: FontSize::Px(18.0),
+                            ..default()
+                        },
+                        TextColor(Color::srgb(0.98, 0.76, 0.31)),
+                    ),
+                    (
+                        Text::new("A speedy, silly roller-skating adventure through\norchards, rooftops and all sorts of trouble."),
+                        TextFont {
+                            font_size: FontSize::Px(15.0),
+                            ..default()
+                        },
+                        TextColor(Color::srgb(0.80, 0.86, 0.76)),
+                    ),
+                    (
+                        Node {
+                            width: percent(100),
+                            height: px(1.0),
+                            margin: UiRect::vertical(px(5.0)),
+                            ..default()
+                        },
+                        BackgroundColor(Color::srgba(0.86, 0.91, 0.72, 0.23)),
+                    ),
+                    (menu_button("START ROLLING", true), observe(start_game)),
+                    (
+                        Node {
+                            padding: UiRect::all(px(15.0)),
+                            flex_direction: FlexDirection::Column,
+                            row_gap: px(7.0),
+                            border_radius: BorderRadius::all(px(15.0)),
+                            ..default()
+                        },
+                        BackgroundColor(Color::srgba(0.88, 0.94, 0.77, 0.07)),
+                        children![
+                            (
+                                Text::new("HOW TO PLAY"),
+                                TextFont {
+                                    font_size: FontSize::Px(13.0),
+                                    ..default()
+                                },
+                                TextColor(Color::srgb(0.97, 0.81, 0.42)),
+                            ),
+                            (
+                                Text::new("SPACE  Jump     A / Left  Brake\nD / Right  Speed up     SHIFT  Boost"),
+                                TextFont {
+                                    font_size: FontSize::Px(14.0),
+                                    ..default()
+                                },
+                                TextColor(Color::srgb(0.86, 0.90, 0.80)),
+                            ),
+                        ],
+                    ),
+                    (menu_button("QUIT TO DESKTOP", false), observe(quit_game)),
+                    (
+                        Text::new("CO-OP MODE IS IN DEVELOPMENT  •  v0.2.0"),
+                        TextFont {
+                            font_size: FontSize::Px(10.0),
+                            ..default()
+                        },
+                        TextColor(Color::srgba(0.80, 0.88, 0.76, 0.72)),
+                    ),
+                ],
+            ),
+            (
+                Node {
+                    position_type: PositionType::Absolute,
+                    right: px(28.0),
+                    bottom: px(15.0),
+                    ..default()
+                },
+                children![(
+                    Text::new("AN ORIGINAL ORCHARD ADVENTURE"),
+                    TextFont {
+                        font_size: FontSize::Px(11.0),
+                        ..default()
+                    },
+                    TextColor(Color::srgba(0.06, 0.14, 0.08, 0.76)),
+                )],
+            ),
+        ],
+    ));
+}
+
+fn menu_button(label: &'static str, primary: bool) -> impl Bundle {
+    let background = if primary {
+        LEAF
+    } else {
+        Color::srgba(0.88, 0.94, 0.77, 0.08)
+    };
+    let foreground = if primary { INK } else { CREAM };
+
+    (
+        Button,
+        Hovered::default(),
+        MenuButton { primary },
+        Node {
+            width: percent(100),
+            height: px(58.0),
+            padding: UiRect::horizontal(px(18.0)),
+            align_items: AlignItems::Center,
+            justify_content: JustifyContent::Center,
+            border: UiRect::all(px(1.0)),
+            border_radius: BorderRadius::all(px(15.0)),
+            ..default()
+        },
+        BorderColor::all(Color::srgba(0.92, 0.96, 0.83, 0.22)),
+        BackgroundColor(background),
+        children![(
+            Text::new(label),
+            TextFont {
+                font_size: FontSize::Px(16.0),
+                ..default()
+            },
+            TextColor(foreground),
+        )],
+    )
+}
+
+fn start_game(_: On<Activate>, mut next_mode: ResMut<NextState<GameMode>>) {
+    next_mode.set(GameMode::Playing);
+}
+
+fn quit_game(_: On<Activate>, mut exit: MessageWriter<AppExit>) {
+    exit.write(AppExit::Success);
+}
+
+pub fn update_menu_button_styles(
+    mut buttons: Query<(&Hovered, &MenuButton, &mut BackgroundColor), Changed<Hovered>>,
+) {
+    for (hovered, button, mut background) in &mut buttons {
+        background.0 = if button.primary {
+            if hovered.get() { LEAF_HOVER } else { LEAF }
+        } else if hovered.get() {
+            Color::srgba(0.88, 0.94, 0.77, 0.17)
+        } else {
+            Color::srgba(0.88, 0.94, 0.77, 0.08)
+        };
+    }
+}
+
+pub fn animate_menu_scene(
+    time: Res<Time>,
+    mut floating: Query<(&mut Transform, &MenuFloat)>,
+) {
+    let seconds = time.elapsed_secs();
+    for (mut transform, float) in &mut floating {
+        transform.translation.y =
+            float.base_height + (seconds * float.speed + float.phase).sin() * 0.12;
+        transform.rotate_y(time.delta_secs() * 0.28);
+    }
+}
+
+pub fn cleanup_menu(mut commands: Commands, entities: Query<Entity, With<MenuEntity>>) {
+    for entity in &entities {
+        commands.entity(entity).despawn();
+    }
+}
+
+pub fn cleanup_game(mut commands: Commands, entities: Query<Entity, With<GameEntity>>) {
+    for entity in &entities {
+        commands.entity(entity).despawn();
+    }
+}
