@@ -1,24 +1,23 @@
 # Granny Green
 
-**Granny Green** is an original 3D roller-skating platformer with the quick pace, slapstick physics, rooftop routes, collectibles, and playful obstacle courses of classic arcade platformers. It is being designed for two-player cooperative play.
+**Granny Green** is an original 3D roller-skating platformer inspired by the speed, slapstick movement, playful obstacles, and collectible-focused courses of classic arcade platformers. Cooperative play is part of the design goal.
 
-The project is built in **Rust + Bevy**. Development starts on **Windows x64**; Android is a planned follow-up target using the same game code.
+Built with **Rust + Bevy + Avian3D**. Development starts on **Windows x64**, with Android planned as a later port using the same game code.
 
 > Granny Green is an independent project. It does not use Granny Smith's characters, levels, artwork, audio, or other proprietary assets.
 
-## Current status — 0.1.0 First Playable Foundation
+## Current milestone — 0.2.0 Visual Refresh
 
-The first source milestone establishes the Windows game foundation:
+- Polished title screen with a 3D orchard diorama and original Granny Green character.
+- Start Game and Quit buttons, with a dedicated controls panel.
+- Reworked Granny model: hair curls and bun, spectacles, expressive face, dress, apron, scarf, gloves, boots, and roller wheels.
+- Richer orchard course with rolling hills, fruit trees, picket fences, flower patches, wooden crates, and an improved track palette.
+- Directional sunlight, shadow maps, ambient light, distance fog, and filmic tonemapping.
+- Improved gameplay HUD and apple counter.
+- Reduced Bevy feature selection: 3D + UI only, without unused Bevy 2D and audio profiles.
+- Release binary configured for symbol stripping and full LTO.
 
-- 3D side-on test course with a follow camera.
-- An original green-clad granny placeholder character on roller skates.
-- Automatic forward movement with speed-up and braking controls.
-- Jumping using Avian3D physics.
-- Static course collision, ramps, and low obstacles.
-- Collectible apples and an on-screen counter.
-- Procedurally generated placeholder geometry; no external assets required.
-
-This is an early prototype, not a finished game. Online co-op, destructible environments, animation, full level progression, and Android support are not implemented yet.
+This remains an early visual/gameplay prototype. Character skeletal animation, breakable props, rope/grab mechanics, full campaign progression, online co-op, and Android are still planned.
 
 ## Controls
 
@@ -28,8 +27,9 @@ This is an early prototype, not a finished game. Online co-op, destructible envi
 | D / Right Arrow | Accelerate |
 | A / Left Arrow | Brake |
 | Shift | Boost |
+| Esc | Return to main menu |
 
-The character rolls forward automatically. Try jumping over the course obstacles and collecting the apples.
+The skater rolls forward automatically.
 
 ## Build on Windows
 
@@ -37,39 +37,30 @@ Requirements:
 
 - Rust stable toolchain (rustup)
 - Visual Studio Build Tools with the C++ workload and Windows SDK
-- A graphics driver supporting the graphics APIs used by wgpu
+- A graphics driver compatible with the wgpu renderer
 
-Run from the repository root:
+Run with Cargo using the command: cargo run
 
-    cargo run
+For an optimized build, use: cargo run --release
 
-For an optimized build:
+## Manual Windows build
 
-    cargo run --release
+Open the repository's **Actions** tab, select **Windows x64 Build**, click **Run workflow**, and start it on main.
 
-Useful checks:
+When the run succeeds, download the **Granny-Green-0.2.0-Windows-x64** artifact from that workflow run. The ZIP contains the executable, README, MIT license, and quick-start instructions.
 
-    cargo fmt --check
-    cargo check
-
-## Build with GitHub Actions
-
-The Windows x64 release package is built manually. Open the repository's **Actions** tab, select **Windows x64 Build**, click **Run workflow**, and start the workflow on `main`.
-
-When the run succeeds, open that run and download the `Granny-Green-0.1.0-Windows-x64` artifact. The ZIP contains the executable, README, MIT license, and quick-start instructions.
-
-The workflow runs only on `workflow_dispatch`; pushes and pull requests do not start builds automatically.
+The workflow runs only on workflow_dispatch; pushes do not start builds automatically.
 
 ## Technology
 
-- **Bevy 0.20.1** — rendering, ECS, input, audio, and application framework.
+- **Bevy 0.20.1** — rendering, ECS, UI, input, and application framework.
 - **Avian3D 0.8.0** — 3D rigid-body physics and collision detection.
 - **Rust 2024 edition**.
 
-## Development roadmap
+## Roadmap
 
-See [docs/ROADMAP.md](docs/ROADMAP.md) for the staged plan.
+See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).

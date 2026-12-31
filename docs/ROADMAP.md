@@ -1,35 +1,42 @@
 # Granny Green — Roadmap
 
-## 0.1.0 — Windows First Playable Foundation
+## 0.1.0 — Windows First Playable
 
 - [x] Rust + Bevy application skeleton.
 - [x] Avian3D physics integration.
 - [x] Side-on 3D test course and follow camera.
-- [x] Placeholder granny character and roller wheels.
-- [x] Automatic forward rolling with brake and boost.
-- [x] Jumping and basic course collision.
+- [x] Automatic forward rolling, braking, boost, and jumping.
 - [x] Apple pickups and HUD counter.
-- [ ] Windows x64 build verification on GitHub Actions or a Windows machine.
-- [ ] Tune collision dimensions, ramp contact, and jump timing from hands-on testing.
+- [x] First Windows x64 build.
 
-## 0.2.0 — Character Feel and Arcade Physics
+## 0.2.0 — Visual Refresh
+
+- [x] Designed main menu with a 3D orchard diorama.
+- [x] Original Granny Green character rebuilt from detailed stylized meshes.
+- [x] Layered countryside environment, trees, fences, bushes, flowers, and props.
+- [x] Filmic tonemapping, ambient lighting, fog, and directional shadows.
+- [x] Improved in-game HUD and clear control hints.
+- [x] Remove unused Bevy 2D and audio feature profiles.
+- [ ] Verify the new Windows build and tune performance from hands-on testing.
+
+## 0.3.0 — Character Feel and Arcade Physics
 
 - [ ] Dedicated skating controller with coyote time and jump buffering.
 - [ ] Sliding, landing recovery, ragdoll-like stumbles, and trick scoring.
-- [ ] Proper granny character model and skeletal animation.
-- [ ] Breakable crates, fences, glass, and lightweight props.
+- [ ] Skeletal character animation and expressive reactions.
+- [ ] Breakable crates, fences, and lightweight props.
 - [ ] Springboards, handrails, ropes, and grab points.
-- [ ] Level finish gate, timer, medals, and restart flow.
+- [ ] Finish gate, timer, medals, and restart flow.
 
-## 0.3.0 — First Complete Solo Course
+## 0.4.0 — First Complete Solo Campaign
 
 - [ ] Authored level data and reusable course pieces.
 - [ ] Multiple themed environments.
 - [ ] Chaser/target character and chase pacing.
-- [ ] Sound effects, music hooks, and settings.
-- [ ] Save data and level progression.
+- [ ] Sound effects, music, settings, and save data.
+- [ ] Level progression and unlockable cosmetics.
 
-## 0.4.0 — Cooperative Multiplayer
+## 0.5.0 — Cooperative Multiplayer
 
 - [ ] Two-player session flow and invite code.
 - [ ] Host-authoritative gameplay state.
@@ -38,7 +45,7 @@
 - [ ] Cooperative obstacles and synchronized switches.
 - [ ] Latency smoothing and reconnect handling.
 
-## 0.5.0 — Android Port
+## 0.6.0 — Android Port
 
 - [ ] Android ARM64 build configuration.
 - [ ] Touch controls and landscape layout.
@@ -49,7 +56,7 @@
 ## Project principles
 
 - Windows is the first development and validation target.
-- Keep gameplay, input, rendering, and networking modular for the Android port.
+- Keep gameplay, input, rendering, and networking modular for Android.
 - Prefer original code, characters, levels, audio, and art.
 - Do not copy Granny Smith assets or proprietary level designs.
-- No automatic CI workflow is enabled by this initial source commit.
+- GitHub Actions builds remain manually triggered.
