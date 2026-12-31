@@ -3,6 +3,7 @@ use bevy::{light::CascadeShadowConfigBuilder, prelude::*};
 
 use super::components::{
     Apple, CourseChunk, CourseRuntime, GameEntity, GameProgress, GameSettings, Hazard, Skater,
+    WindmillRotor,
 };
 
 const CHUNK_LENGTH: f32 = 48.0;
@@ -457,23 +458,30 @@ fn spawn_windmill(
             MeshMaterial3d(assets.windmill_cream.clone()),
             Transform::from_xyz(0.0, 2.1, 0.0),
         ));
-        parent.spawn((
-            Mesh3d(assets.windmill_blade_mesh.clone()),
-            MeshMaterial3d(assets.crate_wood.clone()),
-            Transform::from_xyz(0.0, 4.15, 0.24),
-        ));
-        parent.spawn((
-            Mesh3d(assets.windmill_blade_mesh.clone()),
-            MeshMaterial3d(assets.crate_wood.clone()),
-            Transform::from_xyz(0.0, 4.15, 0.24)
-                .with_rotation(Quat::from_rotation_z(std::f32::consts::FRAC_PI_2)),
-        ));
-        parent.spawn((
-            Mesh3d(assets.canopy_mesh.clone()),
-            MeshMaterial3d(assets.crate_trim.clone()),
-            Transform::from_xyz(0.0, 4.15, 0.40)
-                .with_scale(Vec3::splat(0.34)),
-        ));
+        parent
+            .spawn((
+                Transform::from_xyz(0.0, 4.15, 0.24),
+                WindmillRotor,
+            ))
+            .with_children(|rotor| {
+                rotor.spawn((
+                    Mesh3d(assets.windmill_blade_mesh.clone()),
+                    MeshMaterial3d(assets.crate_wood.clone()),
+                ));
+                rotor.spawn((
+                    Mesh3d(assets.windmill_blade_mesh.clone()),
+                    MeshMaterial3d(assets.crate_wood.clone()),
+                    Transform::from_rotation(Quat::from_rotation_z(
+                        std::f32::consts::FRAC_PI_2,
+                    )),
+                ));
+                rotor.spawn((
+                    Mesh3d(assets.canopy_mesh.clone()),
+                    MeshMaterial3d(assets.crate_trim.clone()),
+                    Transform::from_xyz(0.0, 0.0, 0.16)
+                        .with_scale(Vec3::splat(0.34)),
+                ));
+            });
     });
 }
 
@@ -630,6 +638,15 @@ pub fn detect_hazards(
             }
             break;
         }
+    }
+}
+
+pub fn animate_windmills(
+    time: Res<Time>,
+    mut rotors: Query<&mut Transform, With<WindmillRotor>>,
+) {
+    for mut transform in &mut rotors {
+        transform.rotate_local_z(time.delta_secs() * 0.55);
     }
 }
 
