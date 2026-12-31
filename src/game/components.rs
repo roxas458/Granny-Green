@@ -184,6 +184,7 @@ pub struct GameProgress {
     pub challenge_target: u32,
     pub challenge_completed: bool,
     pub challenge_bonus: u32,
+    pub powerup_bonus: u32,
 }
 
 impl Default for GameProgress {
@@ -206,6 +207,7 @@ impl Default for GameProgress {
             challenge_target: 8,
             challenge_completed: false,
             challenge_bonus: 0,
+            powerup_bonus: 0,
         }
     }
 }
@@ -226,6 +228,7 @@ impl GameProgress {
         self.challenge_progress = 0;
         self.challenge_completed = false;
         self.challenge_bonus = 0;
+        self.powerup_bonus = 0;
         self.paused = false;
         self.shield_charges = 0;
         self.magnet_timer = 0.0;
