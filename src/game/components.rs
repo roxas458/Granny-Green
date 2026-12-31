@@ -92,13 +92,51 @@ pub struct GameSettings {
 
 impl Default for GameSettings {
     fn default() -> Self {
+        let saved = fs::read_to_string(settings_path()).unwrap_or_default();
         Self {
-            high_quality_shadows: true,
-            smooth_camera: true,
-            show_controls: true,
-            anti_aliasing: true,
+            high_quality_shadows: read_setting(&saved, "shadows", true),
+            smooth_camera: read_setting(&saved, "smooth_camera", true),
+            show_controls: read_setting(&saved, "show_controls", true),
+            anti_aliasing: read_setting(&saved, "anti_aliasing", true),
         }
     }
+}
+
+impl GameSettings {
+    pub fn save(&self) {
+        let contents = format!(
+            "shadows={}\nsmooth_camera={}\nshow_controls={}\nanti_aliasing={}\n",
+            self.high_quality_shadows,
+            self.smooth_camera,
+            self.show_controls,
+            self.anti_aliasing,
+        );
+        let _ = fs::write(settings_path(), contents);
+    }
+}
+
+fn settings_path() -> PathBuf {
+    std::env::current_exe()
+        .ok()
+        .and_then(|path| path.parent().map(|directory| directory.join("granny-green-settings.ini")))
+        .unwrap_or_else(|| PathBuf::from("granny-green-settings.ini"))
+}
+
+fn read_setting(contents: &str, key: &str, default: bool) -> bool {
+    contents
+        .lines()
+        .find_map(|line| {
+            let (name, value) = line.split_once('=')?;
+            if name.trim() != key {
+                return None;
+            }
+            match value.trim().to_ascii_lowercase().as_str() {
+                "true" | "1" | "on" => Some(true),
+                "false" | "0" | "off" => Some(false),
+                _ => None,
+            }
+        })
+        .unwrap_or(default)
 }
 
 #[derive(Resource)]
