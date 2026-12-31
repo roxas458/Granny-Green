@@ -1,5 +1,5 @@
 use bevy::{
-    core_pipeline::tonemapping::Tonemapping,
+    core_pipeline::tonemapping::{DebandDither, Tonemapping},
     prelude::*,
 };
 
