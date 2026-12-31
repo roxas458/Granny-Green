@@ -15,6 +15,7 @@ use super::{
         SettingsOption,
         SettingsValueLabel,
     },
+    network::{CoopSession, SessionRole, COOP_PORT},
     player::spawn_granny_visuals,
 };
 
@@ -283,7 +284,7 @@ pub fn spawn_menu_scene(
     }
 }
 
-pub fn spawn_menu_ui(mut commands: Commands, progress: Res<GameProgress>) {
+pub fn spawn_menu_ui(mut commands: Commands, progress: Res<GameProgress>, session: Res<CoopSession>) {
     commands.spawn((Camera2d, Camera { order: 1, clear_color: ClearColorConfig::None, ..default() }, MenuEntity));
 
     commands.spawn((
@@ -370,6 +371,18 @@ pub fn spawn_menu_ui(mut commands: Commands, progress: Res<GameProgress>) {
                         TextColor(Color::srgb(0.80, 0.86, 0.76)),
                     ),
                     (
+                        Text::new(match session.role {
+                            SessionRole::Solo => "SOLO MODE • USE HOST / JOIN SESSION SCRIPTS FOR CO-OP",
+                            SessionRole::Host => "HOST SESSION • SHARE YOUR RADMIN VPN IP • UDP 47821",
+                            SessionRole::Client => "PLAYER 2 • WAIT FOR THE HOST TO START THE RUN",
+                        }),
+                        TextFont {
+                            font_size: FontSize::Px(11.0),
+                            ..default()
+                        },
+                        TextColor(GOLD),
+                    ),
+                    (
                         Node {
                             padding: UiRect::all(px(14.0)),
                             flex_direction: FlexDirection::Column,
@@ -404,7 +417,7 @@ pub fn spawn_menu_ui(mut commands: Commands, progress: Res<GameProgress>) {
                     (menu_button("SETTINGS", false), observe(open_settings)),
                     (menu_button("QUIT TO DESKTOP", false), observe(quit_game)),
                     (
-                        Text::new("ENDLESS ORCHARD  •  VERSION 0.5.0"),
+                        Text::new("ENDLESS ORCHARD  •  VERSION 0.6.0 CO-OP PREVIEW"),
                         TextFont {
                             font_size: FontSize::Px(10.0),
                             ..default()
@@ -876,7 +889,21 @@ fn menu_button(label: &'static str, primary: bool) -> impl Bundle {
     )
 }
 
-fn start_game(_: On<Activate>, mut next_mode: ResMut<NextState<GameMode>>) {
+fn start_game(
+    _: On<Activate>,
+    session: Res<CoopSession>,
+    server: Option<Res<bevy_renet::RenetServer>>,
+    mut next_mode: ResMut<NextState<GameMode>>,
+) {
+    if session.role == SessionRole::Client {
+        return;
+    }
+    if session.role == SessionRole::Host
+        && server.as_ref().is_none_or(|server| server.clients_id().is_empty())
+    {
+        warn!("Waiting for Player 2 before starting the co-op run.");
+        return;
+    }
     next_mode.set(GameMode::Playing);
 }
 
