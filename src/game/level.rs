@@ -11,7 +11,7 @@ const KEEP_AHEAD: f32 = 144.0;
 const KEEP_BEHIND: f32 = 96.0;
 
 #[derive(Resource)]
-struct CourseAssets {
+pub struct CourseAssets {
     ground_mesh: Handle<Mesh>,
     road_mesh: Handle<Mesh>,
     edge_mesh: Handle<Mesh>,
