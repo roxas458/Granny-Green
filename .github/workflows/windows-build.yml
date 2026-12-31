@@ -67,9 +67,7 @@ jobs:
           @"
           Granny Green 0.2.1 — Windows x64
 
-Extract this artifact once. Run Run Granny Green.bat.
-
-          Run Run Granny Green.bat to start the prototype and keep diagnostic output visible.
+          Extract this artifact once. Run Run Granny Green.bat to start the prototype and keep diagnostic output visible.
 
           Controls:
             SPACE       Jump
