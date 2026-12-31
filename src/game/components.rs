@@ -179,8 +179,8 @@ impl GameProgress {
     }
 
     pub fn finish_run(&mut self) {
-        self.new_record = self.score > self.best_score;
-        if self.new_record {
+        if self.score > self.best_score {
+            self.new_record = true;
             self.best_score = self.score;
             let _ = fs::write(best_score_path(), self.best_score.to_string());
         }
