@@ -2,7 +2,7 @@ use avian3d::prelude::{Collider, RigidBody};
 use bevy::prelude::*;
 
 use super::components::{
-    Apple, CourseChunk, CourseRuntime, GameEntity, GameProgress, Skater,
+    Apple, CourseChunk, CourseRuntime, GameEntity, GameProgress, GameSettings, Skater,
 };
 
 const CHUNK_LENGTH: f32 = 48.0;
@@ -50,6 +50,7 @@ pub fn setup_level(
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut progress: ResMut<GameProgress>,
     mut runtime: ResMut<CourseRuntime>,
+    settings: Res<GameSettings>,
 ) {
     progress.apples = 0;
     progress.distance = 0.0;
@@ -117,7 +118,7 @@ pub fn setup_level(
     commands.spawn((
         DirectionalLight {
             illuminance: 13_000.0,
-            shadow_maps_enabled: true,
+            shadow_maps_enabled: settings.high_quality_shadows,
             ..default()
         },
         Transform::from_rotation(Quat::from_euler(
