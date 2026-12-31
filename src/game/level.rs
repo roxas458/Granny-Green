@@ -69,7 +69,7 @@ pub fn setup_level(
         ground_mesh: meshes.add(Cuboid::new(CHUNK_LENGTH, 0.48, 42.0)),
         road_mesh: meshes.add(Cuboid::new(CHUNK_LENGTH, 0.04, ROAD_WIDTH)),
         edge_mesh: meshes.add(Cuboid::new(CHUNK_LENGTH, 0.04, 0.16)),
-        dash_mesh: meshes.add(Cuboid::new(2.4, 0.015, 0.11)),
+        dash_mesh: meshes.add(Cuboid::new(2.4, 0.008, 0.11)),
         hill_mesh: meshes.add(Sphere::new(1.0).mesh().uv(20, 14)),
         trunk_mesh: meshes.add(Cylinder::new(0.24, 2.65)),
         canopy_mesh: meshes.add(Sphere::new(1.0).mesh().uv(20, 14)),
@@ -275,7 +275,7 @@ fn spawn_course_chunk(commands: &mut Commands, assets: &CourseAssets, index: i64
         commands.spawn((
             Mesh3d(assets.dash_mesh.clone()),
             MeshMaterial3d(assets.dash.clone()),
-            Transform::from_xyz(x, 0.02, 0.0),
+            Transform::from_xyz(x, 0.004, 0.0),
             GameEntity,
             CourseChunk { index },
         ));
@@ -658,7 +658,7 @@ pub fn detect_hazards(
     for (entity, hazard_transform) in &hazards {
         let horizontal_gap = (player_transform.translation.x - hazard_transform.translation.x).abs();
         let lane_gap = (player_transform.translation.z - hazard_transform.translation.z).abs();
-        let has_jumped_over = player_transform.translation.y > 1.72;
+        let has_jumped_over = player_transform.translation.y > 1.90;
 
         if horizontal_gap < 0.92 && lane_gap < 0.92 && !has_jumped_over {
             commands.entity(entity).despawn();
