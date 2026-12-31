@@ -1,8 +1,8 @@
 [package]
 name = "granny-green"
-version = "0.2.1"
+version = "0.3.0"
 edition = "2024"
-description = "A polished cooperative roller-skating platformer."
+description = "An endless 3D roller-skating adventure through a living orchard."
 license = "MIT"
 publish = false
 
