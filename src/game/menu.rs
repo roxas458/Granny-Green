@@ -53,7 +53,6 @@ pub fn spawn_menu_scene(
 
     commands.spawn((
         Camera3d::default(),
-        Msaa::Sample4,
         Tonemapping::TonyMcMapface,
         DistanceFog {
             color: Color::srgba(0.57, 0.78, 0.91, 1.0),
@@ -88,7 +87,7 @@ pub fn spawn_menu_scene(
             intensity: 1_800_000.0,
             range: 26.0,
             color: Color::srgb(1.0, 0.83, 0.55),
-            shadow_maps_enabled: true,
+            shadow_maps_enabled: false,
             ..default()
         },
         Transform::from_xyz(3.2, 6.0, 3.0),
