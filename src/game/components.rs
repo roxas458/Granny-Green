@@ -1,6 +1,18 @@
 use bevy::prelude::*;
 
-/// Gameplay tuning and state for the automatically rolling player.
+#[derive(Debug, Clone, Copy, Default, Eq, PartialEq, Hash, States)]
+pub enum GameMode {
+    #[default]
+    Menu,
+    Playing,
+}
+
+#[derive(Component)]
+pub struct MenuEntity;
+
+#[derive(Component)]
+pub struct GameEntity;
+
 #[derive(Component)]
 pub struct Skater {
     pub cruise_speed: f32,
@@ -10,20 +22,24 @@ pub struct Skater {
     pub jump_impulse: f32,
 }
 
-/// Marks a visual wheel so it can spin with the skater's movement.
 #[derive(Component)]
 pub struct WheelVisual;
 
-/// Marks an apple pickup.
 #[derive(Component)]
 pub struct Apple;
 
-/// Marker for the prototype HUD text.
 #[derive(Component)]
 pub struct HudText;
 
-/// Run-wide collectible progress.
+#[derive(Component)]
+pub struct MenuFloat {
+    pub base_height: f32,
+    pub phase: f32,
+    pub speed: f32,
+}
+
 #[derive(Resource, Default)]
 pub struct GameProgress {
     pub apples: u32,
+    pub total_apples: u32,
 }
