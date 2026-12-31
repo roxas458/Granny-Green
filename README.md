@@ -1,32 +1,67 @@
 # Granny Green
 
-**Granny Green** is an original 3D roller-skating arcade game. Race through an endless countryside orchard, change lanes, jump over crates, collect apples, grab power-ups and beat your personal best.
+**Granny Green** is an original 3D roller-skating arcade adventure built with **Rust + Bevy + Avian3D**. Race through a changing countryside orchard, switch lanes, jump over crates, collect apples and power-ups, and chase a shared high score with a friend.
 
-Built with **Rust + Bevy + Avian3D**. The first release target is **Windows x64**. Cooperative play and Android remain future development goals.
+The **0.6.0 Co-op Preview** adds a two-player online session over UDP for LAN and trusted VPN networks such as Radmin VPN. Windows x64 is the first supported co-op target.
 
 > Granny Green is an independent project. It does not use Granny Smith's characters, levels, artwork, audio, or other proprietary assets.
 
-## Current milestone — 0.5.0 Arcade Systems & Run Variety
+## 0.6.0 — Co-op Preview
 
-- **Endless course streaming:** the road is generated in connected 48-metre chunks ahead of the skater. Old chunks are removed behind the player.
-- **Long-run precision:** the local world origin is periodically rebased, preserving cumulative distance while preventing very large floating-point coordinates from causing camera and geometry jitter.
-- **Visual stability:** 2.5D orthographic gameplay camera, 4× MSAA, deband dithering, tuned cascade shadow distances and shadow bias. Segment meshes meet edge-to-edge to avoid coplanar overlap and visible z-fighting.
-- **Living orchard:** green, autumn and sunlit region palettes, changing tree layouts, rolling hills, fences, flowers, clouds, apple trails, barns and animated windmills.
-- **Obstacle patterns:** central crates, side-lane crates, alternating obstacles and clear stretches. Crates can be avoided by switching lanes or jumped over.
-- **Three power-ups:**
-  - **Shield (blue):** blocks one crate hit. Up to three charges can be held.
-  - **Apple Magnet (violet):** expands the apple pickup radius for 12 seconds.
-  - **Speed Burst (gold):** boosts forward speed for 6 seconds.
-- **Rotating run challenges:** each new run selects an objective — collect apples, travel a distance or find power-ups. Completing it awards 500 bonus points.
-- **Pause and run controls:** Escape pauses or resumes. The pause panel offers Resume, Restart Run and Main Menu.
-- **Full endless-run loop:** three lives, obstacle hits, temporary invulnerability, collectible apples, score, results screen, retry and return-to-menu flow.
-- **Persistent records and settings:** the best score is stored in granny-green-record.txt; graphics and control settings are saved in granny-green-settings.ini.
-- **Character animation:** original Granny Green with silver curls, spectacles, expressive face, scarf, coat trim, apron, boots and roller wheels, plus skating motion and hit feedback.
-- **In-run HUD:** live distance, score, apples, lives, current challenge and active power-up timers.
+- **Two-player network sessions:** one player hosts, one player joins over UDP.
+- **Host-authoritative simulation:** the host controls the shared course, collisions, pickups, score, lives, challenges and run state.
+- **Two playable skaters:** Player 1 is green-marked; Player 2 is cyan-marked.
+- **Dedicated controls:** host and client use separate keyboard layouts.
+- **Shared orchard run:** both skaters collect the same apples and power-ups, share three team lives and contribute to the same objective and score.
+- **Team camera and streaming:** the camera follows the pair; the course streams far enough ahead of the leading player, while team distance follows the slower player.
+- **State snapshots:** the host sends player positions, velocities and shared progress at 20 Hz; the client smooths received movement.
+- **Disconnect input reset:** stale Player 2 controls are cleared when the host no longer has a connected client.
+- **One-click launch scripts:** the Windows artifact includes separate host and join batch launchers.
+- **Solo mode remains available:** launch the executable normally without arguments.
 
-This is a self-contained playable endless-arcade prototype with a start-to-results loop and several run modifiers. It is not yet a full commercial release: sound/music, authored campaign levels, breakable props, full skeletal animation, online co-op and Android are still planned.
+The co-op preview is an early networking implementation. Secure invitations, reconnect/rejoin, late joining, relay/NAT traversal, dedicated servers and broader internet matchmaking are not implemented yet.
 
-## Controls
+## Start a co-op session
+
+Both players need the **same version** of the game. The first preview supports two players and is intended for the same LAN or a private VPN such as Radmin VPN.
+
+### 1. Host
+
+1. Start Radmin VPN and join the same private network as your friend, or use the same local network.
+2. Extract the Windows artifact.
+3. Run **Host Co-op Session.bat**.
+4. The window lists the computer's IPv4 addresses. Enter the IPv4 address belonging to the LAN or Radmin VPN adapter.
+5. Share that address with your friend. The game uses UDP port **47821**.
+6. Allow the game through Windows Firewall for private networks if Windows asks.
+7. Keep the host window open. Wait for Player 2 to connect, then press **START ROLLING**.
+
+### 2. Player 2
+
+1. Join the same Radmin VPN network or LAN as the host.
+2. Extract the same Windows artifact.
+3. Run **Join Co-op Session.bat**.
+4. Enter the host's IPv4 address (without a port number).
+5. Wait for the connection. The host starts the shared run.
+
+### Security note
+
+This preview uses Renet's **unsecure** handshake to keep private LAN/VPN setup simple. It does not provide a secure invitation or encrypted public matchmaking layer. Use it only with people you trust on a private LAN or VPN. Do not expose UDP port 47821 directly to the public internet.
+
+If Windows Firewall blocks the session, allow **Granny Green** on the private network or create an inbound UDP rule for port **47821** on the host.
+
+## Co-op controls
+
+| Action | Player 1 — Host | Player 2 — Client |
+|---|---|---|
+| Jump | Space | Enter |
+| Change lane | W / S | Up / Down |
+| Brake | A | Left |
+| Accelerate | D | Right |
+| Boost | Left Shift | Right Shift |
+
+Both players skate on the same road. The team shares apples, power-ups, the score, challenge progress and three lives. If one player is ahead, the course keeps generating ahead of that player, while the team's distance is measured by the skater who is farther behind.
+
+## Solo controls
 
 | Key | Action |
 |---|---|
@@ -34,39 +69,25 @@ This is a self-contained playable endless-arcade prototype with a start-to-resul
 | W / S or Up / Down | Change lane |
 | D / Right Arrow | Accelerate |
 | A / Left Arrow | Brake |
-| Shift | Boost while held |
+| Shift | Boost |
 | Esc | Pause / resume |
 
-The skater rolls forward automatically. Switch lanes to avoid crates and line up with apples and power-ups. You have three lives per run.
+Run granny-green.exe normally for a solo game. For a co-op session use one of the included launch scripts.
 
-## Power-ups
+## Arcade gameplay
 
-- **Blue shield:** one protected collision. Extra charges stack up to three.
-- **Violet magnet:** apples are collected from farther away for 12 seconds.
-- **Gold speed burst:** temporary acceleration for 6 seconds.
-
-Power-ups appear on clear sections of the endless road. The HUD shows stored shields and remaining effect time.
-
-## Run challenges
-
-Every run rotates through one of three goals:
-
-- **Collect Apples:** collect 10 apples.
-- **Travel Distance:** travel 500 metres.
-- **Find Power-ups:** collect 3 power-ups.
-
-A completed challenge awards **500 bonus points** and is shown on the results screen.
-
-## Settings
-
-Open **Settings** from the main menu:
-
-- **Shadows:** High or Low.
-- **Camera:** Smooth follow or direct follow.
-- **Control hints:** show or hide the on-screen control guide.
-- **Anti-aliasing:** 4× MSAA or Off.
-
-Settings are applied immediately and stored in granny-green-settings.ini beside the executable. The best score is stored in granny-green-record.txt.
+- **Endless orchard:** the road is generated in connected 48-metre chunks. Old chunks are removed behind the team.
+- **Long-run precision:** the local world origin is periodically rebased while cumulative distance and chunk identity remain continuous.
+- **Seasonal regions:** green, autumn and sunlit palettes, varied trees, rolling hills, fences, flowers, barns, clouds and animated windmills.
+- **Obstacle patterns:** central crates, side-lane crates, alternating obstacles and clear stretches.
+- **Three power-ups:**
+  - **Shield (blue):** absorbs one crate hit. Up to three charges can be held.
+  - **Apple Magnet (violet):** expands pickup range for 12 seconds.
+  - **Speed Burst (gold):** boosts forward speed for 6 seconds.
+- **Rotating run challenges:** collect 10 apples, travel 500 metres or collect 3 power-ups. Completing a challenge awards 500 bonus points.
+- **Run loop:** three shared lives, temporary invulnerability, score, results screen, retry and return-to-menu flow.
+- **Persistent local records and settings:** the best score is stored in granny-green-record.txt; graphics and control settings are stored in granny-green-settings.ini.
+- **Original character:** Granny Green is built from original stylized meshes with silver curls, spectacles, scarf, coat, apron, boots and roller wheels.
 
 ## Build on Windows
 
@@ -80,24 +101,41 @@ Run with Cargo:
 
     cargo run
 
-For an optimized build:
+Optimized solo build:
 
     cargo run --release
+
+Co-op host and client can also be launched from a terminal:
+
+    granny-green.exe --host 26.12.34.56
+    granny-green.exe --join 26.12.34.56:47821
+
+Replace the example address with the actual LAN or Radmin VPN IPv4 address. The host binds to UDP 47821 on all local interfaces and advertises the selected adapter address to its client.
 
 ## Manual Windows build
 
 Open the repository's **Actions** tab, select **Windows x64 Build**, click **Run workflow**, and start it on main.
 
-When the run succeeds, download the **Granny-Green-0.5.0-Windows-x64** artifact and extract it once. Run **Run Granny Green.bat** to keep startup output visible. The record and settings files are created beside the EXE when the game writes them.
+When the run succeeds, download the **Granny-Green-0.6.0-Windows-x64** artifact and extract it once. It contains:
 
-If the game closes, send granny-green-crash.log and the console error.
+- granny-green.exe
+- Run Granny Green.bat
+- Host Co-op Session.bat
+- Join Co-op Session.bat
+- HOW_TO_RUN.txt
+- README.md
+- LICENSE
 
 The workflow runs only on workflow_dispatch; pushes do not start builds automatically.
+
+If the game closes, send granny-green-crash.log and the console error. For network issues, include the host and client console messages and confirm both computers are on the same LAN/VPN.
 
 ## Technology
 
 - **Bevy 0.20.1** — rendering, ECS, UI, input and application framework.
 - **Avian3D 0.8.0** — 3D rigid-body physics and collision detection.
+- **bevy_renet 6.0.0 / Renet 2.x** — UDP networking and transport.
+- **Serde + bincode** — compact session messages and state snapshots.
 - **Rust 2024 edition**.
 
 ## Roadmap
