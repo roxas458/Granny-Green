@@ -2,8 +2,8 @@ use avian3d::prelude::{Collider, RigidBody};
 use bevy::{light::CascadeShadowConfigBuilder, prelude::*};
 
 use super::components::{
-    Apple, CourseChunk, CourseRuntime, GameEntity, GameProgress, GameSettings, Hazard, Skater,
-    WindmillRotor,
+    Apple, ChallengeKind, CourseChunk, CourseRuntime, GameEntity, GameProgress, GameSettings,
+    Hazard, PowerUp, PowerUpKind, Skater, WindmillRotor,
 };
 
 const CHUNK_LENGTH: f32 = 48.0;
@@ -33,6 +33,7 @@ pub struct CourseAssets {
     barn_door_mesh: Handle<Mesh>,
     windmill_tower_mesh: Handle<Mesh>,
     windmill_blade_mesh: Handle<Mesh>,
+    powerup_mesh: Handle<Mesh>,
     ground: Handle<StandardMaterial>,
     road: Handle<StandardMaterial>,
     road_edge: Handle<StandardMaterial>,
@@ -57,6 +58,9 @@ pub struct CourseAssets {
     barn_red: Handle<StandardMaterial>,
     barn_roof: Handle<StandardMaterial>,
     windmill_cream: Handle<StandardMaterial>,
+    powerup_shield: Handle<StandardMaterial>,
+    powerup_magnet: Handle<StandardMaterial>,
+    powerup_boost: Handle<StandardMaterial>,
 }
 
 pub fn setup_level(
@@ -93,6 +97,7 @@ pub fn setup_level(
         barn_door_mesh: meshes.add(Cuboid::new(1.0, 1.8, 0.12)),
         windmill_tower_mesh: meshes.add(Cylinder::new(0.34, 4.2)),
         windmill_blade_mesh: meshes.add(Cuboid::new(0.18, 3.5, 0.24)),
+        powerup_mesh: meshes.add(Sphere::new(0.32).mesh().uv(20, 14)),
         ground: materials.add(StandardMaterial {
             base_color: Color::srgb(0.31, 0.56, 0.25),
             perceptual_roughness: 0.98,
@@ -151,6 +156,24 @@ pub fn setup_level(
         windmill_cream: materials.add(StandardMaterial {
             base_color: Color::srgb(0.88, 0.81, 0.61),
             perceptual_roughness: 0.90,
+            ..default()
+        }),
+        powerup_shield: materials.add(StandardMaterial {
+            base_color: Color::srgb(0.18, 0.72, 0.94),
+            emissive: Color::srgb(0.08, 0.34, 0.65).into(),
+            perceptual_roughness: 0.30,
+            ..default()
+        }),
+        powerup_magnet: materials.add(StandardMaterial {
+            base_color: Color::srgb(0.75, 0.28, 0.94),
+            emissive: Color::srgb(0.35, 0.08, 0.58).into(),
+            perceptual_roughness: 0.30,
+            ..default()
+        }),
+        powerup_boost: materials.add(StandardMaterial {
+            base_color: Color::srgb(1.0, 0.68, 0.12),
+            emissive: Color::srgb(0.62, 0.25, 0.02).into(),
+            perceptual_roughness: 0.28,
             ..default()
         }),
     };
@@ -237,7 +260,8 @@ pub fn stream_course(
     if progress.distance != distance {
         progress.distance = distance;
         progress.score = (progress.distance as u32).saturating_mul(10)
-            .saturating_add(progress.apples.saturating_mul(100));
+            .saturating_add(progress.apples.saturating_mul(100))
+            .saturating_add(progress.challenge_bonus);
     }
 
     while (runtime.next_chunk_index as f32 * CHUNK_LENGTH) - CHUNK_LENGTH * 0.5
@@ -469,6 +493,46 @@ fn spawn_course_chunk(
             ));
         });
     }
+
+    // Useful one-off power-ups are placed on clear lines between crate patterns.
+    match global_index.rem_euclid(5) {
+        1 => spawn_powerup(commands, assets, index, start + 23.0, 0.0, PowerUpKind::Shield),
+        3 => spawn_powerup(commands, assets, index, start + 23.0, -1.75, PowerUpKind::Magnet),
+        4 => spawn_powerup(commands, assets, index, start + 23.0, 1.75, PowerUpKind::Boost),
+        _ => {}
+    }
+}
+
+fn spawn_powerup(
+    commands: &mut Commands,
+    assets: &CourseAssets,
+    index: i64,
+    x: f32,
+    lane: f32,
+    kind: PowerUpKind,
+) {
+    let material = match kind {
+        PowerUpKind::Shield => assets.powerup_shield.clone(),
+        PowerUpKind::Magnet => assets.powerup_magnet.clone(),
+        PowerUpKind::Boost => assets.powerup_boost.clone(),
+    };
+    let pickup = commands.spawn((
+        Name::new("Orchard power-up"),
+        Mesh3d(assets.powerup_mesh.clone()),
+        MeshMaterial3d(material),
+        Transform::from_xyz(x, 1.55, lane).with_scale(Vec3::splat(1.25)),
+        PowerUp(kind),
+        GameEntity,
+        CourseChunk { index },
+    )).id();
+    commands.entity(pickup).with_children(|parent| {
+        parent.spawn((
+            Mesh3d(assets.leaf_mesh.clone()),
+            MeshMaterial3d(assets.crate_trim.clone()),
+            Transform::from_xyz(0.0, 0.43, 0.0)
+                .with_scale(Vec3::new(1.4, 0.42, 1.0)),
+        ));
+    });
 }
 
 fn spawn_hazard(
@@ -747,7 +811,12 @@ pub fn detect_hazards(
 
         if horizontal_gap < 0.92 && lane_gap < 0.92 && !has_jumped_over {
             commands.entity(entity).despawn();
-            progress.lives = progress.lives.saturating_sub(1);
+            if progress.shield_charges > 0 {
+                progress.shield_charges -= 1;
+                progress.score = progress.score.saturating_add(100);
+            } else {
+                progress.lives = progress.lives.saturating_sub(1);
+            }
             progress.invulnerable_timer = 1.15;
             velocity.0.x = (velocity.0.x * 0.42).max(2.4);
             velocity.0.y = 3.0;
@@ -770,6 +839,53 @@ pub fn animate_windmills(
     }
 }
 
+pub fn animate_powerups(
+    time: Res<Time>,
+    mut pickups: Query<(&mut Transform, &PowerUp)>,
+) {
+    let seconds = time.elapsed_secs();
+    for (mut transform, powerup) in &mut pickups {
+        transform.rotate_y(time.delta_secs() * 1.9);
+        transform.translation.y = 1.55 + (seconds * 2.6).sin() * 0.12;
+        let pulse = 1.0 + (seconds * 3.2).sin() * 0.06;
+        transform.scale = Vec3::splat(1.25 * pulse);
+        let _ = powerup.0;
+    }
+}
+
+pub fn collect_powerups(
+    mut commands: Commands,
+    player_query: Query<&Transform, With<Skater>>,
+    pickups: Query<(Entity, &Transform, &PowerUp)>,
+    mut progress: ResMut<GameProgress>,
+) {
+    let Some(player) = player_query.iter().next() else {
+        return;
+    };
+    let pickup_origin = player.translation + Vec3::new(0.0, 1.2, 0.0);
+
+    for (entity, transform, powerup) in &pickups {
+        if pickup_origin.distance_squared(transform.translation) > 2.0 * 2.0 {
+            continue;
+        }
+
+        commands.entity(entity).despawn();
+        match powerup.0 {
+            PowerUpKind::Shield => {
+                progress.shield_charges = progress.shield_charges.saturating_add(1).min(3);
+            }
+            PowerUpKind::Magnet => {
+                progress.magnet_timer = progress.magnet_timer.max(12.0);
+            }
+            PowerUpKind::Boost => {
+                progress.boost_timer = progress.boost_timer.max(6.0);
+            }
+        }
+        progress.advance_challenge(ChallengeKind::CollectPowerUps, 1);
+        progress.score = progress.score.saturating_add(75);
+    }
+}
+
 pub fn animate_apples(time: Res<Time>, mut apples: Query<&mut Transform, With<Apple>>) {
     for mut transform in &mut apples {
         transform.rotate_y(time.delta_secs() * 1.8);
@@ -787,12 +903,15 @@ pub fn collect_apples(
     };
 
     let pickup_origin = player_transform.translation + Vec3::new(0.0, 1.25, 0.0);
+    let pickup_range = if progress.magnet_timer > 0.0 { 4.2 } else { 1.15 };
     for (entity, apple_transform) in &apple_query {
-        if pickup_origin.distance_squared(apple_transform.translation) < 1.15 * 1.15 {
+        if pickup_origin.distance_squared(apple_transform.translation) < pickup_range * pickup_range {
             commands.entity(entity).despawn();
             progress.apples = progress.apples.saturating_add(1);
+            progress.advance_challenge(ChallengeKind::CollectApples, 1);
             progress.score = (progress.distance as u32).saturating_mul(10)
-                .saturating_add(progress.apples.saturating_mul(100));
+                .saturating_add(progress.apples.saturating_mul(100))
+                .saturating_add(progress.challenge_bonus);
         }
     }
 }
