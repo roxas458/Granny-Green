@@ -18,6 +18,9 @@ pub struct MenuEntity;
 #[derive(Component)]
 pub struct GameEntity;
 
+#[derive(Component, Clone, Copy, Debug, Eq, PartialEq)]
+pub struct PlayerSlot(pub u8);
+
 #[derive(Component)]
 pub struct Skater {
     pub cruise_speed: f32,
