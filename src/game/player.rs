@@ -114,6 +114,7 @@ pub fn spawn_granny_visuals(
     let boot_mesh = meshes.add(Cuboid::new(0.57, 0.21, 0.34));
     let boot_sole_mesh = meshes.add(Cuboid::new(0.57, 0.06, 0.35));
     let scarf_tail_mesh = meshes.add(Cuboid::new(0.22, 0.52, 0.12));
+    let coat_stitch_mesh = meshes.add(Cuboid::new(0.035, 0.48, 0.035));
 
     commands.entity(parent_entity).with_children(|container| {
         container
@@ -155,7 +156,7 @@ pub fn spawn_granny_visuals(
                 }
                 for side in [-1.0, 1.0] {
                     parent.spawn((
-                        Mesh3d(Cuboid::new(0.035, 0.48, 0.035).mesh().into()),
+                        Mesh3d(coat_stitch_mesh.clone()),
                         MeshMaterial3d(coat_light.clone()),
                         Transform::from_xyz(0.19, 1.29, side * 0.30),
                     ));
