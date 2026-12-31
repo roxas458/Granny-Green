@@ -39,6 +39,9 @@ pub struct Apple;
 pub struct Hazard;
 
 #[derive(Component)]
+pub struct WindmillRotor;
+
+#[derive(Component)]
 pub struct HudText;
 
 #[derive(Component)]
