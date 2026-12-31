@@ -1,8 +1,9 @@
 use bevy::prelude::*;
 
 use super::components::{ControlsHint, GameEntity, GameProgress, GameSettings, HudText};
+use super::network::{CoopSession, SessionRole};
 
-pub fn spawn_hud(mut commands: Commands) {
+pub fn spawn_hud(mut commands: Commands, session: Res<CoopSession>) {
     commands.spawn((
         Camera2d,
         Camera {
@@ -60,6 +61,7 @@ pub fn spawn_hud(mut commands: Commands) {
 pub fn update_hud(
     progress: Res<GameProgress>,
     settings: Res<GameSettings>,
+    session: Res<CoopSession>,
     mut hud: Query<&mut Text, With<HudText>>,
     mut hints: Query<&mut Node, With<ControlsHint>>,
 ) {
@@ -77,6 +79,7 @@ pub fn update_hud(
             };
             text.0 = format!(
                 "ENDLESS ORCHARD\nDISTANCE  {} m     SCORE  {}\nAPPLES  {}     LIVES  {}/3\nOBJECTIVE  {}  {}\nPOWER-UPS  SHIELD {}   MAGNET {:.0}s   BOOST {:.0}s",
+                session.status,
                 progress.distance as u32,
                 progress.score,
                 progress.apples,
