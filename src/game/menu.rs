@@ -545,10 +545,6 @@ pub fn update_settings_labels(
     settings: Res<GameSettings>,
     mut labels: Query<(&mut Text, &SettingsValueLabel)>,
 ) {
-    if !settings.is_changed() {
-        return;
-    }
-
     for (mut text, label) in &mut labels {
         text.0 = match label.0 {
             SettingsOption::Shadows => format!(
