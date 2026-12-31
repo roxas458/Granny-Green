@@ -14,9 +14,9 @@ pub fn spawn_hud(mut commands: Commands) {
     ));
 
     commands.spawn((
-        Text::new("ENDLESS ORCHARD\nDISTANCE  0 m     SCORE  0\nAPPLES  0     LIVES  3/3"),
+        Text::new("ENDLESS ORCHARD\nDISTANCE  0 m     SCORE  0\nAPPLES  0     LIVES  3/3\nOBJECTIVE  COLLECT 10 APPLES  0/10\nPOWER-UPS  SHIELD 0   MAGNET 0s   BOOST 0s"),
         TextFont {
-            font_size: FontSize::Px(19.0),
+            font_size: FontSize::Px(16.0),
             ..default()
         },
         TextColor(Color::srgb(0.10, 0.17, 0.10)),
@@ -65,12 +65,27 @@ pub fn update_hud(
 ) {
     if progress.is_changed() {
         for mut text in &mut hud {
+            let objective = match progress.challenge_kind {
+                super::components::ChallengeKind::CollectApples => "COLLECT APPLES",
+                super::components::ChallengeKind::TravelDistance => "TRAVEL DISTANCE",
+                super::components::ChallengeKind::CollectPowerUps => "FIND POWER-UPS",
+            };
+            let objective_status = if progress.challenge_completed {
+                "COMPLETE +500".to_owned()
+            } else {
+                format!("{}/{}", progress.challenge_progress, progress.challenge_target)
+            };
             text.0 = format!(
-                "ENDLESS ORCHARD\nDISTANCE  {} m     SCORE  {}\nAPPLES  {}     LIVES  {}/3",
+                "ENDLESS ORCHARD\nDISTANCE  {} m     SCORE  {}\nAPPLES  {}     LIVES  {}/3\nOBJECTIVE  {}  {}\nPOWER-UPS  SHIELD {}   MAGNET {:.0}s   BOOST {:.0}s",
                 progress.distance as u32,
                 progress.score,
                 progress.apples,
-                progress.lives
+                progress.lives,
+                objective,
+                objective_status,
+                progress.shield_charges,
+                progress.magnet_timer,
+                progress.boost_timer,
             );
         }
     }
