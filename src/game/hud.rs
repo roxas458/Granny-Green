@@ -36,7 +36,7 @@ pub fn spawn_hud(mut commands: Commands) {
     ));
 
     commands.spawn((
-        Text::new("SPACE  JUMP   •   A  BRAKE   •   D  ACCELERATE   •   SHIFT  BOOST\nW / S or ↑ / ↓  CHANGE LANE   •   ESC  MENU"),
+        Text::new("SPACE  JUMP   •   A  BRAKE   •   D  ACCELERATE   •   SHIFT  BOOST\nW / S or ↑ / ↓  CHANGE LANE   •   ESC  PAUSE"),
         TextFont {
             font_size: FontSize::Px(13.0),
             ..default()
