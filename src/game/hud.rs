@@ -65,18 +65,12 @@ pub fn update_hud(
 ) {
     if progress.is_changed() {
         for mut text in &mut hud {
-            let hearts = match progress.lives {
-                3 => "♥ ♥ ♥",
-                2 => "♥ ♥",
-                1 => "♥",
-                _ => "—",
-            };
             text.0 = format!(
-                "ENDLESS ORCHARD\nDISTANCE  {} m     SCORE  {}\nAPPLES  {}     HEARTS  {}",
+                "ENDLESS ORCHARD\nDISTANCE  {} m     SCORE  {}\nAPPLES  {}     LIVES  {}/3",
                 progress.distance as u32,
                 progress.score,
                 progress.apples,
-                hearts
+                progress.lives
             );
         }
     }
