@@ -1,5 +1,5 @@
 use avian3d::prelude::{Collider, RigidBody};
-use bevy::prelude::*;
+use bevy::{light::CascadeShadowConfigBuilder, prelude::*};
 
 use super::components::{
     Apple, CourseChunk, CourseRuntime, GameEntity, GameProgress, GameSettings, Hazard, Skater,
@@ -146,8 +146,16 @@ pub fn setup_level(
         DirectionalLight {
             illuminance: 13_000.0,
             shadow_maps_enabled: settings.high_quality_shadows,
+            shadow_depth_bias: 0.025,
+            shadow_normal_bias: 1.65,
             ..default()
         },
+        CascadeShadowConfigBuilder {
+            first_cascade_far_bound: 14.0,
+            maximum_distance: 76.0,
+            ..default()
+        }
+        .build(),
         Transform::from_rotation(Quat::from_euler(
             EulerRot::XYZ,
             -0.82,
