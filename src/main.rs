@@ -1,6 +1,11 @@
-#![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
-
 mod game;
+
+use std::{
+    backtrace::Backtrace,
+    fs::OpenOptions,
+    io::Write,
+    path::PathBuf,
+};
 
 use avian3d::prelude::PhysicsPlugins;
 use bevy::prelude::*;
@@ -17,6 +22,8 @@ use game::{
 };
 
 fn main() {
+    install_panic_log();
+
     App::new()
         .insert_resource(ClearColor(Color::srgb(0.57, 0.78, 0.91)))
         .insert_resource(GlobalAmbientLight {
@@ -30,7 +37,7 @@ fn main() {
             DefaultPlugins.set(WindowPlugin {
                 primary_window: Some(Window {
                     title: "Granny Green".to_owned(),
-                    resolution: (1440, 900).into(),
+                    resolution: (1280, 720).into(),
                     resizable: true,
                     ..default()
                 }),
@@ -70,4 +77,20 @@ fn return_to_menu(
     if keyboard.just_pressed(KeyCode::Escape) {
         next_mode.set(GameMode::Menu);
     }
+}
+
+
+fn install_panic_log() {
+    let log_path = std::env::current_exe()
+        .ok()
+        .and_then(|path| path.parent().map(|directory| directory.join("granny-green-crash.log")))
+        .unwrap_or_else(|| PathBuf::from("granny-green-crash.log"));
+
+    std::panic::set_hook(Box::new(move |panic_info| {
+        if let Ok(mut file) = OpenOptions::new().create(true).append(true).open(&log_path) {
+            let _ = writeln!(file, "=== Granny Green panic ===");
+            let _ = writeln!(file, "{panic_info}");
+            let _ = writeln!(file, "Backtrace:\\n{}", Backtrace::force_capture());
+        }
+    }));
 }
