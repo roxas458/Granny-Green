@@ -817,6 +817,7 @@ pub fn detect_hazards(
             commands.entity(entity).despawn();
             if progress.shield_charges > 0 {
                 progress.shield_charges -= 1;
+                progress.powerup_bonus = progress.powerup_bonus.saturating_add(100);
                 progress.score = progress.score.saturating_add(100);
             } else {
                 progress.lives = progress.lives.saturating_sub(1);
