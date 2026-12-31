@@ -22,24 +22,37 @@
 
 - [x] Chunk-based endless course generation ahead of the player.
 - [x] Despawn distant chunks behind the player to bound scene growth.
-- [x] Procedural scenery variations, repeating orchard dressing, collectible trails and rare barn/windmill landmarks.
+- [x] Procedural scenery variations, collectible trails and rare barn/windmill landmarks.
 - [x] Lane-changing movement and obstacles that can be avoided.
-- [x] Jump buffering and coyote time for more reliable jumps.
+- [x] Jump buffering and coyote time.
 - [x] Character detail pass and procedural skating animation.
-- [x] Settings screen for shadows, camera follow and HUD hints.
-- [x] Live distance and apple counter.
-- [ ] Verify the new Windows build and tune performance from hands-on playtesting.
+- [x] Settings screen and live distance/apple counter.
 
-## 0.4.0 — First Complete Solo Campaign
+## 0.4.0 — Endless Arcade & Visual Stabilization
 
-- [ ] Authored challenge sections and course-piece variety.
-- [ ] Themed environments beyond the orchard.
-- [ ] Stunts, score multipliers, finish goals and medals.
-- [ ] Breakable props, springboards and handrails.
-- [ ] Sound effects, music, settings persistence and save data.
-- [ ] Progression and unlockable cosmetics.
+- [x] Stable orthographic 2.5D gameplay camera.
+- [x] 4× MSAA and deband dithering with a settings toggle.
+- [x] Tuned cascaded shadows and shadow-map quality controls.
+- [x] Remove coplanar mesh overlaps at segment seams.
+- [x] Rebase local world coordinates during long runs to preserve precision.
+- [x] Varied lane and jump obstacle patterns.
+- [x] Three-life run loop, hit feedback and end-of-run results.
+- [x] Score, apple bonuses, gradual speed progression and saved best score.
+- [x] Retry and return-to-menu flow.
+- [x] Persist graphics and control settings beside the executable.
+- [x] Animate distant windmill landmarks.
+- [ ] Verify the Windows build and tune performance through hands-on playtesting.
 
-## 0.5.0 — Cooperative Multiplayer
+## 0.5.0 — Content & Presentation
+
+- [ ] More distinct orchard seasons and themed regions.
+- [ ] Sound effects, music and audio settings.
+- [ ] Better character rig and full-body animation.
+- [ ] Breakable props, ramps, rails and trick scoring.
+- [ ] Authored challenge stages and optional objectives.
+- [ ] Cosmetic unlocks and progression.
+
+## 0.6.0 — Cooperative Multiplayer
 
 - [ ] Two-player session flow and invite code.
 - [ ] Host-authoritative gameplay state.
@@ -48,7 +61,7 @@
 - [ ] Cooperative obstacles and synchronized switches.
 - [ ] Latency smoothing and reconnect handling.
 
-## 0.6.0 — Android Port
+## 0.7.0 — Android Port
 
 - [ ] Android ARM64 build configuration.
 - [ ] Touch controls and landscape layout.
