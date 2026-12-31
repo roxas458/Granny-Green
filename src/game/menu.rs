@@ -11,7 +11,8 @@ use bevy::{
 
 use super::{
     components::{
-        GameEntity, GameMode, GameProgress, GameSettings, MenuEntity, MenuFloat, SettingsOption,
+        GameEntity, GameMode, GameProgress, GameSettings, MenuEntity, MenuFloat, PauseOverlay,
+        SettingsOption,
         SettingsValueLabel,
     },
     player::spawn_granny_visuals,
@@ -620,6 +621,136 @@ pub fn spawn_results_ui(mut commands: Commands, progress: Res<GameProgress>) {
             ],
         )],
     ));
+}
+
+pub fn pause_toggle(
+    keyboard: Res<ButtonInput<KeyCode>>,
+    mut progress: ResMut<GameProgress>,
+    mut virtual_time: ResMut<Time<Virtual>>,
+    mut commands: Commands,
+    overlays: Query<Entity, With<PauseOverlay>>,
+) {
+    if !keyboard.just_pressed(KeyCode::Escape) {
+        return;
+    }
+
+    if progress.paused {
+        progress.paused = false;
+        virtual_time.unpause();
+        for entity in &overlays {
+            commands.entity(entity).despawn();
+        }
+    } else {
+        progress.paused = true;
+        virtual_time.pause();
+        spawn_pause_overlay(&mut commands);
+    }
+}
+
+fn spawn_pause_overlay(commands: &mut Commands) {
+    commands.spawn((
+        Camera2d,
+        Camera {
+            order: 5,
+            clear_color: ClearColorConfig::None,
+            ..default()
+        },
+        PauseOverlay,
+    ));
+
+    commands.spawn((
+        Node {
+            width: percent(100),
+            height: percent(100),
+            align_items: AlignItems::Center,
+            justify_content: JustifyContent::Center,
+            padding: UiRect::all(px(24.0)),
+            ..default()
+        },
+        BackgroundColor(Color::srgba(0.01, 0.035, 0.025, 0.72)),
+        PauseOverlay,
+        children![(
+            Node {
+                width: px(480.0),
+                padding: UiRect::all(px(32.0)),
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Stretch,
+                row_gap: px(14.0),
+                border: UiRect::all(px(1.0)),
+                border_radius: BorderRadius::all(px(24.0)),
+                ..default()
+            },
+            BorderColor::all(Color::srgba(0.88, 0.93, 0.73, 0.28)),
+            BackgroundColor(Color::srgba(0.025, 0.085, 0.052, 0.98)),
+            children![
+                (
+                    Text::new("TAKE A BREATHER"),
+                    TextFont { font_size: FontSize::Px(34.0), ..default() },
+                    TextColor(CREAM),
+                ),
+                (
+                    Text::new("The orchard can wait. Your run is paused."),
+                    TextFont { font_size: FontSize::Px(14.0), ..default() },
+                    TextColor(Color::srgb(0.80, 0.86, 0.76)),
+                ),
+                (menu_button("RESUME", true), observe(resume_paused)),
+                (menu_button("RESTART RUN", false), observe(restart_paused)),
+                (menu_button("MAIN MENU", false), observe(menu_from_pause)),
+                (
+                    Text::new("Press ESC to resume"),
+                    TextFont { font_size: FontSize::Px(11.0), ..default() },
+                    TextColor(Color::srgba(0.80, 0.88, 0.76, 0.72)),
+                ),
+            ],
+        )],
+    ));
+}
+
+fn resume_paused(
+    _: On<Activate>,
+    mut progress: ResMut<GameProgress>,
+    mut virtual_time: ResMut<Time<Virtual>>,
+    mut commands: Commands,
+    overlays: Query<Entity, With<PauseOverlay>>,
+) {
+    progress.paused = false;
+    virtual_time.unpause();
+    for entity in &overlays {
+        commands.entity(entity).despawn();
+    }
+}
+
+fn restart_paused(
+    _: On<Activate>,
+    mut progress: ResMut<GameProgress>,
+    mut virtual_time: ResMut<Time<Virtual>>,
+    mut next_mode: ResMut<NextState<GameMode>>,
+    mut commands: Commands,
+    overlays: Query<Entity, With<PauseOverlay>>,
+) {
+    progress.paused = false;
+    virtual_time.unpause();
+    for entity in &overlays {
+        commands.entity(entity).despawn();
+    }
+    next_mode.set(GameMode::Restarting);
+}
+
+fn menu_from_pause(
+    _: On<Activate>,
+    mut progress: ResMut<GameProgress>,
+    mut virtual_time: ResMut<Time<Virtual>>,
+    mut next_mode: ResMut<NextState<GameMode>>,
+    mut commands: Commands,
+    overlays: Query<Entity, With<PauseOverlay>>,
+) {
+    progress.paused = false;
+    progress.finish_run();
+    virtual_time.unpause();
+    for entity in &overlays {
+        commands.entity(entity).despawn();
+    }
+    next_mode.set(GameMode::Menu);
 }
 
 fn settings_option_button(label: &'static str, option: SettingsOption) -> impl Bundle {
