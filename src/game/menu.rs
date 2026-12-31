@@ -4,7 +4,10 @@ use bevy::{
     ui_widgets::{observe, Activate, Button},
 };
 
-use bevy::core_pipeline::tonemapping::Tonemapping;
+use bevy::{
+    core_pipeline::tonemapping::Tonemapping,
+    light::CascadeShadowConfigBuilder,
+};
 
 use super::{
     components::{
@@ -76,8 +79,16 @@ pub fn spawn_menu_scene(
         DirectionalLight {
             illuminance: 13_500.0,
             shadow_maps_enabled: true,
+            shadow_depth_bias: 0.025,
+            shadow_normal_bias: 1.65,
             ..default()
         },
+        CascadeShadowConfigBuilder {
+            first_cascade_far_bound: 12.0,
+            maximum_distance: 68.0,
+            ..default()
+        }
+        .build(),
         Transform::from_rotation(Quat::from_euler(
             EulerRot::XYZ,
             -0.95,
