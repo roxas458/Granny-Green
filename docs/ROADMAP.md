@@ -40,31 +40,35 @@
 
 - [x] Pause overlay with resume, restart and return-to-menu actions.
 - [x] Freeze virtual time while paused without tearing down the active run.
-- [x] Shield power-up that absorbs one obstacle hit.
-- [x] Apple Magnet power-up with timed pickup-radius boost.
-- [x] Speed Burst power-up with temporary acceleration.
-- [x] Animated and color-coded power-up pickups.
-- [x] Three rotating run challenges with progress tracking.
-- [x] Challenge completion bonus and results-screen summary.
+- [x] Shield, Apple Magnet and Speed Burst power-ups.
+- [x] Three rotating run challenges with progress tracking and rewards.
 - [x] HUD indicators for objectives, shields and active effect timers.
 - [ ] Verify the Windows build and tune power-up timing / challenge balance through playtesting.
 
-## 0.6.0 — Content & Presentation
+## 0.6.0 — First Network Co-op Preview
 
-- [ ] More distinct orchard seasons and themed regions.
-- [ ] Sound effects, music and audio settings.
-- [ ] Better character rig and full-body animation.
-- [ ] Breakable props, ramps, rails and trick scoring.
-- [ ] Authored challenge stages and optional objectives.
-- [ ] Cosmetic unlocks and progression.
+- [x] Two-player host/client session model over UDP.
+- [x] Radmin VPN / LAN address-based host and join launchers.
+- [x] Host-authoritative course, collisions, pickups, score, lives and challenge progress.
+- [x] Separate Player 1 and Player 2 keyboard controls.
+- [x] Replicated skater transforms and velocities with client-side smoothing.
+- [x] Shared team camera and course streaming for both players.
+- [x] Shared apples, power-ups, score, lives and run objective.
+- [x] Network connection status and co-op control hints in the HUD.
+- [x] Manual Windows artifact includes host and join scripts.
+- [ ] Build and playtest with two separate Windows computers.
+- [ ] Measure real latency and tune snapshot/input rates.
+- [ ] Replace unsecure preview authentication before supporting public internet sessions.
 
-## 0.7.0 — Cooperative Multiplayer
+## 0.7.0 — Co-op Reliability & Online Services
 
-- [ ] Two-player session flow and invite code.
-- [ ] Host-authoritative gameplay state.
-- [ ] Networked player movement and jump state.
-- [ ] Shared objectives and revive/rejoin rules.
-- [ ] Latency smoothing and reconnect handling.
+- [ ] Secure session tokens and friend invitation codes.
+- [ ] Reconnect and rejoin after a short network interruption.
+- [ ] Late join handling and host migration / session recovery research.
+- [ ] Latency graphs, interpolation tuning and packet-loss handling.
+- [ ] NAT traversal or relay option for players who cannot use a VPN.
+- [ ] Optional dedicated server mode.
+- [ ] Clear disconnect, timeout and session-full UI.
 
 ## 0.8.0 — Android Port
 
@@ -78,6 +82,7 @@
 
 - Windows is the first development and validation target.
 - Keep gameplay, input, rendering and networking modular for Android.
+- Host owns the authoritative shared run state.
 - Prefer original code, characters, levels, audio and art.
 - Do not copy Granny Smith assets or proprietary level designs.
 - GitHub Actions builds remain manually triggered.
