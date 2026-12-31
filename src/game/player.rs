@@ -378,6 +378,7 @@ pub fn spawn_granny_visuals(
 pub fn drive_player(
     time: Res<Time>,
     keyboard: Res<ButtonInput<KeyCode>>,
+    progress: Res<GameProgress>,
     mut player_query: Query<(&mut Transform, &mut LinearVelocity, &mut Skater)>,
 ) {
     let delta = time.delta_secs().min(0.05);
@@ -398,14 +399,16 @@ pub fn drive_player(
         let braking = keyboard.pressed(KeyCode::KeyA)
             || keyboard.pressed(KeyCode::ArrowLeft);
 
+        // Pace rises in small, predictable steps as the run gets longer.
+        let difficulty_speed = (progress.distance / 250.0).floor().min(8.0) * 0.20;
         let target_speed = if braking {
             skater.brake_speed
         } else if boosting {
-            skater.boost_speed
+            skater.boost_speed + difficulty_speed
         } else if accelerating {
-            skater.cruise_speed + 1.8
+            skater.cruise_speed + 1.8 + difficulty_speed
         } else {
-            skater.cruise_speed
+            skater.cruise_speed + difficulty_speed
         };
 
         let blend = 1.0 - (-skater.acceleration * delta).exp();
