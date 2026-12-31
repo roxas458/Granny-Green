@@ -7,7 +7,10 @@ use bevy::{
 use bevy::core_pipeline::tonemapping::Tonemapping;
 
 use super::{
-    components::{GameEntity, GameMode, MenuEntity, MenuFloat},
+    components::{
+        GameEntity, GameMode, GameSettings, MenuEntity, MenuFloat, SettingsOption,
+        SettingsValueLabel,
+    },
     player::spawn_granny_visuals,
 };
 
@@ -362,37 +365,10 @@ pub fn spawn_menu_ui(mut commands: Commands) {
                         BackgroundColor(Color::srgba(0.86, 0.91, 0.72, 0.23)),
                     ),
                     (menu_button("START ROLLING", true), observe(start_game)),
-                    (
-                        Node {
-                            padding: UiRect::all(px(15.0)),
-                            flex_direction: FlexDirection::Column,
-                            row_gap: px(7.0),
-                            border_radius: BorderRadius::all(px(15.0)),
-                            ..default()
-                        },
-                        BackgroundColor(Color::srgba(0.88, 0.94, 0.77, 0.07)),
-                        children![
-                            (
-                                Text::new("HOW TO PLAY"),
-                                TextFont {
-                                    font_size: FontSize::Px(13.0),
-                                    ..default()
-                                },
-                                TextColor(Color::srgb(0.97, 0.81, 0.42)),
-                            ),
-                            (
-                                Text::new("SPACE  Jump     A / Left  Brake\nD / Right  Speed up     SHIFT  Boost"),
-                                TextFont {
-                                    font_size: FontSize::Px(14.0),
-                                    ..default()
-                                },
-                                TextColor(Color::srgb(0.86, 0.90, 0.80)),
-                            ),
-                        ],
-                    ),
+                    (menu_button("SETTINGS", false), observe(open_settings)),
                     (menu_button("QUIT TO DESKTOP", false), observe(quit_game)),
                     (
-                        Text::new("CO-OP MODE IS IN DEVELOPMENT  •  v0.2.1"),
+                        Text::new("ENDLESS ORCHARD  •  VERSION 0.3.0"),
                         TextFont {
                             font_size: FontSize::Px(10.0),
                             ..default()
@@ -419,6 +395,176 @@ pub fn spawn_menu_ui(mut commands: Commands) {
             ),
         ],
     ));
+}
+
+pub fn spawn_settings_ui(mut commands: Commands) {
+    commands.spawn((
+        Camera2d,
+        Camera {
+            order: 1,
+            clear_color: ClearColorConfig::None,
+            ..default()
+        },
+        MenuEntity,
+    ));
+
+    commands.spawn((
+        Node {
+            width: percent(100),
+            height: percent(100),
+            align_items: AlignItems::Center,
+            justify_content: JustifyContent::Center,
+            padding: UiRect::all(px(28.0)),
+            ..default()
+        },
+        BackgroundColor(Color::srgba(0.015, 0.055, 0.035, 0.32)),
+        MenuEntity,
+        children![(
+            Node {
+                width: px(620.0),
+                padding: UiRect::all(px(34.0)),
+                flex_direction: FlexDirection::Column,
+                row_gap: px(17.0),
+                border: UiRect::all(px(1.0)),
+                border_radius: BorderRadius::all(px(26.0)),
+                ..default()
+            },
+            BorderColor::all(Color::srgba(0.88, 0.93, 0.73, 0.24)),
+            BackgroundColor(Color::srgba(0.025, 0.085, 0.052, 0.96)),
+            children![
+                (
+                    Text::new("GAME SETTINGS"),
+                    TextFont { font_size: FontSize::Px(36.0), ..default() },
+                    TextColor(CREAM),
+                ),
+                (
+                    Text::new("Tune the visuals and the way the camera follows Granny."),
+                    TextFont { font_size: FontSize::Px(15.0), ..default() },
+                    TextColor(Color::srgb(0.80, 0.86, 0.76)),
+                ),
+                settings_option_button(
+                    "SHADOWS: HIGH",
+                    SettingsOption::Shadows,
+                    toggle_shadows,
+                ),
+                settings_option_button(
+                    "CAMERA: SMOOTH",
+                    SettingsOption::Camera,
+                    toggle_camera,
+                ),
+                settings_option_button(
+                    "CONTROL HINTS: ON",
+                    SettingsOption::Controls,
+                    toggle_controls,
+                ),
+                (
+                    Node {
+                        padding: UiRect::all(px(15.0)),
+                        flex_direction: FlexDirection::Column,
+                        row_gap: px(7.0),
+                        border_radius: BorderRadius::all(px(15.0)),
+                        ..default()
+                    },
+                    BackgroundColor(Color::srgba(0.88, 0.94, 0.77, 0.07)),
+                    children![
+                        (
+                            Text::new("CONTROLS"),
+                            TextFont { font_size: FontSize::Px(13.0), ..default() },
+                            TextColor(Color::srgb(0.97, 0.81, 0.42)),
+                        ),
+                        (
+                            Text::new("SPACE  Jump     A / LEFT  Brake\nD / RIGHT  Accelerate     SHIFT  Boost\nW / S or UP / DOWN  Change lane"),
+                            TextFont { font_size: FontSize::Px(14.0), ..default() },
+                            TextColor(Color::srgb(0.86, 0.90, 0.80)),
+                        ),
+                    ],
+                ),
+                (menu_button("BACK TO MENU", false), observe(back_to_menu)),
+                (
+                    Text::new("Changes apply immediately. ESC also returns to the menu."),
+                    TextFont { font_size: FontSize::Px(11.0), ..default() },
+                    TextColor(Color::srgba(0.80, 0.88, 0.76, 0.72)),
+                ),
+            ],
+        )],
+    ));
+}
+
+fn settings_option_button(
+    label: &'static str,
+    option: SettingsOption,
+    observer: impl Bundle,
+) -> impl Bundle {
+    (
+        Button,
+        Hovered::default(),
+        MenuButton { primary: false },
+        Node {
+            width: percent(100),
+            height: px(56.0),
+            padding: UiRect::horizontal(px(18.0)),
+            align_items: AlignItems::Center,
+            justify_content: JustifyContent::Center,
+            border: UiRect::all(px(1.0)),
+            border_radius: BorderRadius::all(px(15.0)),
+            ..default()
+        },
+        BorderColor::all(Color::srgba(0.92, 0.96, 0.83, 0.22)),
+        BackgroundColor(Color::srgba(0.88, 0.94, 0.77, 0.08)),
+        children![(
+            Text::new(label),
+            TextFont { font_size: FontSize::Px(15.0), ..default() },
+            TextColor(CREAM),
+            SettingsValueLabel(option),
+        )],
+        observer,
+    )
+}
+
+fn open_settings(_: On<Activate>, mut next_mode: ResMut<NextState<GameMode>>) {
+    next_mode.set(GameMode::Settings);
+}
+
+fn back_to_menu(_: On<Activate>, mut next_mode: ResMut<NextState<GameMode>>) {
+    next_mode.set(GameMode::Menu);
+}
+
+fn toggle_shadows(_: On<Activate>, mut settings: ResMut<GameSettings>) {
+    settings.high_quality_shadows = !settings.high_quality_shadows;
+}
+
+fn toggle_camera(_: On<Activate>, mut settings: ResMut<GameSettings>) {
+    settings.smooth_camera = !settings.smooth_camera;
+}
+
+fn toggle_controls(_: On<Activate>, mut settings: ResMut<GameSettings>) {
+    settings.show_controls = !settings.show_controls;
+}
+
+pub fn update_settings_labels(
+    settings: Res<GameSettings>,
+    mut labels: Query<(&mut Text, &SettingsValueLabel)>,
+) {
+    if !settings.is_changed() {
+        return;
+    }
+
+    for (mut text, label) in &mut labels {
+        text.0 = match label.0 {
+            SettingsOption::Shadows => format!(
+                "SHADOWS: {}",
+                if settings.high_quality_shadows { "HIGH" } else { "LOW" }
+            ),
+            SettingsOption::Camera => format!(
+                "CAMERA: {}",
+                if settings.smooth_camera { "SMOOTH" } else { "DIRECT" }
+            ),
+            SettingsOption::Controls => format!(
+                "CONTROL HINTS: {}",
+                if settings.show_controls { "ON" } else { "OFF" }
+            ),
+        };
+    }
 }
 
 fn menu_button(label: &'static str, primary: bool) -> impl Bundle {
