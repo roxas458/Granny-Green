@@ -2,40 +2,76 @@ use avian3d::prelude::{Collider, LinearVelocity, LockedAxes, RigidBody};
 use bevy::prelude::*;
 
 use super::components::{
-    GameEntity, GameProgress, GrannyVisualRoot, Skater, SkatingLimb, WheelVisual,
+    GameEntity, GameProgress, GrannyVisualRoot, PlayerSlot, Skater, SkatingLimb, WheelVisual,
 };
+use super::network::{CoopSession, RemoteInput, SessionRole};
 
 pub fn spawn_player(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    session: Res<CoopSession>,
 ) {
-    let player = commands
-        .spawn((
-            Name::new("Granny Green"),
-            Skater {
-                cruise_speed: 6.7,
-                boost_speed: 10.2,
-                brake_speed: 3.2,
-                acceleration: 9.0,
-                lane_speed: 5.2,
-                jump_impulse: 9.1,
-                jump_buffer: 0.0,
-                coyote_time: 0.0,
-            },
-            RigidBody::Dynamic,
-            Collider::capsule(0.37, 0.64),
-            LockedAxes::new()
-                .lock_rotation_x()
-                .lock_rotation_y()
-                .lock_rotation_z(),
-            LinearVelocity(Vec3::new(6.7, 0.0, 0.0)),
-            Transform::from_xyz(-2.0, 0.69, 0.0),
-            GameEntity,
-        ))
-        .id();
+    let slots: Vec<(u8, f32)> = match session.role {
+        SessionRole::Solo => vec![(1, 0.0)],
+        SessionRole::Host | SessionRole::Client => vec![(1, -1.2), (2, 1.2)],
+    };
+    let marker_mesh = meshes.add(Torus::new(0.56, 0.035));
+    let host_marker = materials.add(StandardMaterial {
+        base_color: Color::srgb(0.38, 0.82, 0.24),
+        emissive: Color::srgb(0.10, 0.28, 0.035).into(),
+        perceptual_roughness: 0.35,
+        ..default()
+    });
+    let guest_marker = materials.add(StandardMaterial {
+        base_color: Color::srgb(0.18, 0.78, 0.98),
+        emissive: Color::srgb(0.025, 0.20, 0.38).into(),
+        perceptual_roughness: 0.30,
+        ..default()
+    });
 
-    spawn_granny_visuals(&mut commands, player, &mut meshes, &mut materials);
+    for (slot, lane) in slots {
+        let player = commands
+            .spawn((
+                Name::new(if slot == 1 { "Granny Green — Player 1" } else { "Granny Green — Player 2" }),
+                PlayerSlot(slot),
+                Skater {
+                    cruise_speed: 6.7,
+                    boost_speed: 10.2,
+                    brake_speed: 3.2,
+                    acceleration: 9.0,
+                    lane_speed: 5.2,
+                    jump_impulse: 9.1,
+                    jump_buffer: 0.0,
+                    coyote_time: 0.0,
+                },
+                RigidBody::Dynamic,
+                Collider::capsule(0.37, 0.64),
+                LockedAxes::new()
+                    .lock_rotation_x()
+                    .lock_rotation_y()
+                    .lock_rotation_z(),
+                LinearVelocity(Vec3::new(6.7, 0.0, 0.0)),
+                Transform::from_xyz(-2.0, 0.69, lane),
+                GameEntity,
+            ))
+            .id();
+
+        spawn_granny_visuals(&mut commands, player, &mut meshes, &mut materials);
+
+        commands.entity(player).with_children(|parent| {
+            parent.spawn((
+                Mesh3d(marker_mesh.clone()),
+                MeshMaterial3d(if slot == 1 {
+                    host_marker.clone()
+                } else {
+                    guest_marker.clone()
+                }),
+                Transform::from_xyz(0.0, -0.61, 0.0)
+                    .with_rotation(Quat::from_rotation_x(std::f32::consts::FRAC_PI_2)),
+            ));
+        });
+    }
 }
 
 /// Builds Granny Green from original, reusable stylized 3D pieces.
@@ -379,31 +415,75 @@ pub fn drive_player(
     time: Res<Time>,
     keyboard: Res<ButtonInput<KeyCode>>,
     mut progress: ResMut<GameProgress>,
-    mut player_query: Query<(&mut Transform, &mut LinearVelocity, &mut Skater)>,
+    session: Res<CoopSession>,
+    remote_input: Res<RemoteInput>,
+    mut player_query: Query<(&PlayerSlot, &mut Transform, &mut LinearVelocity, &mut Skater)>,
 ) {
     let delta = time.delta_secs().min(0.05);
 
-    progress.magnet_timer = (progress.magnet_timer - delta).max(0.0);
-    progress.boost_timer = (progress.boost_timer - delta).max(0.0);
+    // The host owns shared timers and run progression. Clients receive them in snapshots.
+    if session.role != SessionRole::Client {
+        progress.magnet_timer = (progress.magnet_timer - delta).max(0.0);
+        progress.boost_timer = (progress.boost_timer - delta).max(0.0);
+    }
 
-    for (mut transform, mut velocity, mut skater) in &mut player_query {
+    for (slot, mut transform, mut velocity, mut skater) in &mut player_query {
+        // Player 1 is remote on a joining client. Its transform comes from the host.
+        if session.role == SessionRole::Client && slot.0 == 1 {
+            continue;
+        }
+
+        let (lane_up, lane_down, accelerating, braking, boosting, jump_pressed) =
+            match session.role {
+                SessionRole::Solo => (
+                    keyboard.pressed(KeyCode::KeyW) || keyboard.pressed(KeyCode::ArrowUp),
+                    keyboard.pressed(KeyCode::KeyS) || keyboard.pressed(KeyCode::ArrowDown),
+                    keyboard.pressed(KeyCode::KeyD) || keyboard.pressed(KeyCode::ArrowRight),
+                    keyboard.pressed(KeyCode::KeyA) || keyboard.pressed(KeyCode::ArrowLeft),
+                    keyboard.pressed(KeyCode::ShiftLeft) || keyboard.pressed(KeyCode::ShiftRight),
+                    keyboard.just_pressed(KeyCode::Space),
+                ),
+                SessionRole::Host if slot.0 == 1 => (
+                    keyboard.pressed(KeyCode::KeyW),
+                    keyboard.pressed(KeyCode::KeyS),
+                    keyboard.pressed(KeyCode::KeyD),
+                    keyboard.pressed(KeyCode::KeyA),
+                    keyboard.pressed(KeyCode::ShiftLeft),
+                    keyboard.just_pressed(KeyCode::Space),
+                ),
+                SessionRole::Host => (
+                    remote_input.lane_up,
+                    remote_input.lane_down,
+                    remote_input.accelerate,
+                    remote_input.brake,
+                    remote_input.boost,
+                    remote_input.jump,
+                ),
+                SessionRole::Client => (
+                    keyboard.pressed(KeyCode::ArrowUp),
+                    keyboard.pressed(KeyCode::ArrowDown),
+                    keyboard.pressed(KeyCode::ArrowRight),
+                    keyboard.pressed(KeyCode::ArrowLeft),
+                    keyboard.pressed(KeyCode::ShiftRight),
+                    keyboard.just_pressed(KeyCode::Enter),
+                ),
+            };
+
         if transform.translation.y < -8.0 {
             transform.translation.y = 0.69;
-            transform.translation.z = 0.0;
+            transform.translation.z = if session.role == SessionRole::Solo {
+                0.0
+            } else if slot.0 == 1 {
+                -1.2
+            } else {
+                1.2
+            };
             velocity.0 = Vec3::new(skater.cruise_speed, 0.0, 0.0);
             skater.coyote_time = 0.0;
             skater.jump_buffer = 0.0;
         }
 
-        let boosting = keyboard.pressed(KeyCode::ShiftLeft)
-            || keyboard.pressed(KeyCode::ShiftRight)
-            || progress.boost_timer > 0.0;
-        let accelerating = keyboard.pressed(KeyCode::KeyD)
-            || keyboard.pressed(KeyCode::ArrowRight);
-        let braking = keyboard.pressed(KeyCode::KeyA)
-            || keyboard.pressed(KeyCode::ArrowLeft);
-
-        // Pace rises in small, predictable steps as the run gets longer.
+        let boosting = boosting || progress.boost_timer > 0.0;
         let difficulty_speed = (progress.distance / 250.0).floor().min(8.0) * 0.20;
         let target_speed = if braking {
             skater.brake_speed
@@ -418,10 +498,7 @@ pub fn drive_player(
         let blend = 1.0 - (-skater.acceleration * delta).exp();
         velocity.x += (target_speed - velocity.x) * blend;
 
-        let lane_axis = (keyboard.pressed(KeyCode::KeyS)
-            || keyboard.pressed(KeyCode::ArrowDown)) as i8 as f32
-            - (keyboard.pressed(KeyCode::KeyW)
-                || keyboard.pressed(KeyCode::ArrowUp)) as i8 as f32;
+        let lane_axis = lane_down as i8 as f32 - lane_up as i8 as f32;
         let target_lateral_speed = lane_axis * skater.lane_speed;
         velocity.z += (target_lateral_speed - velocity.z) * (1.0 - (-12.0 * delta).exp());
 
@@ -444,7 +521,7 @@ pub fn drive_player(
             skater.coyote_time = (skater.coyote_time - delta).max(0.0);
         }
 
-        if keyboard.just_pressed(KeyCode::Space) {
+        if jump_pressed {
             skater.jump_buffer = 0.16;
         } else {
             skater.jump_buffer = (skater.jump_buffer - delta).max(0.0);
