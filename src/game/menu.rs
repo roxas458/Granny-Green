@@ -493,7 +493,7 @@ pub fn spawn_settings_ui(mut commands: Commands) {
                 (Text::new("GAME SETTINGS"), TextFont { font_size: FontSize::Px(32.0), ..default() }, TextColor(CREAM)),
                 (Text::new("Tune graphics, language, display and sound."), TextFont { font_size: FontSize::Px(13.0), ..default() }, TextColor(Color::srgb(0.80, 0.86, 0.76))),
                 (settings_option_button("QUALITY: MEDIUM", SettingsOption::Quality), observe(toggle_quality)),
-                (settings_option_button("SHADOWS: HIGH", SettingsOption::Shadows), observe(toggle_shadows)),
+                (settings_option_button("SHADOWS: ON", SettingsOption::Shadows), observe(toggle_shadows)),
                 (settings_option_button("CAMERA: SMOOTH", SettingsOption::Camera), observe(toggle_camera)),
                 (settings_option_button("CONTROL HINTS: ON", SettingsOption::Controls), observe(toggle_controls)),
                 (settings_option_button("ANTI-ALIASING: 4X", SettingsOption::AntiAliasing), observe(toggle_anti_aliasing)),
@@ -864,7 +864,7 @@ pub fn update_settings_labels(
     for (mut text, label) in &mut labels {
         let value = match label.0 {
             SettingsOption::Quality => format!("{}: {quality}", if russian { "КАЧЕСТВО ГРАФИКИ" } else { "QUALITY" }),
-            SettingsOption::Shadows => format!("{}: {}", if russian { "ТЕНИ" } else { "SHADOWS" }, if settings.high_quality_shadows { if russian { "ВЫСОКОЕ" } else { "HIGH" } } else { if russian { "ВЫКЛ" } else { "OFF" } }),
+            SettingsOption::Shadows => format!("{}: {}", if russian { "ТЕНИ" } else { "SHADOWS" }, if settings.high_quality_shadows { if russian { "ВКЛ" } else { "ON" } } else { if russian { "ВЫКЛ" } else { "OFF" } }),
             SettingsOption::Camera => format!("{}: {}", if russian { "КАМЕРА" } else { "CAMERA" }, if settings.smooth_camera { if russian { "ПЛАВНАЯ" } else { "SMOOTH" } } else { if russian { "ПРЯМАЯ" } else { "DIRECT" } }),
             SettingsOption::Controls => format!("{}: {}", if russian { "ПОДСКАЗКИ" } else { "CONTROL HINTS" }, if settings.show_controls { if russian { "ВКЛ" } else { "ON" } } else { if russian { "ВЫКЛ" } else { "OFF" } }),
             SettingsOption::AntiAliasing => format!("{}: {}", if russian { "СГЛАЖИВАНИЕ" } else { "ANTI-ALIASING" }, if settings.anti_aliasing { "4X MSAA" } else { if russian { "ВЫКЛ" } else { "OFF" } }),
