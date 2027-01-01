@@ -251,7 +251,15 @@ fn apply_graphics_settings(
         _ => (52.0, 168.0),
     };
     for mut fog in &mut fogs {
-        fog.falloff = FogFalloff::Linear { start: fog_start, end: fog_end };
+        let already_matches = matches!(
+            &fog.falloff,
+            FogFalloff::Linear { start, end }
+                if (*start - fog_start).abs() < f32::EPSILON
+                    && (*end - fog_end).abs() < f32::EPSILON
+        );
+        if !already_matches {
+            fog.falloff = FogFalloff::Linear { start: fog_start, end: fog_end };
+        }
     }
 
     let target_shadow_size = if settings.high_quality_shadows { 2048 } else { 1024 };
