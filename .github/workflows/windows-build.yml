@@ -156,6 +156,6 @@ jobs:
         uses: actions/upload-artifact@v7.0.2
         with:
           name: Granny-Green-0.7.0-Windows-x64
-          path: dist/Granny-Green-0.7.0-Windows-x64/*
+          path: dist/Granny-Green-0.7.0-Windows-x64/**
           if-no-files-found: error
           retention-days: 30
