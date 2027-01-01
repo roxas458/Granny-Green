@@ -20,10 +20,13 @@ use super::{
 };
 
 #[derive(Resource, Default)]
-pub struct NetworkAddressInput(pub String);
+pub struct NetworkAddressInput(pub String, pub Vec<(String, String)>, pub usize);
 
 #[derive(Component)]
 struct NetworkAddressLabel;
+
+#[derive(Component)]
+struct NetworkAdaptersLabel;
 
 #[derive(Component)]
 pub(crate) struct MenuButton {
@@ -978,9 +981,12 @@ pub fn spawn_network_ui(mut commands: Commands, address: Res<NetworkAddressInput
             BackgroundColor(Color::srgba(0.025, 0.085, 0.052, 0.97)),
             children![
                 (Text::new("PLAY TOGETHER"), TextFont { font_size: FontSize::Px(34.0), ..default() }, TextColor(CREAM)),
-                (Text::new("Enter an IPv4 address. The game will reopen directly in the selected network mode."), TextFont { font_size: FontSize::Px(14.0), ..default() }, TextColor(Color::srgb(0.80, 0.86, 0.76))),
+                (Text::new("Enter an IPv4 address using number keys, or auto-detect a local adapter."), TextFont { font_size: FontSize::Px(14.0), ..default() }, TextColor(Color::srgb(0.80, 0.86, 0.76))),
                 (Text::new(if address.0.is_empty() { "HOST / FRIEND IPv4: type numbers and dots".to_owned() } else { address.0.clone() }), TextFont { font_size: FontSize::Px(21.0), ..default() }, TextColor(GOLD), NetworkAddressLabel),
-                (Text::new("HOST: enter your LAN address for a local friend, or your Radmin VPN address for a remote friend. JOIN: enter the host address."), TextFont { font_size: FontSize::Px(12.0), ..default() }, TextColor(Color::srgb(0.76, 0.83, 0.72))),
+                (Text::new(adapter_summary(&address)), TextFont { font_size: FontSize::Px(11.0), ..default() }, TextColor(Color::srgb(0.76, 0.83, 0.72)), NetworkAdaptersLabel),
+                (Text::new("Host: choose your Radmin VPN IP for a remote friend or LAN IP for the same router. Join: enter the host's address."), TextFont { font_size: FontSize::Px(12.0), ..default() }, TextColor(Color::srgb(0.76, 0.83, 0.72))),
+                (menu_button("AUTO-DETECT MY IP", false), observe(auto_detect_address)),
+                (menu_button("NEXT ADAPTER", false), observe(next_network_adapter)),
                 (menu_button("HOST CO-OP SESSION", true), observe(host_from_lobby)),
                 (menu_button("JOIN CO-OP SESSION", false), observe(join_from_lobby)),
                 (menu_button("CLEAR ADDRESS", false), observe(clear_network_address)),
@@ -990,18 +996,130 @@ pub fn spawn_network_ui(mut commands: Commands, address: Res<NetworkAddressInput
     ));
 }
 
-pub fn update_network_address(keyboard: Res<ButtonInput<KeyCode>>, mut address: ResMut<NetworkAddressInput>, mut labels: Query<&mut Text, With<NetworkAddressLabel>>) {
-    if keyboard.just_pressed(KeyCode::Backspace) { address.0.pop(); }
+pub fn update_network_address(
+    keyboard: Res<ButtonInput<KeyCode>>,
+    mut address: ResMut<NetworkAddressInput>,
+    mut labels: Query<&mut Text, With<NetworkAddressLabel>>,
+    mut adapters: Query<&mut Text, With<NetworkAdaptersLabel>>,
+) {
+    if keyboard.just_pressed(KeyCode::Backspace) {
+        address.0.pop();
+    }
     let digits = [
-        (KeyCode::Digit0, '0'), (KeyCode::Digit1, '1'), (KeyCode::Digit2, '2'), (KeyCode::Digit3, '3'), (KeyCode::Digit4, '4'),
-        (KeyCode::Digit5, '5'), (KeyCode::Digit6, '6'), (KeyCode::Digit7, '7'), (KeyCode::Digit8, '8'), (KeyCode::Digit9, '9'),
-        (KeyCode::Numpad0, '0'), (KeyCode::Numpad1, '1'), (KeyCode::Numpad2, '2'), (KeyCode::Numpad3, '3'), (KeyCode::Numpad4, '4'),
-        (KeyCode::Numpad5, '5'), (KeyCode::Numpad6, '6'), (KeyCode::Numpad7, '7'), (KeyCode::Numpad8, '8'), (KeyCode::Numpad9, '9'),
+        (KeyCode::Digit0, '0'), (KeyCode::Digit1, '1'), (KeyCode::Digit2, '2'),
+        (KeyCode::Digit3, '3'), (KeyCode::Digit4, '4'), (KeyCode::Digit5, '5'),
+        (KeyCode::Digit6, '6'), (KeyCode::Digit7, '7'), (KeyCode::Digit8, '8'),
+        (KeyCode::Digit9, '9'), (KeyCode::Numpad0, '0'), (KeyCode::Numpad1, '1'),
+        (KeyCode::Numpad2, '2'), (KeyCode::Numpad3, '3'), (KeyCode::Numpad4, '4'),
+        (KeyCode::Numpad5, '5'), (KeyCode::Numpad6, '6'), (KeyCode::Numpad7, '7'),
+        (KeyCode::Numpad8, '8'), (KeyCode::Numpad9, '9'),
     ];
-    for (key, character) in digits { if keyboard.just_pressed(key) && address.0.len() < 21 { address.0.push(character); } }
-    if keyboard.just_pressed(KeyCode::Period) && address.0.len() < 21 { address.0.push('.'); }
-    let display = if address.0.is_empty() { "HOST / FRIEND IPv4: type numbers and dots".to_owned() } else { address.0.clone() };
-    for mut text in &mut labels { if text.0 != display { text.0 = display.clone(); } }
+    for (key, character) in digits {
+        if keyboard.just_pressed(key) && address.0.len() < 21 {
+            address.0.push(character);
+        }
+    }
+    if keyboard.just_pressed(KeyCode::Period) && address.0.len() < 21 {
+        address.0.push('.');
+    }
+    let display = if address.0.is_empty() {
+        "HOST / FRIEND IPv4: type numbers and dots".to_owned()
+    } else {
+        address.0.clone()
+    };
+    for mut text in &mut labels {
+        if text.0 != display { text.0 = display.clone(); }
+    }
+    let adapter_text = adapter_summary(&address);
+    for mut text in &mut adapters {
+        if text.0 != adapter_text { text.0 = adapter_text.clone(); }
+    }
+}
+
+fn adapter_summary(address: &NetworkAddressInput) -> String {
+    if address.1.is_empty() {
+        return "No adapters detected yet. Use AUTO-DETECT or enter an address manually.".to_owned();
+    }
+    let mut lines = vec!["AVAILABLE IPv4 ADAPTERS".to_owned()];
+    for (index, (name, ip)) in address.1.iter().enumerate() {
+        let marker = if index == address.2 { ">" } else { " " };
+        lines.push(format!("{marker} {name}: {ip}"));
+    }
+    lines.join("\n")
+}
+
+fn detect_local_ipv4_addresses() -> Vec<(String, String)> {
+    let mut found = Vec::new();
+
+    #[cfg(target_os = "windows")]
+    {
+        let script = "Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' } | ForEach-Object { \"$($_.IPAddress)|$($_.InterfaceAlias)\" }";
+        if let Ok(output) = std::process::Command::new("powershell")
+            .args(["-NoProfile", "-NonInteractive", "-Command", script])
+            .output()
+        {
+            if output.status.success() {
+                let text = String::from_utf8_lossy(&output.stdout);
+                for line in text.lines() {
+                    let Some((ip, name)) = line.trim().split_once('|') else { continue; };
+                    if ip.parse::<std::net::Ipv4Addr>().is_ok()
+                        && !ip.starts_with("127.")
+                        && !ip.starts_with("169.254.")
+                        && !found.iter().any(|(_, existing)| existing == ip)
+                    {
+                        found.push((name.trim().to_owned(), ip.to_owned()));
+                    }
+                }
+            }
+        }
+    }
+
+    #[cfg(not(target_os = "windows"))]
+    {
+        if let Ok(socket) = std::net::UdpSocket::bind("0.0.0.0:0") {
+            if socket.connect("1.1.1.1:80").is_ok() {
+                if let Ok(local) = socket.local_addr() {
+                    if let std::net::IpAddr::V4(ip) = local.ip() {
+                        found.push(("Default network route".to_owned(), ip.to_string()));
+                    }
+                }
+            }
+        }
+    }
+
+    found.sort_by_key(|(name, ip)| {
+        let lower = name.to_ascii_lowercase();
+        if lower.contains("radmin") || ip.starts_with("26.") { 0 }
+        else if ip.starts_with("192.168.") || ip.starts_with("10.") || ip.starts_with("172.") { 1 }
+        else { 2 }
+    });
+    found
+}
+
+fn auto_detect_address(
+    _: On<Activate>,
+    mut address: ResMut<NetworkAddressInput>,
+) {
+    address.1 = detect_local_ipv4_addresses();
+    address.2 = 0;
+    address.0 = address.1.first().map_or_else(String::new, |(_, ip)| ip.clone());
+    if address.0.is_empty() {
+        warn!("No usable IPv4 address was detected. Check the network adapter or enter the host address manually.");
+    } else {
+        info!("Selected local adapter address {}. Check the adapter list before sharing it.", address.0);
+    }
+}
+
+fn next_network_adapter(
+    _: On<Activate>,
+    mut address: ResMut<NetworkAddressInput>,
+) {
+    if address.1.is_empty() {
+        address.1 = detect_local_ipv4_addresses();
+    }
+    if address.1.is_empty() { return; }
+    address.2 = (address.2 + 1) % address.1.len();
+    address.0 = address.1[address.2].1.clone();
 }
 
 fn open_network(_: On<Activate>, mut address: ResMut<NetworkAddressInput>, mut next: ResMut<NextState<GameMode>>) { address.0.clear(); next.set(GameMode::Network); }
