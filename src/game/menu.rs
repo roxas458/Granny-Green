@@ -16,6 +16,7 @@ use super::{
         SettingsValueLabel,
     },
     network::{CoopSession, SessionRole},
+    localization::SessionStatusText,
     player::spawn_granny_visuals,
 };
 
@@ -390,6 +391,7 @@ pub fn spawn_menu_ui(mut commands: Commands, progress: Res<GameProgress>, sessio
                             ..default()
                         },
                         TextColor(GOLD),
+                        SessionStatusText,
                     ),
                     (
                         Node {
