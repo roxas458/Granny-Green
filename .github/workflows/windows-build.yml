@@ -35,6 +35,10 @@ jobs:
           cargo --version
           rustup show active-toolchain
 
+      - name: Format Rust sources
+        shell: pwsh
+        run: cargo fmt --all
+
       - name: Build Granny Green
         shell: pwsh
         run: cargo build --release --target x86_64-pc-windows-msvc
