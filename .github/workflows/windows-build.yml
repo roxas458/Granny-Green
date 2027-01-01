@@ -124,11 +124,11 @@ jobs:
             ""
             "Co-op setup:"
             "  1. Both players join the same LAN or private Radmin VPN network."
-            "  2. In the game, choose PLAY WITH A FRIEND and enter the host IPv4."
-            "     For Radmin VPN, choose the Radmin VPN adapter address (often 26.x.x.x)."
+            "  2. In the game, choose PLAY WITH A FRIEND and press AUTO-DETECT MY IP."
+            "     Use NEXT ADAPTER to cycle interfaces. For Radmin VPN, choose the Radmin adapter (often 26.x.x.x)."
             "     For the same home LAN, choose the local LAN address (often 192.168.x.x)."
             "  3. Host shares that IPv4 address with Player 2."
-            "  4. Player 2 opens PLAY WITH A FRIEND, enters the host IPv4 and chooses JOIN CO-OP SESSION."
+            "  4. Player 2 opens PLAY WITH A FRIEND, types the host IPv4 and chooses JOIN CO-OP SESSION."
             "  5. Wait until Player 2 is connected, then the host starts the run."
             ""
             "Network: UDP port 47821."
@@ -144,10 +144,10 @@ jobs:
             "ESC pauses in solo and host sessions."
             ""
             "Best score: granny-green-record.txt (created beside the EXE)."
-            "Settings: granny-green-settings.ini (created beside the EXE)."
+            "Settings and language: granny-green-settings.ini (created beside the EXE). Audio files are in assets\\audio."
             "If the game closes, send granny-green-crash.log and the console output."
             ""
-            "This is an early network preview. Secure invitations, reconnect and public matchmaking are not included."
+            "Game settings include Russian/English, quality presets, resolution, borderless fullscreen and sound-effect volume. This is still an early network preview: secure invitations, reconnect and public matchmaking are not included."
           ) | Set-Content -Path (Join-Path $staging "HOW_TO_RUN.txt") -Encoding utf8
 
           Get-ChildItem $staging -Recurse | Select-Object FullName, Length
