@@ -3,7 +3,7 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
-use bevy::{prelude::*, time::Real};
+use bevy::{audio::{AudioPlayer, PlaybackSettings}, prelude::*, time::Real};
 use bevy_renet::{
     netcode::{
         ClientAuthentication, NetcodeClientPlugin, NetcodeClientTransport, NetcodeServerPlugin,
@@ -357,6 +357,7 @@ pub fn send_host_snapshot(
 
 pub fn apply_server_snapshots(
     mut commands: Commands,
+    asset_server: Res<AssetServer>,
     mut client: Option<ResMut<RenetClient>>,
     mut players: Query<
         (&PlayerSlot, &mut Transform, &mut avian3d::prelude::LinearVelocity),
@@ -409,10 +410,15 @@ pub fn apply_server_snapshots(
             virtual_time.unpause();
         }
 
+        let mut played_sounds = [false; 3];
         for event in packet.removed_objects {
             let position = Vec3::from_array(event.position);
             match event.kind {
                 0 => {
+                    if !played_sounds[0] {
+                        commands.spawn((AudioPlayer::new(asset_server.load("audio/apple.wav")), PlaybackSettings::DESPAWN));
+                        played_sounds[0] = true;
+                    }
                     for (entity, transform) in &apples {
                         if transform.translation.distance_squared(position) < 0.16 {
                             commands.entity(entity).despawn();
@@ -420,6 +426,10 @@ pub fn apply_server_snapshots(
                     }
                 }
                 1 => {
+                    if !played_sounds[1] {
+                        commands.spawn((AudioPlayer::new(asset_server.load("audio/impact.wav")), PlaybackSettings::DESPAWN));
+                        played_sounds[1] = true;
+                    }
                     for (entity, transform) in &hazards {
                         if transform.translation.distance_squared(position) < 0.16 {
                             commands.entity(entity).despawn();
@@ -427,6 +437,10 @@ pub fn apply_server_snapshots(
                     }
                 }
                 2 => {
+                    if !played_sounds[2] {
+                        commands.spawn((AudioPlayer::new(asset_server.load("audio/boost.wav")), PlaybackSettings::DESPAWN));
+                        played_sounds[2] = true;
+                    }
                     for (entity, transform) in &powerups {
                         if transform.translation.distance_squared(position) < 0.16 {
                             commands.entity(entity).despawn();
