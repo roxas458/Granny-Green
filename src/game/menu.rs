@@ -321,7 +321,7 @@ pub fn spawn_menu_ui(mut commands: Commands, progress: Res<GameProgress>, sessio
                     padding: UiRect::all(px(22.0)),
                     flex_direction: FlexDirection::Column,
                     row_gap: px(8.0),
-                    overflow: Overflow::clip_y,
+                    overflow: Overflow::clip_y(),
                     border: UiRect::all(px(1.0)),
                     border_radius: BorderRadius::all(px(26.0)),
                     ..default()
