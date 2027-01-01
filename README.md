@@ -127,7 +127,7 @@ Replace the example address with the actual LAN or Radmin VPN IPv4 address. The 
 
 Open the repository's **Actions** tab, select **Windows x64 Build**, click **Run workflow**, and start it on main.
 
-When the run succeeds, download the **Granny-Green-0.6.1-Windows-x64** artifact and extract it once. It contains:
+When the run succeeds, download the **Granny-Green-0.7.0-Windows-x64** artifact and extract it once. It contains:
 
 - granny-green.exe
 - Run Granny Green.bat
