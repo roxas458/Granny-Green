@@ -354,7 +354,15 @@ pub fn send_host_snapshot(
 pub fn apply_server_snapshots(
     mut commands: Commands,
     mut client: Option<ResMut<RenetClient>>,
-    mut players: Query<(&PlayerSlot, &mut Transform, &mut avian3d::prelude::LinearVelocity)>,
+    mut players: Query<
+        (&PlayerSlot, &mut Transform, &mut avian3d::prelude::LinearVelocity),
+        (
+            With<super::components::Skater>,
+            Without<super::components::Apple>,
+            Without<super::components::Hazard>,
+            Without<super::components::PowerUp>,
+        ),
+    >,
     mut progress: ResMut<GameProgress>,
     state: Res<State<GameMode>>,
     mut next_state: ResMut<NextState<GameMode>>,
