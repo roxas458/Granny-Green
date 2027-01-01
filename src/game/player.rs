@@ -2,7 +2,8 @@ use avian3d::prelude::{Collider, LinearVelocity, LockedAxes, RigidBody};
 use bevy::prelude::*;
 
 use super::components::{
-    GameEntity, GameProgress, GrannyVisualRoot, PlayerSlot, Skater, SkatingLimb, WheelVisual,
+    GameEntity, GameProgress, GrannyVisualRoot, PlayerSlot, Skater, SkatingLimb, VisualOwner,
+    WheelVisual,
 };
 use super::network::{CoopSession, RemoteInput, SessionRole};
 
@@ -161,6 +162,7 @@ pub fn spawn_granny_visuals(
                 Transform::from_xyz(0.0, -0.69, 0.0),
                 Visibility::default(),
                 GrannyVisualRoot,
+                VisualOwner(parent_entity),
             ))
             .with_children(|parent| {
                 // Skirt, tailored coat, apron, stitching and brass buttons.
@@ -220,6 +222,7 @@ pub fn spawn_granny_visuals(
                             amplitude: 0.20,
                             base_rotation: Quat::from_rotation_x(side * 0.48),
                         },
+                        VisualOwner(parent_entity),
                     ));
                     parent.spawn((
                         Mesh3d(sphere.clone()),
@@ -248,6 +251,7 @@ pub fn spawn_granny_visuals(
                             amplitude: 0.25,
                             base_rotation: Quat::from_rotation_z(-0.06),
                         },
+                        VisualOwner(parent_entity),
                     ));
                     parent.spawn((
                         Mesh3d(boot_mesh.clone()),
@@ -269,6 +273,7 @@ pub fn spawn_granny_visuals(
                                     std::f32::consts::FRAC_PI_2,
                                 )),
                             WheelVisual,
+                            VisualOwner(parent_entity),
                         ));
                         parent.spawn((
                             Mesh3d(sphere.clone()),
@@ -538,14 +543,10 @@ pub fn drive_player(
 pub fn spin_wheels(
     time: Res<Time>,
     player_query: Query<&LinearVelocity, With<Skater>>,
-    mut wheel_query: Query<&mut Transform, With<WheelVisual>>,
+    mut wheel_query: Query<(&VisualOwner, &mut Transform), With<WheelVisual>>,
 ) {
-    let speed = player_query
-        .iter()
-        .next()
-        .map_or(0.0, |velocity| velocity.x);
-
-    for mut transform in &mut wheel_query {
+    for (owner, mut transform) in &mut wheel_query {
+        let speed = player_query.get(owner.0).map_or(0.0, |velocity| velocity.x);
         transform.rotate_local_z(-speed * time.delta_secs() * 3.4);
     }
 }
@@ -555,23 +556,23 @@ pub fn animate_granny(
     player_query: Query<(&Transform, &LinearVelocity), With<Skater>>,
     progress: Res<GameProgress>,
     mut visual_roots: Query<
-        (&mut Transform, &mut Visibility),
+        (&VisualOwner, &mut Transform, &mut Visibility),
         (With<GrannyVisualRoot>, Without<Skater>),
     >,
     mut limbs: Query<
-        (&mut Transform, &SkatingLimb),
+        (&VisualOwner, &mut Transform, &SkatingLimb),
         (Without<GrannyVisualRoot>, Without<Skater>),
     >,
 ) {
-    let Some((player_transform, velocity)) = player_query.iter().next() else {
-        return;
-    };
-
-    let moving = (velocity.x.abs() / 9.0).clamp(0.0, 1.0);
-    let airborne = player_transform.translation.y > 0.86;
     let seconds = time.elapsed_secs();
 
-    for (mut root, mut visibility) in &mut visual_roots {
+    for (owner, mut root, mut visibility) in &mut visual_roots {
+        let Ok((player_transform, velocity)) = player_query.get(owner.0) else {
+            continue;
+        };
+
+        let moving = (velocity.x.abs() / 9.0).clamp(0.0, 1.0);
+        let airborne = player_transform.translation.y > 0.86;
         root.translation.y = -0.69
             + if airborne {
                 -0.035
@@ -591,7 +592,11 @@ pub fn animate_granny(
         };
     }
 
-    for (mut transform, limb) in &mut limbs {
+    for (owner, mut transform, limb) in &mut limbs {
+        let Ok((_, velocity)) = player_query.get(owner.0) else {
+            continue;
+        };
+        let moving = (velocity.x.abs() / 9.0).clamp(0.0, 1.0);
         let swing = (seconds * 10.5 + limb.phase).sin() * limb.amplitude * moving;
         transform.rotation = limb.base_rotation * Quat::from_rotation_z(swing);
     }
