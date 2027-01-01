@@ -86,6 +86,10 @@ pub struct CourseChunk {
 #[derive(Component)]
 pub struct GrannyVisualRoot;
 
+/// Links a visual child to the skater entity that owns its animation state.
+#[derive(Component, Clone, Copy)]
+pub struct VisualOwner(pub Entity);
+
 #[derive(Component)]
 pub struct SkatingLimb {
     pub phase: f32,
