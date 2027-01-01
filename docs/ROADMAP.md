@@ -63,6 +63,7 @@
 ## 0.6.1 — Co-op Stability Update
 
 - [x] Fix conflicting mutable/read-only Transform queries that caused Bevy ECS B0001 crashes.
+- [x] Link character visuals and wheel animation to each owning player.
 - [x] Add disjoint query filters for player animation and replicated client objects.
 - [x] Improve host IPv4 adapter selection in the Windows launcher.
 - [x] Clarify Radmin VPN versus same-router LAN connection instructions.
