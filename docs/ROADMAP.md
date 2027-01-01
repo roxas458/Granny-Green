@@ -95,3 +95,16 @@
 - Prefer original code, characters, levels, audio and art.
 - Do not copy Granny Smith assets or proprietary level designs.
 - GitHub Actions builds remain manually triggered.
+
+
+## 0.7.0 — Orchard Rework (in progress)
+
+- [x] Increase the skater's base, acceleration and boost speeds while retaining responsive braking.
+- [x] Increase orchard tree and roadside bush density to reduce empty stretches.
+- [x] Add more frequent barn and windmill landmarks to the endless route.
+- [x] Bump the network protocol identifier so incompatible builds cannot silently join.
+- [ ] Move host creation and joining into an in-game co-op screen with address entry and connection feedback.
+- [ ] Add persistent language selection and translate all menu, settings, HUD and results strings.
+- [ ] Rework the settings screen with quality presets, resolution/fullscreen and audio controls.
+- [ ] Profile rendering and course streaming on low-end GPUs; add scalable quality presets.
+- [ ] Verify solo, host/client, reconnect failure paths and long-run streaming in Windows builds.
