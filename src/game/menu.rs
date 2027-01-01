@@ -456,92 +456,56 @@ pub fn spawn_menu_ui(mut commands: Commands, progress: Res<GameProgress>, sessio
 pub fn spawn_settings_ui(mut commands: Commands) {
     commands.spawn((
         Camera2d,
-        Camera {
-            order: 1,
-            clear_color: ClearColorConfig::None,
-            ..default()
-        },
+        Camera { order: 1, clear_color: ClearColorConfig::None, ..default() },
         MenuEntity,
     ));
-
     commands.spawn((
         Node {
             width: percent(100),
             height: percent(100),
             align_items: AlignItems::Center,
             justify_content: JustifyContent::Center,
-            padding: UiRect::all(px(28.0)),
+            padding: UiRect::all(px(18.0)),
             ..default()
         },
-        BackgroundColor(Color::srgba(0.015, 0.055, 0.035, 0.32)),
+        BackgroundColor(Color::srgba(0.015, 0.055, 0.035, 0.35)),
         MenuEntity,
         children![(
             Node {
-                width: px(620.0),
-                padding: UiRect::all(px(34.0)),
+                width: px(720.0),
+                max_height: percent(96),
+                padding: UiRect::all(px(24.0)),
                 flex_direction: FlexDirection::Column,
-                row_gap: px(17.0),
+                row_gap: px(8.0),
                 border: UiRect::all(px(1.0)),
-                border_radius: BorderRadius::all(px(26.0)),
+                border_radius: BorderRadius::all(px(22.0)),
+                overflow: Overflow::clip_y(),
                 ..default()
             },
             BorderColor::all(Color::srgba(0.88, 0.93, 0.73, 0.24)),
-            BackgroundColor(Color::srgba(0.025, 0.085, 0.052, 0.96)),
+            BackgroundColor(Color::srgba(0.025, 0.085, 0.052, 0.97)),
             children![
+                (Text::new("GAME SETTINGS"), TextFont { font_size: FontSize::Px(32.0), ..default() }, TextColor(CREAM)),
+                (Text::new("Tune graphics, language, display and sound."), TextFont { font_size: FontSize::Px(13.0), ..default() }, TextColor(Color::srgb(0.80, 0.86, 0.76))),
+                (settings_option_button("QUALITY: HIGH", SettingsOption::Quality), observe(toggle_quality)),
+                (settings_option_button("SHADOWS: HIGH", SettingsOption::Shadows), observe(toggle_shadows)),
+                (settings_option_button("CAMERA: SMOOTH", SettingsOption::Camera), observe(toggle_camera)),
+                (settings_option_button("CONTROL HINTS: ON", SettingsOption::Controls), observe(toggle_controls)),
+                (settings_option_button("ANTI-ALIASING: 4X", SettingsOption::AntiAliasing), observe(toggle_anti_aliasing)),
+                (settings_option_button("LANGUAGE: RUSSIAN", SettingsOption::Language), observe(toggle_language)),
+                (settings_option_button("DISPLAY: WINDOWED", SettingsOption::Fullscreen), observe(toggle_fullscreen)),
+                (settings_option_button("RESOLUTION: 1600 × 900", SettingsOption::Resolution), observe(cycle_resolution)),
+                (settings_option_button("MASTER VOLUME: 75%", SettingsOption::Volume), observe(cycle_volume)),
                 (
-                    Text::new("GAME SETTINGS"),
-                    TextFont { font_size: FontSize::Px(36.0), ..default() },
-                    TextColor(CREAM),
-                ),
-                (
-                    Text::new("Tune the visuals and the way the camera follows Granny."),
-                    TextFont { font_size: FontSize::Px(15.0), ..default() },
-                    TextColor(Color::srgb(0.80, 0.86, 0.76)),
-                ),
-                (
-                    settings_option_button("SHADOWS: HIGH", SettingsOption::Shadows),
-                    observe(toggle_shadows),
-                ),
-                (
-                    settings_option_button("CAMERA: SMOOTH", SettingsOption::Camera),
-                    observe(toggle_camera),
-                ),
-                (
-                    settings_option_button("CONTROL HINTS: ON", SettingsOption::Controls),
-                    observe(toggle_controls),
-                ),
-                (
-                    settings_option_button("ANTI-ALIASING: 4X", SettingsOption::AntiAliasing),
-                    observe(toggle_anti_aliasing),
-                ),
-                (
-                    Node {
-                        padding: UiRect::all(px(15.0)),
-                        flex_direction: FlexDirection::Column,
-                        row_gap: px(7.0),
-                        border_radius: BorderRadius::all(px(15.0)),
-                        ..default()
-                    },
+                    Node { padding: UiRect::all(px(10.0)), flex_direction: FlexDirection::Column, row_gap: px(4.0), border_radius: BorderRadius::all(px(12.0)), ..default() },
                     BackgroundColor(Color::srgba(0.88, 0.94, 0.77, 0.07)),
                     children![
-                        (
-                            Text::new("CONTROLS"),
-                            TextFont { font_size: FontSize::Px(13.0), ..default() },
-                            TextColor(Color::srgb(0.97, 0.81, 0.42)),
-                        ),
-                        (
-                            Text::new("SPACE  Jump     A / LEFT  Brake\nD / RIGHT  Accelerate     SHIFT  Boost\nW / S or UP / DOWN  Change lane"),
-                            TextFont { font_size: FontSize::Px(14.0), ..default() },
-                            TextColor(Color::srgb(0.86, 0.90, 0.80)),
-                        ),
+                        (Text::new("CONTROLS"), TextFont { font_size: FontSize::Px(12.0), ..default() }, TextColor(GOLD)),
+                        (Text::new("SPACE  Jump • A / LEFT  Brake • D / RIGHT  Accelerate\nW / S or UP / DOWN  Change lane • SHIFT  Boost • ESC  Pause"), TextFont { font_size: FontSize::Px(12.0), ..default() }, TextColor(Color::srgb(0.86, 0.90, 0.80))),
                     ],
                 ),
-                (menu_button("BACK TO MENU", false), observe(back_to_menu)),
-                (
-                    Text::new("Changes apply immediately. ESC also returns to the menu."),
-                    TextFont { font_size: FontSize::Px(11.0), ..default() },
-                    TextColor(Color::srgba(0.80, 0.88, 0.76, 0.72)),
-                ),
+                (menu_button("BACK TO MENU", true), observe(back_to_menu)),
+                (Text::new("Settings are saved automatically. Fullscreen uses borderless mode."), TextFont { font_size: FontSize::Px(10.0), ..default() }, TextColor(Color::srgba(0.80, 0.88, 0.76, 0.72))),
             ],
         )],
     ));
@@ -789,7 +753,7 @@ fn settings_option_button(label: &'static str, option: SettingsOption) -> impl B
         MenuButton { primary: false },
         Node {
             width: percent(100),
-            height: px(56.0),
+            height: px(42.0),
             padding: UiRect::horizontal(px(18.0)),
             align_items: AlignItems::Center,
             justify_content: JustifyContent::Center,
@@ -830,6 +794,12 @@ fn back_to_menu(
     next_mode.set(GameMode::Menu);
 }
 
+fn toggle_quality(_: On<Activate>, mut settings: ResMut<GameSettings>) {
+    settings.quality_preset = (settings.quality_preset + 1) % 3;
+    settings.high_quality_shadows = settings.quality_preset >= 1;
+    settings.anti_aliasing = settings.quality_preset >= 2;
+}
+
 fn toggle_shadows(_: On<Activate>, mut settings: ResMut<GameSettings>) {
     settings.high_quality_shadows = !settings.high_quality_shadows;
 }
@@ -846,32 +816,59 @@ fn toggle_anti_aliasing(_: On<Activate>, mut settings: ResMut<GameSettings>) {
     settings.anti_aliasing = !settings.anti_aliasing;
 }
 
+fn toggle_language(_: On<Activate>, mut settings: ResMut<GameSettings>) {
+    settings.language = match settings.language {
+        super::components::Language::English => super::components::Language::Russian,
+        super::components::Language::Russian => super::components::Language::English,
+    };
+}
+
+fn toggle_fullscreen(_: On<Activate>, mut settings: ResMut<GameSettings>) {
+    settings.fullscreen = !settings.fullscreen;
+}
+
+fn cycle_resolution(_: On<Activate>, mut settings: ResMut<GameSettings>) {
+    settings.resolution_index = (settings.resolution_index + 1) % 3;
+}
+
+fn cycle_volume(_: On<Activate>, mut settings: ResMut<GameSettings>) {
+    settings.master_volume = match settings.master_volume {
+        value if value > 0.90 => 0.75,
+        value if value > 0.60 => 0.50,
+        value if value > 0.35 => 0.25,
+        value if value > 0.10 => 0.0,
+        _ => 1.0,
+    };
+}
+
 pub fn update_settings_labels(
     settings: Res<GameSettings>,
     mut labels: Query<(&mut Text, &SettingsValueLabel)>,
 ) {
+    use super::components::Language;
+    let russian = settings.language == Language::Russian;
+    let quality = match (settings.quality_preset, russian) {
+        (0, true) => "НИЗКОЕ", (1, true) => "СРЕДНЕЕ", (_, true) => "ВЫСОКОЕ",
+        (0, false) => "LOW", (1, false) => "MEDIUM", (_, false) => "HIGH",
+    };
+    let resolution = match settings.resolution_index {
+        0 => "1280 × 720",
+        1 => "1600 × 900",
+        _ => "1920 × 1080",
+    };
     for (mut text, label) in &mut labels {
         let value = match label.0 {
-            SettingsOption::Shadows => format!(
-                "SHADOWS: {}",
-                if settings.high_quality_shadows { "HIGH" } else { "LOW" }
-            ),
-            SettingsOption::Camera => format!(
-                "CAMERA: {}",
-                if settings.smooth_camera { "SMOOTH" } else { "DIRECT" }
-            ),
-            SettingsOption::Controls => format!(
-                "CONTROL HINTS: {}",
-                if settings.show_controls { "ON" } else { "OFF" }
-            ),
-            SettingsOption::AntiAliasing => format!(
-                "ANTI-ALIASING: {}",
-                if settings.anti_aliasing { "4X MSAA" } else { "OFF" }
-            ),
+            SettingsOption::Quality => format!("{}: {quality}", if russian { "КАЧЕСТВО ГРАФИКИ" } else { "QUALITY" }),
+            SettingsOption::Shadows => format!("{}: {}", if russian { "ТЕНИ" } else { "SHADOWS" }, if settings.high_quality_shadows { if russian { "ВЫСОКОЕ" } else { "HIGH" } } else { if russian { "ВЫКЛ" } else { "OFF" } }),
+            SettingsOption::Camera => format!("{}: {}", if russian { "КАМЕРА" } else { "CAMERA" }, if settings.smooth_camera { if russian { "ПЛАВНАЯ" } else { "SMOOTH" } } else { if russian { "ПРЯМАЯ" } else { "DIRECT" } }),
+            SettingsOption::Controls => format!("{}: {}", if russian { "ПОДСКАЗКИ" } else { "CONTROL HINTS" }, if settings.show_controls { if russian { "ВКЛ" } else { "ON" } } else { if russian { "ВЫКЛ" } else { "OFF" } }),
+            SettingsOption::AntiAliasing => format!("{}: {}", if russian { "СГЛАЖИВАНИЕ" } else { "ANTI-ALIASING" }, if settings.anti_aliasing { "4X MSAA" } else { if russian { "ВЫКЛ" } else { "OFF" } }),
+            SettingsOption::Language => format!("{}: {}", if russian { "ЯЗЫК" } else { "LANGUAGE" }, if russian { "РУССКИЙ" } else { "ENGLISH" }),
+            SettingsOption::Fullscreen => format!("{}: {}", if russian { "РЕЖИМ ЭКРАНА" } else { "DISPLAY" }, if settings.fullscreen { if russian { "БЕЗ РАМОК" } else { "BORDERLESS" } } else { if russian { "ОКНО" } else { "WINDOWED" } }),
+            SettingsOption::Resolution => format!("{}: {resolution}", if russian { "РАЗРЕШЕНИЕ" } else { "RESOLUTION" }),
+            SettingsOption::Volume => format!("{}: {}%", if russian { "ГРОМКОСТЬ" } else { "MASTER VOLUME" }, (settings.master_volume * 100.0).round() as u32),
         };
-        if text.0 != value {
-            text.0 = value;
-        }
+        if text.0 != value { text.0 = value; }
     }
 }
 
