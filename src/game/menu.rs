@@ -316,10 +316,12 @@ pub fn spawn_menu_ui(mut commands: Commands, progress: Res<GameProgress>, sessio
         children![
             (
                 Node {
-                    width: px(470.0),
-                    padding: UiRect::all(px(34.0)),
+                    width: px(450.0),
+                    max_height: percent(96),
+                    padding: UiRect::all(px(22.0)),
                     flex_direction: FlexDirection::Column,
-                    row_gap: px(15.0),
+                    row_gap: px(8.0),
+                    overflow: Overflow::clip_y,
                     border: UiRect::all(px(1.0)),
                     border_radius: BorderRadius::all(px(26.0)),
                     ..default()
@@ -349,7 +351,7 @@ pub fn spawn_menu_ui(mut commands: Commands, progress: Res<GameProgress>, sessio
                     (
                         Text::new("GRANNY"),
                         TextFont {
-                            font_size: FontSize::Px(55.0),
+                            font_size: FontSize::Px(46.0),
                             ..default()
                         },
                         TextColor(CREAM),
@@ -358,7 +360,7 @@ pub fn spawn_menu_ui(mut commands: Commands, progress: Res<GameProgress>, sessio
                     (
                         Text::new("GREEN"),
                         TextFont {
-                            font_size: FontSize::Px(78.0),
+                            font_size: FontSize::Px(64.0),
                             ..default()
                         },
                         TextColor(LEAF),
@@ -367,7 +369,7 @@ pub fn spawn_menu_ui(mut commands: Commands, progress: Res<GameProgress>, sessio
                     (
                         Text::new("ROLL INTO TROUBLE."),
                         TextFont {
-                            font_size: FontSize::Px(18.0),
+                            font_size: FontSize::Px(16.0),
                             ..default()
                         },
                         TextColor(Color::srgb(0.98, 0.76, 0.31)),
@@ -375,7 +377,7 @@ pub fn spawn_menu_ui(mut commands: Commands, progress: Res<GameProgress>, sessio
                     (
                         Text::new("A speedy orchard run with rotating challenges,\npower-ups and plenty of ways to get into trouble."),
                         TextFont {
-                            font_size: FontSize::Px(15.0),
+                            font_size: FontSize::Px(13.0),
                             ..default()
                         },
                         TextColor(Color::srgb(0.80, 0.86, 0.76)),
@@ -395,9 +397,9 @@ pub fn spawn_menu_ui(mut commands: Commands, progress: Res<GameProgress>, sessio
                     ),
                     (
                         Node {
-                            padding: UiRect::all(px(14.0)),
+                            padding: UiRect::all(px(10.0)),
                             flex_direction: FlexDirection::Column,
-                            row_gap: px(7.0),
+                            row_gap: px(4.0),
                             border_radius: BorderRadius::all(px(15.0)),
                             ..default()
                         },
@@ -405,12 +407,12 @@ pub fn spawn_menu_ui(mut commands: Commands, progress: Res<GameProgress>, sessio
                         children![
                             (
                                 Text::new(format!("PERSONAL BEST  {}", progress.best_score)),
-                                TextFont { font_size: FontSize::Px(14.0), ..default() },
+                                TextFont { font_size: FontSize::Px(12.0), ..default() },
                                 TextColor(GOLD),
                             ),
                             (
                                 Text::new("SPACE  JUMP     W / S  CHANGE LANE\nA  BRAKE     D  ACCELERATE     SHIFT  BOOST"),
-                                TextFont { font_size: FontSize::Px(12.0), ..default() },
+                                TextFont { font_size: FontSize::Px(11.0), ..default() },
                                 TextColor(Color::srgb(0.86, 0.90, 0.80)),
                             ),
                         ],
@@ -891,7 +893,7 @@ fn menu_button(label: &'static str, primary: bool) -> impl Bundle {
         MenuButton { primary },
         Node {
             width: percent(100),
-            height: px(50.0),
+            height: px(44.0),
             padding: UiRect::horizontal(px(18.0)),
             align_items: AlignItems::Center,
             justify_content: JustifyContent::Center,
