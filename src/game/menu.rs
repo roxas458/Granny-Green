@@ -492,14 +492,14 @@ pub fn spawn_settings_ui(mut commands: Commands) {
             children![
                 (Text::new("GAME SETTINGS"), TextFont { font_size: FontSize::Px(32.0), ..default() }, TextColor(CREAM)),
                 (Text::new("Tune graphics, language, display and sound."), TextFont { font_size: FontSize::Px(13.0), ..default() }, TextColor(Color::srgb(0.80, 0.86, 0.76))),
-                (settings_option_button("QUALITY: HIGH", SettingsOption::Quality), observe(toggle_quality)),
+                (settings_option_button("QUALITY: MEDIUM", SettingsOption::Quality), observe(toggle_quality)),
                 (settings_option_button("SHADOWS: HIGH", SettingsOption::Shadows), observe(toggle_shadows)),
                 (settings_option_button("CAMERA: SMOOTH", SettingsOption::Camera), observe(toggle_camera)),
                 (settings_option_button("CONTROL HINTS: ON", SettingsOption::Controls), observe(toggle_controls)),
                 (settings_option_button("ANTI-ALIASING: 4X", SettingsOption::AntiAliasing), observe(toggle_anti_aliasing)),
                 (settings_option_button("LANGUAGE: RUSSIAN", SettingsOption::Language), observe(toggle_language)),
                 (settings_option_button("DISPLAY: WINDOWED", SettingsOption::Fullscreen), observe(toggle_fullscreen)),
-                (settings_option_button("RESOLUTION: 1600 × 900", SettingsOption::Resolution), observe(cycle_resolution)),
+                (settings_option_button("RESOLUTION: 1280 × 720", SettingsOption::Resolution), observe(cycle_resolution)),
                 (settings_option_button("MASTER VOLUME: 75%", SettingsOption::Volume), observe(cycle_volume)),
                 (
                     Node { padding: UiRect::all(px(10.0)), flex_direction: FlexDirection::Column, row_gap: px(4.0), border_radius: BorderRadius::all(px(12.0)), ..default() },
