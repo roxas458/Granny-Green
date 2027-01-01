@@ -24,10 +24,10 @@ use super::{
 pub struct NetworkAddressInput(pub String, pub Vec<(String, String)>, pub usize);
 
 #[derive(Component)]
-struct NetworkAddressLabel;
+pub(crate) struct NetworkAddressLabel;
 
 #[derive(Component)]
-struct NetworkAdaptersLabel;
+pub(crate) struct NetworkAdaptersLabel;
 
 #[derive(Component)]
 pub(crate) struct MenuButton {
