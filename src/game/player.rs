@@ -37,10 +37,10 @@ pub fn spawn_player(
                 Name::new(if slot == 1 { "Granny Green — Player 1" } else { "Granny Green — Player 2" }),
                 PlayerSlot(slot),
                 Skater {
-                    cruise_speed: 6.7,
-                    boost_speed: 10.2,
-                    brake_speed: 3.2,
-                    acceleration: 9.0,
+                    cruise_speed: 8.0,
+                    boost_speed: 13.0,
+                    brake_speed: 3.8,
+                    acceleration: 11.0,
                     lane_speed: 5.2,
                     jump_impulse: 9.1,
                     jump_buffer: 0.0,
@@ -52,7 +52,7 @@ pub fn spawn_player(
                     .lock_rotation_x()
                     .lock_rotation_y()
                     .lock_rotation_z(),
-                LinearVelocity(Vec3::new(6.7, 0.0, 0.0)),
+                LinearVelocity(Vec3::new(8.0, 0.0, 0.0)),
                 Transform::from_xyz(-2.0, 0.69, lane),
                 GameEntity,
             ))
