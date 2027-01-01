@@ -282,8 +282,10 @@ pub fn stream_course(
         }
     }
 
+    let keep_ahead = match settings.quality_preset { 0 => 96.0, 1 => 120.0, _ => KEEP_AHEAD };
+    let keep_behind = match settings.quality_preset { 0 => 48.0, 1 => 72.0, _ => KEEP_BEHIND };
     while (runtime.next_chunk_index as f32 * CHUNK_LENGTH) - CHUNK_LENGTH * 0.5
-        < max_x + KEEP_AHEAD
+        < max_x + keep_ahead
     {
         let local_index = runtime.next_chunk_index;
         let global_index = local_index + runtime.world_chunk_offset;
@@ -291,7 +293,7 @@ pub fn stream_course(
         runtime.next_chunk_index += 1;
     }
 
-    let remove_before = min_x - KEEP_BEHIND;
+    let remove_before = min_x - keep_behind;
     for (entity, chunk, _) in &mut chunks {
         let chunk_end = chunk.index as f32 * CHUNK_LENGTH + CHUNK_LENGTH * 0.5;
         if chunk_end < remove_before {
