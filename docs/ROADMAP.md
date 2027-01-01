@@ -103,7 +103,7 @@
 - [x] Increase orchard tree and roadside bush density to reduce empty stretches.
 - [x] Add more frequent barn and windmill landmarks to the endless route.
 - [x] Bump the network protocol identifier so incompatible builds cannot silently join.
-- [x] Add an in-game co-op screen with keyboard IPv4 entry and one-click host/join relaunch; connection feedback and automatic adapter discovery remain to be polished.
+- [x] Add an in-game co-op screen with keyboard IPv4 entry, automatic LAN/Radmin adapter discovery, cycling and live connection feedback.
 - [x] Add persistent Russian/English language selection and translate the main menu, lobby, settings, HUD, pause and results screens.
 - [x] Rework settings with Low/Medium/High presets, independent shadows/AA/camera/hints, window resolutions, borderless fullscreen and master sound volume.
 - [x] Add scalable scenery density, course chunk retention and fog-distance presets for Low/Medium/High.
