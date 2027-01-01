@@ -14,7 +14,8 @@ use bevy_renet::{
 };
 use serde::{Deserialize, Serialize};
 
-use super::components::{ChallengeKind, GameMode, GameProgress, PlayerSlot};
+use super::components::{ChallengeKind, GameMode, GameProgress, GameSettings, PlayerSlot};
+use super::localization::{translate, SessionStatusText};
 
 pub const COOP_PORT: u16 = 47821;
 const PROTOCOL_ID: u64 = 0x4752_4545_4E00_0007;
@@ -112,6 +113,9 @@ pub fn install_network(app: &mut App, session: &CoopSession) -> Result<(), Box<d
     }
     Ok(())
 }
+
+#[derive(Resource, Default)]
+pub struct ConnectionWatchdog { pub elapsed: f32 }
 
 #[derive(Resource, Clone, Copy, Debug, Default)]
 pub struct RemoteInput {
@@ -436,13 +440,21 @@ pub fn apply_server_snapshots(
 }
 
 pub fn update_session_status(
+    time: Res<Time<Real>>,
+    settings: Res<GameSettings>,
+    mut watchdog: ResMut<ConnectionWatchdog>,
     mut session: ResMut<CoopSession>,
     server: Option<Res<RenetServer>>,
     client: Option<Res<RenetClient>>,
+    mut status_labels: Query<&mut Text, With<SessionStatusText>>,
 ) {
     let status = match session.role {
-        SessionRole::Solo => "SOLO RUN".to_owned(),
+        SessionRole::Solo => {
+            watchdog.elapsed = 0.0;
+            "SOLO RUN".to_owned()
+        }
         SessionRole::Host => {
+            watchdog.elapsed = 0.0;
             let connected = server.as_ref().map_or(0, |server| server.connected_clients());
             if connected > 0 {
                 "HOST • PLAYER 2 CONNECTED".to_owned()
@@ -453,14 +465,24 @@ pub fn update_session_status(
         SessionRole::Client => {
             let connected = client.as_ref().is_some_and(|client| client.is_connected());
             if connected {
+                watchdog.elapsed = 0.0;
                 "CONNECTED • PLAYER 2".to_owned()
             } else {
-                "CONNECTING TO HOST…".to_owned()
+                watchdog.elapsed += time.delta_secs();
+                if watchdog.elapsed >= 15.0 {
+                    "CONNECTION TIMEOUT • CHECK IP / FIREWALL".to_owned()
+                } else {
+                    "CONNECTING TO HOST…".to_owned()
+                }
             }
         }
     };
     if session.status != status {
         session.status = status;
+    }
+    let display = translate(settings.language, &session.status);
+    for mut text in &mut status_labels {
+        if text.0 != display { text.0 = display.clone(); }
     }
 }
 
