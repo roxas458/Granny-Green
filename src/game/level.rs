@@ -1,5 +1,5 @@
 use avian3d::prelude::{Collider, RigidBody};
-use bevy::{light::CascadeShadowConfigBuilder, prelude::*};
+use bevy::{audio::{AudioPlayer, PlaybackSettings}, light::CascadeShadowConfigBuilder, prelude::*};
 
 use super::components::{
     Apple, ChallengeKind, CourseChunk, CourseRuntime, GameEntity, GameProgress, GameSettings,
@@ -180,7 +180,7 @@ pub fn setup_level(
     };
 
     for index in -1..=2 {
-        spawn_course_chunk(&mut commands, &assets, index, index);
+        spawn_course_chunk(&mut commands, &assets, index, index, settings.quality_preset);
     }
 
     commands.insert_resource(assets);
@@ -227,6 +227,7 @@ pub fn stream_course(
     >,
     mut progress: ResMut<GameProgress>,
     session: Res<CoopSession>,
+    settings: Res<GameSettings>,
 ) {
     let mut min_x = f32::MAX;
     let mut max_x = f32::MIN;
@@ -286,7 +287,7 @@ pub fn stream_course(
     {
         let local_index = runtime.next_chunk_index;
         let global_index = local_index + runtime.world_chunk_offset;
-        spawn_course_chunk(&mut commands, &assets, local_index, global_index);
+        spawn_course_chunk(&mut commands, &assets, local_index, global_index, settings.quality_preset);
         runtime.next_chunk_index += 1;
     }
 
@@ -304,6 +305,7 @@ fn spawn_course_chunk(
     assets: &CourseAssets,
     index: i64,
     global_index: i64,
+    quality_preset: u8,
 ) {
     let center = index as f32 * CHUNK_LENGTH;
     let start = center - CHUNK_LENGTH * 0.5;
@@ -380,6 +382,7 @@ fn spawn_course_chunk(
             _ => [start + 4.0, start + 20.0, start + 36.0],
         };
         for (slot, x) in tree_positions.into_iter().enumerate() {
+            if quality_preset == 0 && slot == 1 { continue; }
             let size = 0.82 + sample(global_index, slot as i64 + (side as i64 * 3)) * 0.38;
             spawn_tree(
                 commands,
@@ -419,8 +422,9 @@ fn spawn_course_chunk(
             }
         });
 
-        for slot in 0..5 {
-            let x = start + 3.0 + slot as f32 * 9.0;
+        let bush_count = match quality_preset { 0 => 2, 1 => 3, _ => 5 };
+        for slot in 0..bush_count {
+            let x = start + 4.0 + slot as f32 * (CHUNK_LENGTH - 10.0) / bush_count as f32;
             let position = Vec3::new(x, 0.28, side * 5.2);
             spawn_bush(commands, assets, index, position, theme);
         }
@@ -805,6 +809,7 @@ fn sample(index: i64, slot: i64) -> f32 {
 pub fn detect_hazards(
     time: Res<Time>,
     mut commands: Commands,
+    asset_server: Res<AssetServer>,
     mut player_query: Query<(&Transform, &mut avian3d::prelude::LinearVelocity), With<Skater>>,
     hazards: Query<(Entity, &Transform), With<Hazard>>,
     mut progress: ResMut<GameProgress>,
@@ -828,6 +833,7 @@ pub fn detect_hazards(
 
             if horizontal_gap < 0.92 && lane_gap < 0.92 && !has_jumped_over {
                 commands.entity(entity).despawn();
+                commands.spawn((AudioPlayer::new(asset_server.load("audio/impact.wav")), PlaybackSettings::DESPAWN));
                 if session.role == SessionRole::Host {
                     push_world_event(&mut world_events, 1, hazard_transform.translation);
                 }
@@ -879,12 +885,14 @@ pub fn animate_powerups(
 
 pub fn collect_powerups(
     mut commands: Commands,
+    asset_server: Res<AssetServer>,
     player_query: Query<&Transform, With<Skater>>,
     pickups: Query<(Entity, &Transform, &PowerUp)>,
     mut progress: ResMut<GameProgress>,
     session: Res<CoopSession>,
     mut world_events: ResMut<PendingWorldEvents>,
-) {
+ ) {
+    let mut played_sound = false;
     for (entity, transform, powerup) in &pickups {
         let collected = player_query.iter().any(|player| {
             let origin = player.translation + Vec3::new(0.0, 1.2, 0.0);
@@ -895,6 +903,10 @@ pub fn collect_powerups(
         }
 
         commands.entity(entity).despawn();
+        if !played_sound {
+            commands.spawn((AudioPlayer::new(asset_server.load("audio/boost.wav")), PlaybackSettings::DESPAWN));
+            played_sound = true;
+        }
         if session.role == SessionRole::Host {
             push_world_event(&mut world_events, 2, transform.translation);
         }
@@ -924,12 +936,14 @@ pub fn animate_apples(time: Res<Time>, mut apples: Query<&mut Transform, With<Ap
 
 pub fn collect_apples(
     mut commands: Commands,
+    asset_server: Res<AssetServer>,
     player_query: Query<&Transform, With<Skater>>,
     apple_query: Query<(Entity, &Transform), With<Apple>>,
     mut progress: ResMut<GameProgress>,
     session: Res<CoopSession>,
     mut world_events: ResMut<PendingWorldEvents>,
 ) {
+    let mut played_sound = false;
     let pickup_range = if progress.magnet_timer > 0.0 { 4.2 } else { 1.15 };
     let pickup_range_squared = pickup_range * pickup_range;
 
@@ -943,6 +957,10 @@ pub fn collect_apples(
         }
 
         commands.entity(entity).despawn();
+        if !played_sound {
+            commands.spawn((AudioPlayer::new(asset_server.load("audio/apple.wav")), PlaybackSettings::DESPAWN));
+            played_sound = true;
+        }
         if session.role == SessionRole::Host {
             push_world_event(&mut world_events, 0, apple_transform.translation);
         }
