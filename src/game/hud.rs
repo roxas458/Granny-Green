@@ -109,8 +109,8 @@ pub fn update_hud(
     progress: Res<GameProgress>,
     settings: Res<GameSettings>,
     session: Res<CoopSession>,
-    mut hud: Query<&mut Text, With<HudText>>,
-    mut hints: Query<(&mut Text, &mut Node), With<ControlsHint>>,
+    mut hud: Query<&mut Text, (With<HudText>, Without<ControlsHint>)>,
+    mut hints: Query<(&mut Text, &mut Node), (With<ControlsHint>, Without<HudText>)>,
 ) {
     if progress.is_changed() || session.is_changed() || settings.is_changed() {
         for mut text in &mut hud {
