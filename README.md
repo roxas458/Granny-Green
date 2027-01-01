@@ -34,7 +34,7 @@ The co-op preview is an early networking implementation. Secure invitations, rec
 
 ## Start a co-op session
 
-Both players need the **same version** of the game. The preview supports two players and is intended for the same LAN or a private VPN such as Radmin VPN. From the main menu choose **PLAY WITH A FRIEND**. Type the host computer's IPv4 address using the number keys and period, then choose **HOST CO-OP SESSION** or **JOIN CO-OP SESSION**. Backspace removes the last character; Clear Address resets the field. The game relaunches into the selected role automatically. The existing BAT launchers remain available as a fallback.
+Both players need the **same version** of the game. The preview supports two players and is intended for the same LAN or a private VPN such as Radmin VPN. From the main menu choose **PLAY WITH A FRIEND**. Press **AUTO-DETECT MY IP** to populate the host address from available adapters, or type the IPv4 address with number keys and the period key. Backspace removes the last character; **CLEAR ADDRESS** resets the field. The game relaunches automatically into Host or Join mode. The game relaunches into the selected role automatically. The existing BAT launchers remain available as a fallback.
 
 ### 1. Host
 
@@ -49,7 +49,7 @@ Both players need the **same version** of the game. The preview supports two pla
 
 1. Join the same Radmin VPN network or LAN as the host.
 2. Launch **Run Granny Green.bat**, then choose **PLAY WITH A FRIEND**.
-3. Type the host's IPv4 address with number keys and the period key, Use Backspace to correct a digit.
+3. Type the host's IPv4 address with number keys and the period key; use Backspace to correct a digit.
 4. Press **JOIN CO-OP SESSION** and wait for the connection status. The host starts the shared run.
 
 ### Security note
@@ -81,12 +81,12 @@ Both players skate on the same road. The team shares apples, power-ups, the scor
 | Shift | Boost |
 | Esc | Pause / resume |
 
-Run granny-green.exe normally for a solo game. For a co-op session use one of the included launch scripts.
+Run granny-green.exe normally for a solo game. For co-op, choose **PLAY WITH A FRIEND** from the main menu. The host/join batch files remain available as fallback launchers.
 
 ## Settings, localization and performance
 
 - **Languages:** English and Russian; Russian is selected on first launch. The choice is saved in `granny-green-settings.ini`.
-- **Quality presets:** Low, Medium and High. Lower presets reduce trees/bushes, generated course chunks, draw distance and shadow quality. MSAA can be controlled separately.
+- **Quality presets:** Low, Medium and High (Medium and 1280×720 are the first-launch defaults). Lower presets reduce trees/bushes, retained course chunks and draw distance. Shadows and MSAA can also be adjusted independently.
 - **Display:** 1280×720, 1600×900 or 1920×1080 windowed modes, plus borderless fullscreen.
 - **Camera and HUD:** optional smooth camera follow and control hints.
 - **Audio:** persistent master volume for original apple pickup, power-up and collision effects.
