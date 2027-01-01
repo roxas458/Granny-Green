@@ -162,7 +162,7 @@ impl Default for GameSettings {
         let saved = fs::read_to_string(settings_path()).unwrap_or_default();
         let quality_preset = read_u8(&saved, "quality", 2).min(2);
         Self {
-            language: Language::from_code(&read_string(&saved, "language", "en")),
+            language: Language::from_code(&read_string(&saved, "language", "ru")),
             quality_preset,
             high_quality_shadows: read_setting(&saved, "shadows", quality_preset >= 1),
             smooth_camera: read_setting(&saved, "smooth_camera", true),
