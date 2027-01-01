@@ -160,7 +160,7 @@ pub struct GameSettings {
 impl Default for GameSettings {
     fn default() -> Self {
         let saved = fs::read_to_string(settings_path()).unwrap_or_default();
-        let quality_preset = read_u8(&saved, "quality", 2).min(2);
+        let quality_preset = read_u8(&saved, "quality", 1).min(2);
         Self {
             language: Language::from_code(&read_string(&saved, "language", "ru")),
             quality_preset,
@@ -169,7 +169,7 @@ impl Default for GameSettings {
             show_controls: read_setting(&saved, "show_controls", true),
             anti_aliasing: read_setting(&saved, "anti_aliasing", quality_preset >= 2),
             fullscreen: read_setting(&saved, "fullscreen", false),
-            resolution_index: read_u8(&saved, "resolution", 1).min(2),
+            resolution_index: read_u8(&saved, "resolution", 0).min(2),
             master_volume: read_f32(&saved, "master_volume", 0.75).clamp(0.0, 1.0),
         }
     }
