@@ -558,7 +558,10 @@ pub fn animate_granny(
         (&mut Transform, &mut Visibility),
         (With<GrannyVisualRoot>, Without<Skater>),
     >,
-    mut limbs: Query<(&mut Transform, &SkatingLimb), Without<GrannyVisualRoot>>,
+    mut limbs: Query<
+        (&mut Transform, &SkatingLimb),
+        (Without<GrannyVisualRoot>, Without<Skater>),
+    >,
 ) {
     let Some((player_transform, velocity)) = player_query.iter().next() else {
         return;
