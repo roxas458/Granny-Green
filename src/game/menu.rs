@@ -1015,7 +1015,7 @@ fn host_from_lobby(_: On<Activate>, address: Res<NetworkAddressInput>, mut exit:
     let value = address.0.trim();
     if value.parse::<std::net::Ipv4Addr>().is_err() { warn!("Enter a valid local or Radmin VPN IPv4 address before hosting."); return; }
     let Ok(executable) = std::env::current_exe() else { return; };
-    match std::process::Command::new(executable).arg("--host").arg(value).spawn() { Ok(_) => exit.write(AppExit::Success), Err(error) => warn!("Could not start the host session: {error}") }
+    match std::process::Command::new(executable).arg("--host").arg(value).spawn() { Ok(_) => { exit.write(AppExit::Success); }, Err(error) => { warn!("Could not start the host session: {error}"); } }
 }
 
 fn join_from_lobby(_: On<Activate>, address: Res<NetworkAddressInput>, mut exit: MessageWriter<AppExit>) {
@@ -1023,5 +1023,5 @@ fn join_from_lobby(_: On<Activate>, address: Res<NetworkAddressInput>, mut exit:
     let socket = if value.contains(':') { value.to_owned() } else { format!("{value}:47821") };
     if socket.parse::<std::net::SocketAddr>().is_err() { warn!("Enter a valid host IPv4 address, optionally followed by :47821."); return; }
     let Ok(executable) = std::env::current_exe() else { return; };
-    match std::process::Command::new(executable).arg("--join").arg(socket).spawn() { Ok(_) => exit.write(AppExit::Success), Err(error) => warn!("Could not start the client session: {error}") }
+    match std::process::Command::new(executable).arg("--join").arg(socket).spawn() { Ok(_) => { exit.write(AppExit::Success); }, Err(error) => { warn!("Could not start the client session: {error}"); } }
 }
