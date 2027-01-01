@@ -262,7 +262,10 @@ fn apply_graphics_settings(
         }
     }
 
-    let target_shadow_size = if settings.high_quality_shadows { 2048 } else { 1024 };
+    let target_shadow_size = match settings.quality_preset {
+        0 | 1 => 1024,
+        _ => 2048,
+    };
     if shadow_map.size != target_shadow_size { shadow_map.size = target_shadow_size; }
 
     let (width, height) = match settings.resolution_index {
