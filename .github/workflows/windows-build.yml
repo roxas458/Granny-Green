@@ -50,7 +50,7 @@ jobs:
             throw "Build output not found: $exePath"
           }
 
-          $staging = Join-Path $env:GITHUB_WORKSPACE "dist\Granny-Green-0.6.0-Windows-x64"
+          $staging = Join-Path $env:GITHUB_WORKSPACE "dist\Granny-Green-0.6.1-Windows-x64"
           New-Item -ItemType Directory -Force -Path $staging | Out-Null
 
           Copy-Item $exePath $staging
@@ -60,11 +60,14 @@ jobs:
           @'
           @echo off
           cd /d "%~dp0"
-          echo Granny Green 0.6.0 - Co-op Host
+          echo Granny Green 0.6.1 - Co-op Host
           echo Enter the IPv4 address of this PC's LAN or Radmin VPN adapter.
-          echo Your available IPv4 addresses:
-          ipconfig | findstr /i "IPv4"
+          echo Available IPv4 addresses by adapter:
+          powershell -NoProfile -Command "Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' } | Format-Table IPAddress,InterfaceAlias -AutoSize"
           echo.
+          echo For a friend connected through Radmin VPN, choose the IPv4 on the Radmin VPN adapter (usually 26.x.x.x).
+          echo For a friend on the same home LAN, choose the local LAN address (usually 192.168.x.x).
+          echo Do not choose loopback or an unrelated virtual adapter.
           set /p HOST_IP="Host IPv4 address: "
           if "%HOST_IP%"=="" (
             echo No IP entered.
@@ -84,7 +87,7 @@ jobs:
           @'
           @echo off
           cd /d "%~dp0"
-          echo Granny Green 0.6.0 - Join Co-op
+          echo Granny Green 0.6.1 - Join Co-op
           set /p HOST_IP="Enter host IPv4 address (LAN/Radmin): "
           if "%HOST_IP%"=="" (
             echo No host IP entered.
@@ -108,7 +111,7 @@ jobs:
           ) | Set-Content -Path (Join-Path $staging "Run Granny Green.bat") -Encoding ascii
 
           @(
-            "Granny Green 0.6.0 — Windows x64 Co-op Preview"
+            "Granny Green 0.6.1 — Windows x64 Co-op Preview"
             ""
             "Run Granny Green.bat starts a solo run."
             "Host Co-op Session.bat creates a two-player host session."
@@ -117,6 +120,8 @@ jobs:
             "Co-op setup:"
             "  1. Both players join the same LAN or private Radmin VPN network."
             "  2. Host runs Host Co-op Session.bat and enters their adapter IPv4."
+            "     For Radmin VPN, choose the Radmin VPN adapter address (often 26.x.x.x)."
+            "     For the same home LAN, choose the local LAN address (often 192.168.x.x)."
             "  3. Host shares that IPv4 address with Player 2."
             "  4. Player 2 runs Join Co-op Session.bat and enters the host IPv4."
             "  5. Wait until Player 2 is connected, then the host starts the run."
@@ -124,6 +129,7 @@ jobs:
             "Network: UDP port 47821."
             "Allow Granny Green through Windows Firewall on a private network."
             "This preview uses an unsecure handshake. Do not expose the port to the public internet."
+            "The host and client must use the same network: both LAN or the same Radmin VPN."
             ""
             "Player 1 (host): SPACE jump, W/S lane, A/D brake/accelerate, LEFT SHIFT boost."
             "Player 2: ENTER jump, UP/DOWN lane, LEFT/RIGHT brake/accelerate, RIGHT SHIFT boost."
@@ -144,7 +150,7 @@ jobs:
       - name: Upload Windows game files
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: Granny-Green-0.6.0-Windows-x64
-          path: dist/Granny-Green-0.6.0-Windows-x64/*
+          name: Granny-Green-0.6.1-Windows-x64
+          path: dist/Granny-Green-0.6.1-Windows-x64/*
           if-no-files-found: error
           retention-days: 30
