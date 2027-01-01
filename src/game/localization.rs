@@ -78,7 +78,37 @@ pub fn translate(language: Language, source: &str) -> String {
             "ПОДКЛЮЧЕНИЕ…" => "CONNECTING…".to_owned(),
             "ПОДКЛЮЧЕНО • ИГРОК 2" => "CONNECTED • PLAYER 2".to_owned(),
             "ТАЙМ-АУТ • ПРОВЕРЬТЕ IP И БРАНДМАУЭР" => "CONNECTION TIMEOUT • CHECK IP / FIREWALL".to_owned(),
-            _ => source.to_owned(),
+            "НАСТРОЙКИ" => "SETTINGS".to_owned(),
+            "НАЧАТЬ ЗАЕЗД" => "START ROLLING".to_owned(),
+            "ИГРАТЬ С ДРУГОМ" => "PLAY WITH A FRIEND".to_owned(),
+            "ВЫЙТИ ИЗ ИГРЫ" => "QUIT TO DESKTOP".to_owned(),
+            "Настройте графику, язык, экран и звук." => "Tune graphics, language, display and sound.".to_owned(),
+            "Введите IPv4-адрес клавишами или выберите сетевой адаптер автоматически." => "Enter an IPv4 address using number keys, or auto-detect a local adapter.".to_owned(),
+            "Хост: выберите Radmin VPN для удалённого друга или LAN для домашней сети. Подключение: введите IP хоста." => "Host: choose your Radmin VPN IP for a remote friend or LAN IP for the same router. Join: enter the host's address.".to_owned(),
+            "ДОСТУПНЫЕ IPv4-АДАПТЕРЫ" => "AVAILABLE IPv4 ADAPTERS".to_owned(),
+            "Адаптеры не найдены. Нажмите автоопределение или введите IP вручную." => "No adapters detected yet. Use AUTO-DETECT or enter an address manually.".to_owned(),
+            "Настройки сохраняются автоматически. Полноэкранный режим работает без рамок." => "Settings are saved automatically. Fullscreen uses borderless mode.".to_owned(),
+            "ОДИНОЧНЫЙ ЗАЕЗД" => "SOLO RUN".to_owned(),
+            "ХОСТ • ОЖИДАНИЕ ИГРОКА 2" => "HOST • WAITING ON UDP 47821".to_owned(),
+            "ХОСТ • ИГРОК 2 ПОДКЛЮЧЁН" => "HOST • PLAYER 2 CONNECTED".to_owned(),
+            "ПОДКЛЮЧЕНИЕ…" => "CONNECTING TO HOST…".to_owned(),
+            "ПОДКЛЮЧЕНО • ИГРОК 2" => "CONNECTED • PLAYER 2".to_owned(),
+            "ТАЙМ-АУТ • ПРОВЕРЬТЕ IP И БРАНДМАУЭР" => "CONNECTION TIMEOUT • CHECK IP / FIREWALL".to_owned(),
+            _ => {
+                if let Some(value) = source.strip_prefix("ЛИЧНЫЙ РЕКОРД  ") {
+                    return format!("PERSONAL BEST  {value}");
+                }
+                if let Some(value) = source.strip_prefix("ДИСТАНЦИЯ     ") {
+                    return format!("DISTANCE     {value}");
+                }
+                if let Some(value) = source.strip_prefix("ЯБЛОКИ        ") {
+                    return format!("APPLES       {value}");
+                }
+                if let Some(value) = source.strip_prefix("РЕКОРД        ") {
+                    return format!("BEST SCORE   {value}");
+                }
+                source.to_owned()
+            },
         };
     }
 
@@ -99,6 +129,16 @@ pub fn translate(language: Language, source: &str) -> String {
         "SPACE  Jump     A / LEFT  Brake\nD / RIGHT  Accelerate     SHIFT  Boost\nW / S or UP / DOWN  Change lane" => "ПРОБЕЛ — прыжок     A / ← — тормоз\nD / → — ускорение     SHIFT — рывок\nW / S или ↑ / ↓ — смена полосы".to_owned(),
         "Changes apply immediately. ESC also returns to the menu." => "Изменения применяются сразу. ESC возвращает в меню.".to_owned(),
         "BACK TO MENU" => "ВОЗВРАТ В МЕНЮ".to_owned(),
+        "SETTINGS" => "НАСТРОЙКИ".to_owned(),
+        "START ROLLING" => "НАЧАТЬ ЗАЕЗД".to_owned(),
+        "PLAY WITH A FRIEND" => "ИГРАТЬ С ДРУГОМ".to_owned(),
+        "QUIT TO DESKTOP" => "ВЫЙТИ ИЗ ИГРЫ".to_owned(),
+        "Tune graphics, language, display and sound." => "Настройте графику, язык, экран и звук.".to_owned(),
+        "Enter an IPv4 address using number keys, or auto-detect a local adapter." => "Введите IPv4-адрес клавишами или выберите сетевой адаптер автоматически.".to_owned(),
+        "Host: choose your Radmin VPN IP for a remote friend or LAN IP for the same router. Join: enter the host's address." => "Хост: выберите Radmin VPN для удалённого друга или LAN для домашней сети. Подключение: введите IP хоста.".to_owned(),
+        "AVAILABLE IPv4 ADAPTERS" => "ДОСТУПНЫЕ IPv4-АДАПТЕРЫ".to_owned(),
+        "No adapters detected yet. Use AUTO-DETECT or enter an address manually." => "Адаптеры не найдены. Нажмите автоопределение или введите IP вручную.".to_owned(),
+        "Settings are saved automatically. Fullscreen uses borderless mode." => "Настройки сохраняются автоматически. Полноэкранный режим работает без рамок.".to_owned(),
         "NEW PERSONAL BEST!" => "НОВЫЙ ЛИЧНЫЙ РЕКОРД!".to_owned(),
         "RUN COMPLETE" => "ЗАЕЗД ЗАВЕРШЁН".to_owned(),
         "Granny needs a little rest. The orchard will still be here." => "Бабушке нужен отдых. Сад никуда не денется.".to_owned(),
@@ -122,6 +162,12 @@ pub fn translate(language: Language, source: &str) -> String {
         "JOIN CO-OP SESSION" => "ПОДКЛЮЧИТЬСЯ".to_owned(),
         "CLEAR ADDRESS" => "ОЧИСТИТЬ АДРЕС".to_owned(),
         "BACK" => "НАЗАД".to_owned(),
+        "SOLO RUN" => "ОДИНОЧНЫЙ ЗАЕЗД".to_owned(),
+        "HOST • WAITING ON UDP 47821" => "ХОСТ • ОЖИДАНИЕ ИГРОКА 2".to_owned(),
+        "HOST • PLAYER 2 CONNECTED" => "ХОСТ • ИГРОК 2 ПОДКЛЮЧЁН".to_owned(),
+        "CONNECTING TO HOST…" => "ПОДКЛЮЧЕНИЕ…".to_owned(),
+        "CONNECTED • PLAYER 2" => "ПОДКЛЮЧЕНО • ИГРОК 2".to_owned(),
+        "CONNECTION TIMEOUT • CHECK IP / FIREWALL" => "ТАЙМ-АУТ • ПРОВЕРЬТЕ IP И БРАНДМАУЭР".to_owned(),
         _ => {
             if let Some(value) = source.strip_prefix("PERSONAL BEST  ") {
                 return format!("ЛИЧНЫЙ РЕКОРД  {value}");
