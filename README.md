@@ -11,6 +11,7 @@ The **0.6.1 Co-op Preview** adds a two-player online session over UDP for LAN an
 - **Two-player network sessions:** one player hosts, one player joins over UDP.
 - **Host-authoritative simulation:** the host controls the shared course, collisions, pickups, score, lives, challenges and run state.
 - **Two playable skaters:** Player 1 is green-marked; Player 2 is cyan-marked.
+- **Independent character animation:** each skater's body, limbs and wheels follow that player's own movement.
 - **Dedicated controls:** host and client use separate keyboard layouts.
 - **Shared orchard run:** both skaters collect the same apples and power-ups, share three team lives and contribute to the same objective and score.
 - **Team camera and streaming:** the camera follows the pair; the course streams far enough ahead of the leading player, while team distance follows the slower player.
