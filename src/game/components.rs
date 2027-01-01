@@ -7,6 +7,7 @@ pub enum GameMode {
     #[default]
     Menu,
     Settings,
+    Network,
     Playing,
     Restarting,
     Results,
