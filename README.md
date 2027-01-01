@@ -2,9 +2,17 @@
 
 **Granny Green** is an original 3D roller-skating arcade adventure built with **Rust + Bevy + Avian3D**. Race through a changing countryside orchard, switch lanes, jump over crates, collect apples and power-ups, and chase a shared high score with a friend.
 
-The **0.6.1 Co-op Preview** adds a two-player online session over UDP for LAN and trusted VPN networks such as Radmin VPN. Windows x64 is the first supported co-op target.
+The **0.7.0 Orchard Rework** adds a two-player online session over UDP for LAN and trusted VPN networks such as Radmin VPN. Windows x64 is the first supported co-op target.
 
 > Granny Green is an independent project. It does not use Granny Smith's characters, levels, artwork, audio, or other proprietary assets.
+
+## 0.7.0 — Orchard Rework
+
+- Faster skating, stronger boost and more responsive acceleration.
+- Denser orchard scenery and more frequent landmark structures along the endless route.
+- Updated network protocol identifier to prevent accidental joins between incompatible builds.
+
+The in-game co-op lobby, full localization and expanded settings are the next unfinished parts of this milestone.
 
 ## 0.6.1 — Co-op Stability Update
 
