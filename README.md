@@ -12,7 +12,7 @@ The **0.7.0 Orchard Rework** adds a two-player online session over UDP for LAN a
 - Denser orchard scenery and more frequent landmark structures along the endless route.
 - Updated network protocol identifier to prevent accidental joins between incompatible builds.
 
-The in-game co-op lobby, full localization and expanded settings are the next unfinished parts of this milestone.
+The main menu now includes a **Play with a Friend** lobby. Enter an IPv4 address, then choose Host or Join; the game relaunches directly into that network role, so players no longer need to type commands in a console. Full Russian/English localization, richer settings and connection feedback remain in progress.
 
 ## 0.6.1 — Co-op Stability Update
 
@@ -34,7 +34,7 @@ The co-op preview is an early networking implementation. Secure invitations, rec
 
 ## Start a co-op session
 
-Both players need the **same version** of the game. The first preview supports two players and is intended for the same LAN or a private VPN such as Radmin VPN.
+Both players need the **same version** of the game. The preview supports two players and is intended for the same LAN or a private VPN such as Radmin VPN. From the main menu choose **PLAY WITH A FRIEND**. Type the host computer's IPv4 address using the number keys and period, then choose **HOST CO-OP SESSION** or **JOIN CO-OP SESSION**. Backspace removes the last character; Clear Address resets the field. The game relaunches into the selected role automatically. The existing BAT launchers remain available as a fallback.
 
 ### 1. Host
 
