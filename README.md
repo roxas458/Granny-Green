@@ -12,7 +12,7 @@ The **0.7.0 Orchard Rework** adds a two-player online session over UDP for LAN a
 - Denser orchard scenery and more frequent landmark structures along the endless route.
 - Updated network protocol identifier to prevent accidental joins between incompatible builds.
 
-The main menu now includes a **Play with a Friend** lobby. Enter an IPv4 address, then choose Host or Join; the game relaunches directly into that network role, so players no longer need to type commands in a console. Full Russian/English localization, richer settings and connection feedback remain in progress.
+The main menu now includes a **Play with a Friend** lobby. Enter an IPv4 address, then choose Host or Join; the game relaunches directly into that network role, so players no longer need to type commands in a console. Russian/English localization, expanded settings, adapter selection, connection feedback, scalable quality presets and gameplay audio are now included.
 
 ## 0.6.1 — Co-op Stability Update
 
@@ -49,7 +49,7 @@ Both players need the **same version** of the game. The preview supports two pla
 
 1. Join the same Radmin VPN network or LAN as the host.
 2. Launch **Run Granny Green.bat**, then choose **PLAY WITH A FRIEND**.
-3. Type the host's IPv4 address with number keys and the period key, or paste it with no paste support; use Backspace to correct a digit.
+3. Type the host's IPv4 address with number keys and the period key, Use Backspace to correct a digit.
 4. Press **JOIN CO-OP SESSION** and wait for the connection status. The host starts the shared run.
 
 ### Security note
