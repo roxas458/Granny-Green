@@ -60,6 +60,7 @@ jobs:
           Copy-Item $exePath $staging
           Copy-Item (Join-Path $env:GITHUB_WORKSPACE "README.md") $staging
           Copy-Item (Join-Path $env:GITHUB_WORKSPACE "LICENSE") $staging
+          Copy-Item -Path (Join-Path $env:GITHUB_WORKSPACE "assets") -Destination $staging -Recurse
 
           @'
           @echo off
@@ -149,7 +150,7 @@ jobs:
             "This is an early network preview. Secure invitations, reconnect and public matchmaking are not included."
           ) | Set-Content -Path (Join-Path $staging "HOW_TO_RUN.txt") -Encoding utf8
 
-          Get-ChildItem $staging | Select-Object Name, Length
+          Get-ChildItem $staging -Recurse | Select-Object FullName, Length
 
       - name: Upload Windows game files
         uses: actions/upload-artifact@v7.0.2
