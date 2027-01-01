@@ -90,7 +90,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         )
         .add_systems(OnExit(GameMode::Results), cleanup_menu)
         .add_systems(Update, (apply_graphics_settings, save_game_settings))
-        .add_systems(Update, update_network_address.run_if(in_state(GameMode::Network)))
+        .add_systems(
+            Update,
+            (animate_menu_scene, update_menu_button_styles, update_network_address)
+                .run_if(in_state(GameMode::Network)),
+        )
         .add_systems(
             Update,
             receive_remote_input
