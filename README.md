@@ -2,11 +2,11 @@
 
 **Granny Green** is an original 3D roller-skating arcade adventure built with **Rust + Bevy + Avian3D**. Race through a changing countryside orchard, switch lanes, jump over crates, collect apples and power-ups, and chase a shared high score with a friend.
 
-The **0.6.0 Co-op Preview** adds a two-player online session over UDP for LAN and trusted VPN networks such as Radmin VPN. Windows x64 is the first supported co-op target.
+The **0.6.1 Co-op Preview** adds a two-player online session over UDP for LAN and trusted VPN networks such as Radmin VPN. Windows x64 is the first supported co-op target.
 
 > Granny Green is an independent project. It does not use Granny Smith's characters, levels, artwork, audio, or other proprietary assets.
 
-## 0.6.0 — Co-op Preview
+## 0.6.1 — Co-op Stability Update
 
 - **Two-player network sessions:** one player hosts, one player joins over UDP.
 - **Host-authoritative simulation:** the host controls the shared course, collisions, pickups, score, lives, challenges and run state.
@@ -16,6 +16,8 @@ The **0.6.0 Co-op Preview** adds a two-player online session over UDP for LAN an
 - **Team camera and streaming:** the camera follows the pair; the course streams far enough ahead of the leading player, while team distance follows the slower player.
 - **State snapshots:** the host sends player positions, velocities and shared progress at 20 Hz; the client smooths received movement.
 - **Disconnect input reset:** stale Player 2 controls are cleared when the host no longer has a connected client.
+- **ECS query safety:** player animation and client snapshot queries use explicit disjoint filters to prevent Bevy B0001 runtime panics.
+- **Adapter-aware setup:** host launcher lists IPv4 addresses with adapter names; select the Radmin VPN adapter for remote friends or the LAN adapter for computers on the same router.
 - **One-click launch scripts:** the Windows artifact includes separate host and join batch launchers.
 - **Solo mode remains available:** launch the executable normally without arguments.
 
@@ -47,7 +49,7 @@ Both players need the **same version** of the game. The first preview supports t
 
 This preview uses Renet's **unsecure** handshake to keep private LAN/VPN setup simple. It does not provide a secure invitation or encrypted public matchmaking layer. Use it only with people you trust on a private LAN or VPN. Do not expose UDP port 47821 directly to the public internet.
 
-If Windows Firewall blocks the session, allow **Granny Green** on the private network or create an inbound UDP rule for port **47821** on the host.
+If Windows Firewall blocks the session, allow **Granny Green** on the private network or create an inbound UDP rule for port **47821** on the host. Both players must use the same connection type: the same Radmin VPN network or the same local LAN. A private 192.168.x.x address is not reachable by a friend outside your home network.
 
 ## Co-op controls
 
@@ -116,7 +118,7 @@ Replace the example address with the actual LAN or Radmin VPN IPv4 address. The 
 
 Open the repository's **Actions** tab, select **Windows x64 Build**, click **Run workflow**, and start it on main.
 
-When the run succeeds, download the **Granny-Green-0.6.0-Windows-x64** artifact and extract it once. It contains:
+When the run succeeds, download the **Granny-Green-0.6.1-Windows-x64** artifact and extract it once. It contains:
 
 - granny-green.exe
 - Run Granny Green.bat
