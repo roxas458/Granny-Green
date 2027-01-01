@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 
-use super::components::{GameSettings, Language};
+use super::components::{GameSettings, Language, SettingsValueLabel};
 
 pub fn translate(language: Language, source: &str) -> String {
     if language == Language::English {
@@ -189,9 +189,12 @@ pub fn translate(language: Language, source: &str) -> String {
 #[derive(Component)]
 pub struct SessionStatusText;
 
+#[derive(Component)]
+pub struct DynamicLocaleText;
+
 pub fn localize_ui_text(
     settings: Res<GameSettings>,
-    mut texts: Query<&mut Text>,
+    mut texts: Query<&mut Text, (Without<SettingsValueLabel>, Without<SessionStatusText>, Without<DynamicLocaleText>)>,
 ) {
     for mut text in &mut texts {
         let translated = translate(settings.language, &text.0);
