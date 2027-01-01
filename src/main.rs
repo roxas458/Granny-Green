@@ -12,7 +12,7 @@ use bevy::{
     audio::{GlobalVolume, Volume},
     light::DirectionalLightShadowMap,
     prelude::*,
-    window::{MonitorSelection, WindowMode},
+    window::{MonitorSelection, PrimaryWindow, WindowMode},
 };
 use game::{
     camera::{follow_camera, spawn_camera},
