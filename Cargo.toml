@@ -1,8 +1,8 @@
 [package]
 name = "granny-green"
-version = "0.6.1"
+version = "0.7.0"
 edition = "2024"
-description = "A 3D roller-skating arcade adventure with stable two-player network co-op."
+description = "A 3D roller-skating arcade adventure with expanded arcade gameplay and co-op foundations."
 license = "MIT"
 publish = false
 
