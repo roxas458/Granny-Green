@@ -98,12 +98,40 @@ pub struct SkatingLimb {
     pub base_rotation: Quat,
 }
 
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum Language {
+    #[default]
+    English,
+    Russian,
+}
+
+impl Language {
+    pub fn from_code(value: &str) -> Self {
+        match value.trim().to_ascii_lowercase().as_str() {
+            "ru" | "russian" | "русский" => Self::Russian,
+            _ => Self::English,
+        }
+    }
+
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::English => "en",
+            Self::Russian => "ru",
+        }
+    }
+}
+
 #[derive(Clone, Copy)]
 pub enum SettingsOption {
+    Quality,
     Shadows,
     Camera,
     Controls,
     AntiAliasing,
+    Language,
+    Fullscreen,
+    Resolution,
+    Volume,
 }
 
 #[derive(Component)]
@@ -118,20 +146,31 @@ pub struct CourseRuntime {
 
 #[derive(Resource)]
 pub struct GameSettings {
+    pub language: Language,
+    pub quality_preset: u8,
     pub high_quality_shadows: bool,
     pub smooth_camera: bool,
     pub show_controls: bool,
     pub anti_aliasing: bool,
+    pub fullscreen: bool,
+    pub resolution_index: u8,
+    pub master_volume: f32,
 }
 
 impl Default for GameSettings {
     fn default() -> Self {
         let saved = fs::read_to_string(settings_path()).unwrap_or_default();
+        let quality_preset = read_u8(&saved, "quality", 2).min(2);
         Self {
-            high_quality_shadows: read_setting(&saved, "shadows", true),
+            language: Language::from_code(&read_string(&saved, "language", "en")),
+            quality_preset,
+            high_quality_shadows: read_setting(&saved, "shadows", quality_preset >= 1),
             smooth_camera: read_setting(&saved, "smooth_camera", true),
             show_controls: read_setting(&saved, "show_controls", true),
-            anti_aliasing: read_setting(&saved, "anti_aliasing", true),
+            anti_aliasing: read_setting(&saved, "anti_aliasing", quality_preset >= 2),
+            fullscreen: read_setting(&saved, "fullscreen", false),
+            resolution_index: read_u8(&saved, "resolution", 1).min(2),
+            master_volume: read_f32(&saved, "master_volume", 0.75).clamp(0.0, 1.0),
         }
     }
 }
@@ -139,13 +178,20 @@ impl Default for GameSettings {
 impl GameSettings {
     pub fn save(&self) {
         let contents = format!(
-            "shadows={}\nsmooth_camera={}\nshow_controls={}\nanti_aliasing={}\n",
+            "language={}\nquality={}\nshadows={}\nsmooth_camera={}\nshow_controls={}\nanti_aliasing={}\nfullscreen={}\nresolution={}\nmaster_volume={:.2}\n",
+            self.language.code(),
+            self.quality_preset,
             self.high_quality_shadows,
             self.smooth_camera,
             self.show_controls,
             self.anti_aliasing,
+            self.fullscreen,
+            self.resolution_index,
+            self.master_volume,
         );
-        let _ = fs::write(settings_path(), contents);
+        if let Err(error) = fs::write(settings_path(), contents) {
+            warn!("Could not save Granny Green settings: {error}");
+        }
     }
 }
 
@@ -170,6 +216,37 @@ fn read_setting(contents: &str, key: &str, default: bool) -> bool {
                 _ => None,
             }
         })
+        .unwrap_or(default)
+}
+
+fn read_string(contents: &str, key: &str, default: &str) -> String {
+    contents
+        .lines()
+        .find_map(|line| {
+            let (name, value) = line.split_once('=')?;
+            (name.trim() == key).then(|| value.trim().to_owned())
+        })
+        .unwrap_or_else(|| default.to_owned())
+}
+
+fn read_u8(contents: &str, key: &str, default: u8) -> u8 {
+    contents
+        .lines()
+        .find_map(|line| {
+            let (name, value) = line.split_once('=')?;
+            (name.trim() == key).then(|| value.trim().parse::<u8>().ok()).flatten()
+        })
+        .unwrap_or(default)
+}
+
+fn read_f32(contents: &str, key: &str, default: f32) -> f32 {
+    contents
+        .lines()
+        .find_map(|line| {
+            let (name, value) = line.split_once('=')?;
+            (name.trim() == key).then(|| value.trim().parse::<f32>().ok()).flatten()
+        })
+        .filter(|value| value.is_finite())
         .unwrap_or(default)
 }
 
