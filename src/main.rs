@@ -8,11 +8,17 @@ use std::{
 };
 
 use avian3d::prelude::PhysicsPlugins;
-use bevy::{light::DirectionalLightShadowMap, prelude::*};
+use bevy::{
+    audio::{GlobalVolume, Volume},
+    light::DirectionalLightShadowMap,
+    prelude::*,
+    window::{MonitorSelection, WindowMode},
+};
 use game::{
     camera::{follow_camera, spawn_camera},
     components::{GameMode, GameProgress, GameSettings},
     hud::{spawn_hud, update_hud},
+    localization::localize_ui_text,
     level::{
         animate_apples, animate_powerups, animate_windmills, collect_apples, collect_powerups,
         detect_hazards, setup_level, stream_course,
@@ -26,7 +32,7 @@ use game::{
     network::{
         apply_server_snapshots, install_network, is_authoritative, receive_remote_input,
         send_client_input, send_host_snapshot, update_session_status, CoopSession,
-        PendingWorldEvents, RemoteInput, SnapshotClock,
+        ConnectionWatchdog, PendingWorldEvents, RemoteInput, SnapshotClock,
     },
 };
 
@@ -42,6 +48,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .init_resource::<RemoteInput>()
         .init_resource::<PendingWorldEvents>()
         .init_resource::<SnapshotClock>()
+        .init_resource::<ConnectionWatchdog>()
         .insert_resource(ClearColor(Color::srgb(0.57, 0.78, 0.91)))
         .insert_resource(GlobalAmbientLight {
             color: Color::srgb(0.88, 0.93, 0.98),
@@ -89,7 +96,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             (spawn_menu_scene, spawn_results_ui),
         )
         .add_systems(OnExit(GameMode::Results), cleanup_menu)
-        .add_systems(Update, (apply_graphics_settings, save_game_settings))
+        .add_systems(Update, (apply_graphics_settings, save_game_settings, localize_ui_text))
         .add_systems(
             Update,
             (animate_menu_scene, update_menu_button_styles, update_network_address)
@@ -222,7 +229,9 @@ fn apply_graphics_settings(
     settings: Res<GameSettings>,
     mut lights: Query<&mut DirectionalLight>,
     mut cameras: Query<&mut Msaa, With<Camera3d>>,
+    mut windows: Query<&mut Window, With<PrimaryWindow>>,
     mut shadow_map: ResMut<DirectionalLightShadowMap>,
+    mut global_volume: ResMut<GlobalVolume>,
 ) {
     for mut light in &mut lights {
         if light.shadow_maps_enabled != settings.high_quality_shadows {
@@ -230,20 +239,38 @@ fn apply_graphics_settings(
         }
     }
 
-    let target_samples = if settings.anti_aliasing {
-        Msaa::Sample4
-    } else {
-        Msaa::Off
-    };
+    let target_samples = if settings.anti_aliasing { Msaa::Sample4 } else { Msaa::Off };
     for mut msaa in &mut cameras {
-        if *msaa != target_samples {
-            *msaa = target_samples;
-        }
+        if *msaa != target_samples { *msaa = target_samples; }
     }
 
     let target_shadow_size = if settings.high_quality_shadows { 2048 } else { 1024 };
-    if shadow_map.size != target_shadow_size {
-        shadow_map.size = target_shadow_size;
+    if shadow_map.size != target_shadow_size { shadow_map.size = target_shadow_size; }
+
+    let (width, height) = match settings.resolution_index {
+        0 => (1280.0, 720.0),
+        1 => (1600.0, 900.0),
+        _ => (1920.0, 1080.0),
+    };
+    let target_mode = if settings.fullscreen {
+        WindowMode::BorderlessFullscreen(MonitorSelection::Current)
+    } else {
+        WindowMode::Windowed
+    };
+    for mut window in &mut windows {
+        if (window.resolution.width() - width).abs() > 1.0
+            || (window.resolution.height() - height).abs() > 1.0
+        {
+            window.resolution.set(width, height);
+        }
+        if window.mode != target_mode {
+            window.mode = target_mode;
+        }
+    }
+
+    let target_volume = Volume::Linear(settings.master_volume.clamp(0.0, 1.0));
+    if global_volume.volume != target_volume {
+        global_volume.volume = target_volume;
     }
 }
 
