@@ -479,9 +479,9 @@ pub fn spawn_settings_ui(mut commands: Commands) {
             Node {
                 width: px(720.0),
                 max_height: percent(96),
-                padding: UiRect::all(px(24.0)),
+                padding: UiRect::all(px(18.0)),
                 flex_direction: FlexDirection::Column,
-                row_gap: px(8.0),
+                row_gap: px(5.0),
                 border: UiRect::all(px(1.0)),
                 border_radius: BorderRadius::all(px(22.0)),
                 overflow: Overflow::clip_y(),
@@ -758,7 +758,7 @@ fn settings_option_button(label: &'static str, option: SettingsOption) -> impl B
         MenuButton { primary: false },
         Node {
             width: percent(100),
-            height: px(42.0),
+            height: px(38.0),
             padding: UiRect::horizontal(px(18.0)),
             align_items: AlignItems::Center,
             justify_content: JustifyContent::Center,
