@@ -39,20 +39,18 @@ Both players need the **same version** of the game. The preview supports two pla
 ### 1. Host
 
 1. Start Radmin VPN and join the same private network as your friend, or use the same local network.
-2. Extract the Windows artifact.
-3. Run **Host Co-op Session.bat**.
-4. The window lists IPv4 addresses together with adapter names. For a friend connected through Radmin VPN, choose the Radmin VPN adapter address (often 26.x.x.x). For another PC on the same home router, choose the LAN address (often 192.168.x.x). Do not give a remote Radmin friend the private 192.168.x.x address.
-5. Share that address with your friend. The game uses UDP port **47821**.
-6. Allow the game through Windows Firewall for private networks if Windows asks.
-7. Keep the host window open. Wait for Player 2 to connect, then press **START ROLLING**.
+2. Launch **Run Granny Green.bat**.
+3. Choose **PLAY WITH A FRIEND** and press **AUTO-DETECT MY IP**. The list prefers Radmin VPN adapters; use **NEXT ADAPTER** to select a different LAN/VPN address.
+4. For a remote friend, choose the Radmin VPN IPv4 (often 26.x.x.x). For a computer on the same router, choose the LAN IPv4 (often 192.168.x.x). Do not share a private LAN address with a remote Radmin friend.
+5. Share the selected address, then press **HOST CO-OP SESSION**. Allow UDP port **47821** through Windows Firewall on a private network if prompted.
+6. Wait for Player 2 to connect. The host then presses **START ROLLING**.
 
 ### 2. Player 2
 
 1. Join the same Radmin VPN network or LAN as the host.
-2. Extract the same Windows artifact.
-3. Run **Join Co-op Session.bat**.
-4. Enter the host's IPv4 address (without a port number).
-5. Wait for the connection. The host starts the shared run.
+2. Launch **Run Granny Green.bat**, then choose **PLAY WITH A FRIEND**.
+3. Type the host's IPv4 address with number keys and the period key, or paste it with no paste support; use Backspace to correct a digit.
+4. Press **JOIN CO-OP SESSION** and wait for the connection status. The host starts the shared run.
 
 ### Security note
 
@@ -84,6 +82,15 @@ Both players skate on the same road. The team shares apples, power-ups, the scor
 | Esc | Pause / resume |
 
 Run granny-green.exe normally for a solo game. For a co-op session use one of the included launch scripts.
+
+## Settings, localization and performance
+
+- **Languages:** English and Russian; Russian is selected on first launch. The choice is saved in `granny-green-settings.ini`.
+- **Quality presets:** Low, Medium and High. Lower presets reduce trees/bushes, generated course chunks, draw distance and shadow quality. MSAA can be controlled separately.
+- **Display:** 1280×720, 1600×900 or 1920×1080 windowed modes, plus borderless fullscreen.
+- **Camera and HUD:** optional smooth camera follow and control hints.
+- **Audio:** persistent master volume for original apple pickup, power-up and collision effects.
+- **Camera framing:** wider orthographic view and longer fog distance at higher quality settings.
 
 ## Arcade gameplay
 
@@ -127,7 +134,7 @@ Replace the example address with the actual LAN or Radmin VPN IPv4 address. The 
 
 Open the repository's **Actions** tab, select **Windows x64 Build**, click **Run workflow**, and start it on main.
 
-When the run succeeds, download the **Granny-Green-0.7.0-Windows-x64** artifact and extract it once. It contains:
+When the run succeeds, download the **Granny-Green-0.7.0-Windows-x64** artifact and extract it once. It contains the executable, scripts, documentation and `assets/audio` sound effects:
 
 - granny-green.exe
 - Run Granny Green.bat
