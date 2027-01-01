@@ -375,9 +375,9 @@ fn spawn_course_chunk(
     // Different scenery rhythms every few chunks keep the endless route from feeling tiled.
     for side in [-1.0_f32, 1.0] {
         let tree_positions = match theme {
-            0 => [start + 8.0, start + 31.0],
-            1 => [start + 15.0, start + 39.0],
-            _ => [start + 5.0, start + 25.0],
+            0 => [start + 6.0, start + 23.0, start + 39.0],
+            1 => [start + 10.0, start + 28.0, start + 42.0],
+            _ => [start + 4.0, start + 20.0, start + 36.0],
         };
         for (slot, x) in tree_positions.into_iter().enumerate() {
             let size = 0.82 + sample(global_index, slot as i64 + (side as i64 * 3)) * 0.38;
@@ -419,8 +419,8 @@ fn spawn_course_chunk(
             }
         });
 
-        for slot in 0..4 {
-            let x = start + 4.0 + slot as f32 * 12.0;
+        for slot in 0..5 {
+            let x = start + 3.0 + slot as f32 * 9.0;
             let position = Vec3::new(x, 0.28, side * 5.2);
             spawn_bush(commands, assets, index, position, theme);
         }
@@ -450,9 +450,9 @@ fn spawn_course_chunk(
     }
 
     // Rare landmarks break up the horizon and make long runs easier to read.
-    match global_index.rem_euclid(8) {
-        3 => spawn_barn(commands, assets, index, start + 24.0, -14.0),
-        7 => spawn_windmill(commands, assets, index, start + 24.0, -14.0),
+    match global_index.rem_euclid(6) {
+        2 => spawn_barn(commands, assets, index, start + 24.0, -14.0),
+        5 => spawn_windmill(commands, assets, index, start + 24.0, -14.0),
         _ => {}
     }
 
