@@ -19,6 +19,12 @@ use super::{
     player::spawn_granny_visuals,
 };
 
+#[derive(Resource, Default)]
+pub struct NetworkAddressInput(pub String);
+
+#[derive(Component)]
+struct NetworkAddressLabel;
+
 #[derive(Component)]
 pub(crate) struct MenuButton {
     primary: bool,
@@ -414,6 +420,7 @@ pub fn spawn_menu_ui(mut commands: Commands, progress: Res<GameProgress>, sessio
                         BackgroundColor(Color::srgba(0.86, 0.91, 0.72, 0.23)),
                     ),
                     (menu_button("START ROLLING", true), observe(start_game)),
+                    (menu_button("PLAY WITH A FRIEND", false), observe(open_network)),
                     (menu_button("SETTINGS", false), observe(open_settings)),
                     (menu_button("QUIT TO DESKTOP", false), observe(quit_game)),
                     (
@@ -961,4 +968,60 @@ pub fn cleanup_game(mut commands: Commands, entities: Query<Entity, With<GameEnt
     for entity in &entities {
         commands.entity(entity).despawn();
     }
+}
+
+pub fn spawn_network_ui(mut commands: Commands, address: Res<NetworkAddressInput>) {
+    commands.spawn((Camera2d, Camera { order: 1, clear_color: ClearColorConfig::None, ..default() }, MenuEntity));
+    commands.spawn((
+        Node { width: percent(100), height: percent(100), align_items: AlignItems::Center, justify_content: JustifyContent::Center, padding: UiRect::all(px(24.0)), ..default() },
+        BackgroundColor(Color::srgba(0.015, 0.055, 0.035, 0.45)), MenuEntity,
+        children![(
+            Node { width: px(560.0), padding: UiRect::all(px(32.0)), flex_direction: FlexDirection::Column, row_gap: px(14.0), border: UiRect::all(px(1.0)), border_radius: BorderRadius::all(px(24.0)), ..default() },
+            BorderColor::all(Color::srgba(0.88, 0.93, 0.73, 0.24)),
+            BackgroundColor(Color::srgba(0.025, 0.085, 0.052, 0.97)),
+            children![
+                (Text::new("PLAY TOGETHER"), TextFont { font_size: FontSize::Px(34.0), ..default() }, TextColor(CREAM)),
+                (Text::new("Enter an IPv4 address. The game will reopen directly in the selected network mode."), TextFont { font_size: FontSize::Px(14.0), ..default() }, TextColor(Color::srgb(0.80, 0.86, 0.76))),
+                (Text::new(if address.0.is_empty() { "HOST / FRIEND IPv4: type numbers and dots".to_owned() } else { address.0.clone() }), TextFont { font_size: FontSize::Px(21.0), ..default() }, TextColor(GOLD), NetworkAddressLabel),
+                (Text::new("HOST: enter your LAN address for a local friend, or your Radmin VPN address for a remote friend. JOIN: enter the host address."), TextFont { font_size: FontSize::Px(12.0), ..default() }, TextColor(Color::srgb(0.76, 0.83, 0.72))),
+                (menu_button("HOST CO-OP SESSION", true), observe(host_from_lobby)),
+                (menu_button("JOIN CO-OP SESSION", false), observe(join_from_lobby)),
+                (menu_button("CLEAR ADDRESS", false), observe(clear_network_address)),
+                (menu_button("BACK", false), observe(back_from_network)),
+            ],
+        )],
+    ));
+}
+
+pub fn update_network_address(keyboard: Res<ButtonInput<KeyCode>>, mut address: ResMut<NetworkAddressInput>, mut labels: Query<&mut Text, With<NetworkAddressLabel>>) {
+    if keyboard.just_pressed(KeyCode::Backspace) { address.0.pop(); }
+    let digits = [
+        (KeyCode::Digit0, '0'), (KeyCode::Digit1, '1'), (KeyCode::Digit2, '2'), (KeyCode::Digit3, '3'), (KeyCode::Digit4, '4'),
+        (KeyCode::Digit5, '5'), (KeyCode::Digit6, '6'), (KeyCode::Digit7, '7'), (KeyCode::Digit8, '8'), (KeyCode::Digit9, '9'),
+        (KeyCode::Numpad0, '0'), (KeyCode::Numpad1, '1'), (KeyCode::Numpad2, '2'), (KeyCode::Numpad3, '3'), (KeyCode::Numpad4, '4'),
+        (KeyCode::Numpad5, '5'), (KeyCode::Numpad6, '6'), (KeyCode::Numpad7, '7'), (KeyCode::Numpad8, '8'), (KeyCode::Numpad9, '9'),
+    ];
+    for (key, character) in digits { if keyboard.just_pressed(key) && address.0.len() < 21 { address.0.push(character); } }
+    if keyboard.just_pressed(KeyCode::Period) && address.0.len() < 21 { address.0.push('.'); }
+    let display = if address.0.is_empty() { "HOST / FRIEND IPv4: type numbers and dots".to_owned() } else { address.0.clone() };
+    for mut text in &mut labels { if text.0 != display { text.0 = display.clone(); } }
+}
+
+fn open_network(_: On<Activate>, mut address: ResMut<NetworkAddressInput>, mut next: ResMut<NextState<GameMode>>) { address.0.clear(); next.set(GameMode::Network); }
+fn clear_network_address(_: On<Activate>, mut address: ResMut<NetworkAddressInput>) { address.0.clear(); }
+fn back_from_network(_: On<Activate>, mut next: ResMut<NextState<GameMode>>) { next.set(GameMode::Menu); }
+
+fn host_from_lobby(_: On<Activate>, address: Res<NetworkAddressInput>, mut exit: MessageWriter<AppExit>) {
+    let value = address.0.trim();
+    if value.parse::<std::net::Ipv4Addr>().is_err() { warn!("Enter a valid local or Radmin VPN IPv4 address before hosting."); return; }
+    let Ok(executable) = std::env::current_exe() else { return; };
+    match std::process::Command::new(executable).arg("--host").arg(value).spawn() { Ok(_) => exit.write(AppExit::Success), Err(error) => warn!("Could not start the host session: {error}") }
+}
+
+fn join_from_lobby(_: On<Activate>, address: Res<NetworkAddressInput>, mut exit: MessageWriter<AppExit>) {
+    let value = address.0.trim();
+    let socket = if value.contains(':') { value.to_owned() } else { format!("{value}:47821") };
+    if socket.parse::<std::net::SocketAddr>().is_err() { warn!("Enter a valid host IPv4 address, optionally followed by :47821."); return; }
+    let Ok(executable) = std::env::current_exe() else { return; };
+    match std::process::Command::new(executable).arg("--join").arg(socket).spawn() { Ok(_) => exit.write(AppExit::Success), Err(error) => warn!("Could not start the client session: {error}") }
 }
