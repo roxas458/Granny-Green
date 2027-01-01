@@ -1001,8 +1001,8 @@ pub fn spawn_network_ui(mut commands: Commands, address: Res<NetworkAddressInput
 pub fn update_network_address(
     keyboard: Res<ButtonInput<KeyCode>>,
     mut address: ResMut<NetworkAddressInput>,
-    mut labels: Query<&mut Text, With<NetworkAddressLabel>>,
-    mut adapters: Query<&mut Text, With<NetworkAdaptersLabel>>,
+    mut labels: Query<&mut Text, (With<NetworkAddressLabel>, Without<NetworkAdaptersLabel>)>,
+    mut adapters: Query<&mut Text, (With<NetworkAdaptersLabel>, Without<NetworkAddressLabel>)>,
     settings: Res<GameSettings>,
 ) {
     if keyboard.just_pressed(KeyCode::Backspace) {
