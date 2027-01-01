@@ -19,8 +19,8 @@ use game::{
     },
     menu::{
         animate_menu_scene, cleanup_game, cleanup_menu, pause_toggle, spawn_menu_scene,
-        spawn_menu_ui, spawn_results_ui, spawn_settings_ui, update_menu_button_styles,
-        update_settings_labels,
+        spawn_menu_ui, spawn_network_ui, spawn_results_ui, spawn_settings_ui, update_menu_button_styles,
+        update_network_address, update_settings_labels, NetworkAddressInput,
     },
     player::{animate_granny, drive_player, spawn_player, spin_wheels},
     network::{
@@ -51,6 +51,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .insert_resource(DirectionalLightShadowMap { size: 2048 })
         .init_resource::<GameProgress>()
         .init_resource::<GameSettings>()
+        .init_resource::<NetworkAddressInput>()
         .init_resource::<game::components::CourseRuntime>()
         .add_plugins(
             DefaultPlugins.set(WindowPlugin {
@@ -75,6 +76,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             (spawn_menu_scene, spawn_settings_ui),
         )
         .add_systems(OnExit(GameMode::Settings), cleanup_menu)
+        .add_systems(OnEnter(GameMode::Network), (spawn_menu_scene, spawn_network_ui))
+        .add_systems(OnExit(GameMode::Network), cleanup_menu)
         .add_systems(
             OnEnter(GameMode::Playing),
             (setup_level, spawn_player, spawn_camera, spawn_hud),
@@ -87,6 +90,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         )
         .add_systems(OnExit(GameMode::Results), cleanup_menu)
         .add_systems(Update, (apply_graphics_settings, save_game_settings))
+        .add_systems(Update, update_network_address.run_if(in_state(GameMode::Network)))
         .add_systems(
             Update,
             receive_remote_input
