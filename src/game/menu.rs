@@ -16,7 +16,7 @@ use super::{
         SettingsValueLabel,
     },
     network::{CoopSession, SessionRole},
-    localization::SessionStatusText,
+    localization::{DynamicLocaleText, SessionStatusText},
     player::spawn_granny_visuals,
 };
 
@@ -382,8 +382,8 @@ pub fn spawn_menu_ui(mut commands: Commands, progress: Res<GameProgress>, sessio
                     ),
                     (
                         Text::new(match session.role {
-                            SessionRole::Solo => "SOLO MODE • USE HOST / JOIN SESSION SCRIPTS FOR CO-OP",
-                            SessionRole::Host => "HOST SESSION • SHARE YOUR RADMIN VPN IP • UDP 47821",
+                            SessionRole::Solo => "SOLO RUN",
+                            SessionRole::Host => "HOST • WAITING ON UDP 47821",
                             SessionRole::Client => "PLAYER 2 • WAIT FOR THE HOST TO START THE RUN",
                         }),
                         TextFont {
@@ -891,7 +891,7 @@ fn menu_button(label: &'static str, primary: bool) -> impl Bundle {
         MenuButton { primary },
         Node {
             width: percent(100),
-            height: px(58.0),
+            height: px(50.0),
             padding: UiRect::horizontal(px(18.0)),
             align_items: AlignItems::Center,
             justify_content: JustifyContent::Center,
@@ -972,20 +972,20 @@ pub fn cleanup_game(mut commands: Commands, entities: Query<Entity, With<GameEnt
     }
 }
 
-pub fn spawn_network_ui(mut commands: Commands, address: Res<NetworkAddressInput>) {
+pub fn spawn_network_ui(mut commands: Commands, address: Res<NetworkAddressInput>, settings: Res<GameSettings>) {
     commands.spawn((Camera2d, Camera { order: 1, clear_color: ClearColorConfig::None, ..default() }, MenuEntity));
     commands.spawn((
         Node { width: percent(100), height: percent(100), align_items: AlignItems::Center, justify_content: JustifyContent::Center, padding: UiRect::all(px(24.0)), ..default() },
         BackgroundColor(Color::srgba(0.015, 0.055, 0.035, 0.45)), MenuEntity,
         children![(
-            Node { width: px(560.0), padding: UiRect::all(px(32.0)), flex_direction: FlexDirection::Column, row_gap: px(14.0), border: UiRect::all(px(1.0)), border_radius: BorderRadius::all(px(24.0)), ..default() },
+            Node { width: px(560.0), padding: UiRect::all(px(32.0)), flex_direction: FlexDirection::Column, row_gap: px(8.0), border: UiRect::all(px(1.0)), border_radius: BorderRadius::all(px(24.0)), ..default() },
             BorderColor::all(Color::srgba(0.88, 0.93, 0.73, 0.24)),
             BackgroundColor(Color::srgba(0.025, 0.085, 0.052, 0.97)),
             children![
                 (Text::new("PLAY TOGETHER"), TextFont { font_size: FontSize::Px(34.0), ..default() }, TextColor(CREAM)),
                 (Text::new("Enter an IPv4 address using number keys, or auto-detect a local adapter."), TextFont { font_size: FontSize::Px(14.0), ..default() }, TextColor(Color::srgb(0.80, 0.86, 0.76))),
-                (Text::new(if address.0.is_empty() { "HOST / FRIEND IPv4: type numbers and dots".to_owned() } else { address.0.clone() }), TextFont { font_size: FontSize::Px(21.0), ..default() }, TextColor(GOLD), NetworkAddressLabel),
-                (Text::new(adapter_summary(&address)), TextFont { font_size: FontSize::Px(11.0), ..default() }, TextColor(Color::srgb(0.76, 0.83, 0.72)), NetworkAdaptersLabel),
+                (Text::new(if address.0.is_empty() { if settings.language == super::components::Language::Russian { "АДРЕС ХОСТА / ДРУГА: введите IP".to_owned() } else { "HOST / FRIEND IPv4: type numbers and dots".to_owned() } } else { address.0.clone() }), TextFont { font_size: FontSize::Px(21.0), ..default() }, TextColor(GOLD), NetworkAddressLabel, DynamicLocaleText),
+                (Text::new(adapter_summary(&address, settings.language)), TextFont { font_size: FontSize::Px(11.0), ..default() }, TextColor(Color::srgb(0.76, 0.83, 0.72)), NetworkAdaptersLabel, DynamicLocaleText),
                 (Text::new("Host: choose your Radmin VPN IP for a remote friend or LAN IP for the same router. Join: enter the host's address."), TextFont { font_size: FontSize::Px(12.0), ..default() }, TextColor(Color::srgb(0.76, 0.83, 0.72))),
                 (menu_button("AUTO-DETECT MY IP", false), observe(auto_detect_address)),
                 (menu_button("NEXT ADAPTER", false), observe(next_network_adapter)),
@@ -1003,6 +1003,7 @@ pub fn update_network_address(
     mut address: ResMut<NetworkAddressInput>,
     mut labels: Query<&mut Text, With<NetworkAddressLabel>>,
     mut adapters: Query<&mut Text, With<NetworkAdaptersLabel>>,
+    settings: Res<GameSettings>,
 ) {
     if keyboard.just_pressed(KeyCode::Backspace) {
         address.0.pop();
@@ -1025,24 +1026,25 @@ pub fn update_network_address(
         address.0.push('.');
     }
     let display = if address.0.is_empty() {
-        "HOST / FRIEND IPv4: type numbers and dots".to_owned()
+        if settings.language == super::components::Language::Russian { "АДРЕС ХОСТА / ДРУГА: введите IP".to_owned() } else { "HOST / FRIEND IPv4: type numbers and dots".to_owned() }
     } else {
         address.0.clone()
     };
     for mut text in &mut labels {
         if text.0 != display { text.0 = display.clone(); }
     }
-    let adapter_text = adapter_summary(&address);
+    let adapter_text = adapter_summary(&address, settings.language);
     for mut text in &mut adapters {
         if text.0 != adapter_text { text.0 = adapter_text.clone(); }
     }
 }
 
-fn adapter_summary(address: &NetworkAddressInput) -> String {
+fn adapter_summary(address: &NetworkAddressInput, language: super::components::Language) -> String {
+    let russian = language == super::components::Language::Russian;
     if address.1.is_empty() {
-        return "No adapters detected yet. Use AUTO-DETECT or enter an address manually.".to_owned();
+        return if russian { "Адаптеры не найдены. Нажмите автоопределение или введите IP вручную.".to_owned() } else { "No adapters detected yet. Use AUTO-DETECT or enter an address manually.".to_owned() };
     }
-    let mut lines = vec!["AVAILABLE IPv4 ADAPTERS".to_owned()];
+    let mut lines = vec![if russian { "ДОСТУПНЫЕ IPv4-АДАПТЕРЫ".to_owned() } else { "AVAILABLE IPv4 ADAPTERS".to_owned()}];
     for (index, (name, ip)) in address.1.iter().enumerate() {
         let marker = if index == address.2 { ">" } else { " " };
         lines.push(format!("{marker} {name}: {ip}"));
