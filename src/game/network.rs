@@ -17,7 +17,7 @@ use serde::{Deserialize, Serialize};
 use super::components::{ChallengeKind, GameMode, GameProgress, PlayerSlot};
 
 pub const COOP_PORT: u16 = 47821;
-const PROTOCOL_ID: u64 = 0x4752_4545_4E00_0006;
+const PROTOCOL_ID: u64 = 0x4752_4545_4E00_0007;
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum SessionRole {
