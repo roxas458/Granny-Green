@@ -104,7 +104,11 @@
 - [x] Add more frequent barn and windmill landmarks to the endless route.
 - [x] Bump the network protocol identifier so incompatible builds cannot silently join.
 - [x] Add an in-game co-op screen with keyboard IPv4 entry and one-click host/join relaunch; connection feedback and automatic adapter discovery remain to be polished.
-- [ ] Add persistent language selection and translate all menu, settings, HUD and results strings.
-- [ ] Rework the settings screen with quality presets, resolution/fullscreen and audio controls.
-- [ ] Profile rendering and course streaming on low-end GPUs; add scalable quality presets.
+- [x] Add persistent Russian/English language selection and translate the main menu, lobby, settings, HUD, pause and results screens.
+- [x] Rework settings with Low/Medium/High presets, independent shadows/AA/camera/hints, window resolutions, borderless fullscreen and master sound volume.
+- [x] Add scalable scenery density, course chunk retention and fog-distance presets for Low/Medium/High.
+- [x] Improve gameplay camera framing and add original pickup, boost and collision sound effects.
+- [x] Discover local IPv4 adapters in the lobby, prefer Radmin VPN addresses, and allow cycling between adapters.
+- [x] Add live host/client connection status and a 15-second client timeout hint.
+- [ ] Profile actual GPU frame times and memory use on low-end hardware; tune presets from measured results.
 - [ ] Verify solo, host/client, reconnect failure paths and long-run streaming in Windows builds.
