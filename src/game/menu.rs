@@ -417,7 +417,7 @@ pub fn spawn_menu_ui(mut commands: Commands, progress: Res<GameProgress>, sessio
                     (menu_button("SETTINGS", false), observe(open_settings)),
                     (menu_button("QUIT TO DESKTOP", false), observe(quit_game)),
                     (
-                        Text::new("ENDLESS ORCHARD  •  VERSION 0.6.0 CO-OP PREVIEW"),
+                        Text::new("ENDLESS ORCHARD  •  VERSION 0.6.1 CO-OP STABILITY"),
                         TextFont {
                             font_size: FontSize::Px(10.0),
                             ..default()
