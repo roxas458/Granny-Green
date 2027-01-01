@@ -337,7 +337,7 @@ pub fn send_host_snapshot(
     let phase = match state.get() {
         GameMode::Playing | GameMode::Restarting => 1,
         GameMode::Results => 2,
-        GameMode::Menu | GameMode::Settings => 0,
+        GameMode::Menu | GameMode::Settings | GameMode::Network => 0,
     };
 
     let packet = ServerSnapshot {
