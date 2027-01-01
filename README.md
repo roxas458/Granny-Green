@@ -143,6 +143,7 @@ When the run succeeds, download the **Granny-Green-0.7.0-Windows-x64** artifact 
 - HOW_TO_RUN.txt
 - README.md
 - LICENSE
+- assets/audio/apple.wav, boost.wav and impact.wav
 
 The workflow runs only on workflow_dispatch; pushes do not start builds automatically.
 
