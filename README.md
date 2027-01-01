@@ -32,7 +32,7 @@ Both players need the **same version** of the game. The first preview supports t
 1. Start Radmin VPN and join the same private network as your friend, or use the same local network.
 2. Extract the Windows artifact.
 3. Run **Host Co-op Session.bat**.
-4. The window lists the computer's IPv4 addresses. Enter the IPv4 address belonging to the LAN or Radmin VPN adapter.
+4. The window lists IPv4 addresses together with adapter names. For a friend connected through Radmin VPN, choose the Radmin VPN adapter address (in your log this is 26.78.234.40). For another PC on the same home router, choose the LAN address (in your log this is 192.168.0.13). Do not give a remote Radmin friend the private 192.168.x.x address.
 5. Share that address with your friend. The game uses UDP port **47821**.
 6. Allow the game through Windows Firewall for private networks if Windows asks.
 7. Keep the host window open. Wait for Player 2 to connect, then press **START ROLLING**.
