@@ -229,6 +229,7 @@ fn apply_graphics_settings(
     settings: Res<GameSettings>,
     mut lights: Query<&mut DirectionalLight>,
     mut cameras: Query<&mut Msaa, With<Camera3d>>,
+    mut fogs: Query<&mut DistanceFog>,
     mut windows: Query<&mut Window, With<PrimaryWindow>>,
     mut shadow_map: ResMut<DirectionalLightShadowMap>,
     mut global_volume: ResMut<GlobalVolume>,
@@ -242,6 +243,15 @@ fn apply_graphics_settings(
     let target_samples = if settings.anti_aliasing { Msaa::Sample4 } else { Msaa::Off };
     for mut msaa in &mut cameras {
         if *msaa != target_samples { *msaa = target_samples; }
+    }
+
+    let (fog_start, fog_end) = match settings.quality_preset {
+        0 => (38.0, 108.0),
+        1 => (46.0, 138.0),
+        _ => (52.0, 168.0),
+    };
+    for mut fog in &mut fogs {
+        fog.falloff = FogFalloff::Linear { start: fog_start, end: fog_end };
     }
 
     let target_shadow_size = if settings.high_quality_shadows { 2048 } else { 1024 };
@@ -258,8 +268,9 @@ fn apply_graphics_settings(
         WindowMode::Windowed
     };
     for mut window in &mut windows {
-        if (window.resolution.width() - width).abs() > 1.0
-            || (window.resolution.height() - height).abs() > 1.0
+        if !settings.fullscreen
+            && ((window.resolution.width() - width).abs() > 1.0
+                || (window.resolution.height() - height).abs() > 1.0)
         {
             window.resolution.set(width, height);
         }
