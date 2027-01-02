@@ -20,8 +20,14 @@ pub struct CourseAssets {
     dash_mesh: Handle<Mesh>,
     hill_mesh: Handle<Mesh>,
     trunk_mesh: Handle<Mesh>,
+    branch_mesh: Handle<Mesh>,
+    bark_band_mesh: Handle<Mesh>,
+    root_mesh: Handle<Mesh>,
     canopy_mesh: Handle<Mesh>,
     bush_mesh: Handle<Mesh>,
+    grass_blade_mesh: Handle<Mesh>,
+    flower_stem_mesh: Handle<Mesh>,
+    flower_petal_mesh: Handle<Mesh>,
     apple_mesh: Handle<Mesh>,
     stem_mesh: Handle<Mesh>,
     leaf_mesh: Handle<Mesh>,
@@ -38,8 +44,18 @@ pub struct CourseAssets {
     barn_wall_mesh: Handle<Mesh>,
     barn_roof_mesh: Handle<Mesh>,
     barn_door_mesh: Handle<Mesh>,
+    barn_roof_panel_mesh: Handle<Mesh>,
+    barn_ridge_mesh: Handle<Mesh>,
+    barn_window_mesh: Handle<Mesh>,
+    barn_window_trim_mesh: Handle<Mesh>,
+    barn_window_material: Handle<StandardMaterial>,
     windmill_tower_mesh: Handle<Mesh>,
     windmill_blade_mesh: Handle<Mesh>,
+    windmill_band_mesh: Handle<Mesh>,
+    windmill_cap_mesh: Handle<Mesh>,
+    sign_post_mesh: Handle<Mesh>,
+    sign_board_mesh: Handle<Mesh>,
+    sign_icon_mesh: Handle<Mesh>,
     powerup_mesh: Handle<Mesh>,
     ground: Handle<StandardMaterial>,
     road: Handle<StandardMaterial>,
@@ -90,8 +106,14 @@ pub fn setup_level(
         dash_mesh: meshes.add(Cuboid::new(2.4, 0.008, 0.11)),
         hill_mesh: meshes.add(Sphere::new(1.0).mesh().uv(20, 14)),
         trunk_mesh: meshes.add(Cylinder::new(0.24, 2.65)),
+        branch_mesh: meshes.add(Cylinder::new(0.075, 1.35)),
+        bark_band_mesh: meshes.add(Cylinder::new(0.252, 0.055)),
+        root_mesh: meshes.add(Cone::new(0.38, 0.56)),
         canopy_mesh: meshes.add(Sphere::new(1.0).mesh().uv(20, 14)),
         bush_mesh: meshes.add(Sphere::new(1.0).mesh().uv(14, 10)),
+        grass_blade_mesh: meshes.add(Cone::new(0.095, 0.48)),
+        flower_stem_mesh: meshes.add(Cylinder::new(0.024, 0.28)),
+        flower_petal_mesh: meshes.add(Sphere::new(0.075).mesh().uv(10, 8)),
         apple_mesh: meshes.add(Sphere::new(0.34).mesh().uv(24, 16)),
         stem_mesh: meshes.add(Capsule3d::new(0.025, 0.13)),
         leaf_mesh: meshes.add(Sphere::new(0.12).mesh().uv(12, 8)),
@@ -117,13 +139,28 @@ pub fn setup_level(
         }),
         cloud_mesh: meshes.add(Sphere::new(1.0).mesh().uv(16, 12)),
         crate_mesh: meshes.add(Cuboid::new(1.15, 1.15, 1.15)),
-        fence_post_mesh: meshes.add(Cuboid::new(0.16, 0.94, 0.16)),
-        fence_rail_mesh: meshes.add(Cuboid::new(5.2, 0.12, 0.12)),
+        fence_post_mesh: meshes.add(Cuboid::new(0.18, 1.02, 0.18)),
+        fence_rail_mesh: meshes.add(Cuboid::new(5.75, 0.14, 0.14)),
         barn_wall_mesh: meshes.add(Cuboid::new(4.5, 2.8, 3.2)),
         barn_roof_mesh: meshes.add(Cuboid::new(5.2, 0.30, 3.8)),
         barn_door_mesh: meshes.add(Cuboid::new(1.0, 1.8, 0.12)),
+        barn_roof_panel_mesh: meshes.add(Cuboid::new(3.0, 0.17, 3.85)),
+        barn_ridge_mesh: meshes.add(Cuboid::new(0.18, 0.20, 3.95)),
+        barn_window_mesh: meshes.add(Cuboid::new(0.50, 0.52, 0.10)),
+        barn_window_trim_mesh: meshes.add(Cuboid::new(0.66, 0.075, 0.09)),
+        barn_window_material: materials.add(StandardMaterial {
+            base_color: Color::srgb(0.10, 0.20, 0.23),
+            metallic: 0.12,
+            perceptual_roughness: 0.25,
+            ..default()
+        }),
         windmill_tower_mesh: meshes.add(Cylinder::new(0.34, 4.2)),
         windmill_blade_mesh: meshes.add(Cuboid::new(0.18, 3.5, 0.24)),
+        windmill_band_mesh: meshes.add(Cylinder::new(0.36, 0.11)),
+        windmill_cap_mesh: meshes.add(Cone::new(0.49, 0.72)),
+        sign_post_mesh: meshes.add(Cylinder::new(0.085, 1.9)),
+        sign_board_mesh: meshes.add(Cuboid::new(1.65, 0.74, 0.16)),
+        sign_icon_mesh: meshes.add(Sphere::new(0.20).mesh().uv(12, 8)),
         powerup_mesh: meshes.add(Sphere::new(0.32).mesh().uv(20, 14)),
         ground: materials.add(StandardMaterial {
             base_color: Color::srgb(0.31, 0.56, 0.25),
@@ -434,19 +471,23 @@ fn spawn_course_chunk(
             ))
             .id();
         commands.entity(fence).with_children(|parent| {
-            for x in [-2.55, 2.55] {
+            for post in 0..=8 {
+                let x = -23.0 + post as f32 * 5.75;
                 parent.spawn((
                     Mesh3d(assets.fence_post_mesh.clone()),
                     MeshMaterial3d(assets.crate_wood.clone()),
-                    Transform::from_xyz(x, 0.47, 0.0),
+                    Transform::from_xyz(x, 0.51, 0.0),
                 ));
             }
-            for y in [0.30, 0.69] {
-                parent.spawn((
-                    Mesh3d(assets.fence_rail_mesh.clone()),
-                    MeshMaterial3d(assets.crate_trim.clone()),
-                    Transform::from_xyz(0.0, y, 0.0),
-                ));
+            for segment in 0..8 {
+                let x = -20.125 + segment as f32 * 5.75;
+                for y in [0.34, 0.75] {
+                    parent.spawn((
+                        Mesh3d(assets.fence_rail_mesh.clone()),
+                        MeshMaterial3d(assets.crate_trim.clone()),
+                        Transform::from_xyz(x, y, 0.0),
+                    ));
+                }
             }
         });
 
@@ -475,6 +516,20 @@ fn spawn_course_chunk(
             spawn_mushroom_patch(commands, assets, index, start + 17.0, side * 5.9);
         }
 
+        let grass_count = if quality_preset == 0 { 3 } else if quality_preset == 1 { 5 } else { 7 };
+        for tuft in 0..grass_count {
+            let x = start + 3.0 + tuft as f32 * (CHUNK_LENGTH - 6.0) / grass_count as f32;
+            let z = side * (4.65 + sample(global_index, tuft as i64 + 81) * 2.1);
+            spawn_grass_tuft(commands, assets, index, Vec3::new(x, 0.0, z), global_index + tuft as i64);
+        }
+
+        let grass_count = if quality_preset == 0 { 3 } else if quality_preset == 1 { 5 } else { 7 };
+        for tuft in 0..grass_count {
+            let x = start + 3.0 + tuft as f32 * (CHUNK_LENGTH - 6.0) / grass_count as f32;
+            let z = side * (4.65 + sample(global_index, tuft as i64 + 81) * 2.1);
+            spawn_grass_tuft(commands, assets, index, Vec3::new(x, 0.0, z), global_index + tuft as i64);
+        }
+
         let hill_scale = if theme == 1 { 1.0 } else { 0.86 };
         spawn_piece(
             commands,
@@ -497,6 +552,11 @@ fn spawn_course_chunk(
             Vec3::new(2.8, 0.68, 0.9),
             index,
         );
+    }
+
+    if global_index.rem_euclid(8) == 3 {
+        let side = if global_index.rem_euclid(2) == 0 { -1.0 } else { 1.0 };
+        spawn_orchard_sign(commands, assets, index, start + 25.0, side * 11.0);
     }
 
     // Rare landmarks break up the horizon and make long runs easier to read.
@@ -664,6 +724,53 @@ fn spawn_hazard(
     });
 }
 
+fn spawn_orchard_sign(
+    commands: &mut Commands,
+    assets: &CourseAssets,
+    index: i64,
+    x: f32,
+    z: f32,
+) {
+    let sign = commands.spawn((
+        Name::new("Orchard wayfinding sign"),
+        Transform::from_xyz(x, 0.0, z),
+        Visibility::default(),
+        GameEntity,
+        CourseChunk { index },
+    )).id();
+    commands.entity(sign).with_children(|parent| {
+        parent.spawn((
+            Mesh3d(assets.sign_post_mesh.clone()),
+            MeshMaterial3d(assets.crate_wood.clone()),
+            Transform::from_xyz(0.0, 0.95, 0.0),
+        ));
+        parent.spawn((
+            Mesh3d(assets.sign_board_mesh.clone()),
+            MeshMaterial3d(assets.foliage.clone()),
+            Transform::from_xyz(0.0, 1.48, 0.05),
+        ));
+        for y in [1.12, 1.84] {
+            parent.spawn((
+                Mesh3d(assets.barn_window_trim_mesh.clone()),
+                MeshMaterial3d(assets.crate_trim.clone()),
+                Transform::from_xyz(0.0, y, 0.14).with_scale(Vec3::new(2.2, 1.0, 1.0)),
+            ));
+        }
+        parent.spawn((
+            Mesh3d(assets.sign_icon_mesh.clone()),
+            MeshMaterial3d(assets.apple_red.clone()),
+            Transform::from_xyz(0.0, 1.48, 0.16).with_scale(Vec3::splat(0.58)),
+        ));
+        parent.spawn((
+            Mesh3d(assets.leaf_mesh.clone()),
+            MeshMaterial3d(assets.leaf.clone()),
+            Transform::from_xyz(0.15, 1.70, 0.17)
+                .with_scale(Vec3::new(0.9, 0.28, 0.62))
+                .with_rotation(Quat::from_rotation_z(-0.4)),
+        ));
+    });
+}
+
 fn spawn_barn(
     commands: &mut Commands,
     assets: &CourseAssets,
@@ -687,10 +794,21 @@ fn spawn_barn(
             Transform::from_xyz(0.0, 1.4, 0.0),
         ));
         parent.spawn((
-            Mesh3d(assets.barn_roof_mesh.clone()),
+            Mesh3d(assets.barn_roof_panel_mesh.clone()),
             MeshMaterial3d(assets.barn_roof.clone()),
-            Transform::from_xyz(0.0, 2.88, 0.0)
-                .with_rotation(Quat::from_rotation_z(0.035)),
+            Transform::from_xyz(-0.62, 3.24, 0.0)
+                .with_rotation(Quat::from_rotation_z(0.42)),
+        ));
+        parent.spawn((
+            Mesh3d(assets.barn_roof_panel_mesh.clone()),
+            MeshMaterial3d(assets.barn_roof.clone()),
+            Transform::from_xyz(0.62, 3.24, 0.0)
+                .with_rotation(Quat::from_rotation_z(-0.42)),
+        ));
+        parent.spawn((
+            Mesh3d(assets.barn_ridge_mesh.clone()),
+            MeshMaterial3d(assets.barn_roof.clone()),
+            Transform::from_xyz(0.0, 3.87, 0.0),
         ));
         parent.spawn((
             Mesh3d(assets.barn_door_mesh.clone()),
@@ -701,9 +819,21 @@ fn spawn_barn(
             parent.spawn((
                 Mesh3d(assets.fence_post_mesh.clone()),
                 MeshMaterial3d(assets.windmill_cream.clone()),
-                Transform::from_xyz(side * 1.45, 1.92, 1.66)
-                    .with_scale(Vec3::new(0.65, 0.75, 0.7)),
+                Transform::from_xyz(side * 0.66, 0.92, 1.72)
+                    .with_scale(Vec3::new(0.55, 1.75, 0.55)),
             ));
+            parent.spawn((
+                Mesh3d(assets.barn_window_mesh.clone()),
+                MeshMaterial3d(assets.barn_window_material.clone()),
+                Transform::from_xyz(side * 1.42, 1.88, 1.66),
+            ));
+            for y in [1.59, 2.17] {
+                parent.spawn((
+                    Mesh3d(assets.barn_window_trim_mesh.clone()),
+                    MeshMaterial3d(assets.windmill_cream.clone()),
+                    Transform::from_xyz(side * 1.42, y, 1.73),
+                ));
+            }
         }
     });
 }
@@ -729,6 +859,24 @@ fn spawn_windmill(
             Mesh3d(assets.windmill_tower_mesh.clone()),
             MeshMaterial3d(assets.windmill_cream.clone()),
             Transform::from_xyz(0.0, 2.1, 0.0),
+        ));
+        for y in [0.75, 1.75, 2.75, 3.65] {
+            parent.spawn((
+                Mesh3d(assets.windmill_band_mesh.clone()),
+                MeshMaterial3d(assets.crate_trim.clone()),
+                Transform::from_xyz(0.0, y, 0.0),
+            ));
+        }
+        parent.spawn((
+            Mesh3d(assets.windmill_cap_mesh.clone()),
+            MeshMaterial3d(assets.barn_roof.clone()),
+            Transform::from_xyz(0.0, 4.43, 0.0),
+        ));
+        parent.spawn((
+            Mesh3d(assets.barn_door_mesh.clone()),
+            MeshMaterial3d(assets.crate_wood.clone()),
+            Transform::from_xyz(0.0, 0.62, 0.34)
+                .with_scale(Vec3::new(0.50, 0.72, 0.55)),
         ));
         parent
             .spawn((
@@ -778,10 +926,35 @@ fn spawn_tree(
         .id();
     commands.entity(tree).with_children(|parent| {
         parent.spawn((
+            Mesh3d(assets.root_mesh.clone()),
+            MeshMaterial3d(assets.bark.clone()),
+            Transform::from_xyz(0.0, 0.28, 0.0)
+                .with_scale(Vec3::new(1.25, 0.70, 1.20)),
+        ));
+        parent.spawn((
             Mesh3d(assets.trunk_mesh.clone()),
             MeshMaterial3d(assets.bark.clone()),
             Transform::from_xyz(0.0, 1.32, 0.0),
         ));
+        for y in [0.62, 1.25, 1.92] {
+            parent.spawn((
+                Mesh3d(assets.bark_band_mesh.clone()),
+                MeshMaterial3d(assets.crate_wood.clone()),
+                Transform::from_xyz(0.0, y, 0.0),
+            ));
+        }
+        for (position, rotation) in [
+            (Vec3::new(-0.40, 1.92, 0.0), Quat::from_rotation_z(-0.62)),
+            (Vec3::new(0.40, 2.02, 0.0), Quat::from_rotation_z(0.68)),
+            (Vec3::new(0.0, 2.10, -0.36), Quat::from_rotation_x(-0.64)),
+            (Vec3::new(0.0, 2.12, 0.36), Quat::from_rotation_x(0.64)),
+        ] {
+            parent.spawn((
+                Mesh3d(assets.branch_mesh.clone()),
+                MeshMaterial3d(assets.bark.clone()),
+                Transform::from_translation(position).with_rotation(rotation),
+            ));
+        }
         for (offset, size, material) in [
             (Vec3::new(0.0, 2.70, 0.0), Vec3::splat(1.45), foliage_dark.clone()),
             (
@@ -799,6 +972,10 @@ fn spawn_tree(
                 Vec3::splat(0.78),
                 foliage_bright.clone(),
             ),
+            (Vec3::new(0.0, 2.88, 0.72), Vec3::splat(0.62), foliage_bright.clone()),
+            (Vec3::new(-0.55, 2.84, -0.68), Vec3::splat(0.56), foliage_dark.clone()),
+            (Vec3::new(0.55, 3.15, -0.68), Vec3::splat(0.55), foliage_bright.clone()),
+            (Vec3::new(-0.72, 3.12, 0.40), Vec3::splat(0.54), foliage_dark.clone()),
         ] {
             parent.spawn((
                 Mesh3d(assets.canopy_mesh.clone()),
@@ -806,17 +983,30 @@ fn spawn_tree(
                 Transform::from_translation(offset).with_scale(size),
             ));
         }
-        // Tiny apple clusters give each tree a more finished orchard silhouette.
         for (position, fruit_material, scale) in [
             (Vec3::new(0.48, 2.78, 0.66), assets.apple_red.clone(), 0.15),
             (Vec3::new(-0.52, 2.55, -0.63), assets.apple_green.clone(), 0.13),
             (Vec3::new(0.04, 3.48, -0.48), assets.apple_red.clone(), 0.12),
+            (Vec3::new(-0.82, 2.88, 0.48), assets.apple_green.clone(), 0.11),
+            (Vec3::new(0.72, 3.17, -0.38), assets.apple_red.clone(), 0.12),
         ] {
             parent.spawn((
                 Mesh3d(assets.apple_mesh.clone()),
                 MeshMaterial3d(fruit_material),
                 Transform::from_translation(position).with_scale(Vec3::splat(scale)),
-            ));
+            )).with_children(|fruit| {
+                fruit.spawn((
+                    Mesh3d(assets.stem_mesh.clone()),
+                    MeshMaterial3d(assets.bark.clone()),
+                    Transform::from_xyz(0.0, 0.92, 0.0).with_scale(Vec3::splat(0.72)),
+                ));
+                fruit.spawn((
+                    Mesh3d(assets.leaf_mesh.clone()),
+                    MeshMaterial3d(assets.leaf.clone()),
+                    Transform::from_xyz(0.18, 0.92, 0.0)
+                        .with_scale(Vec3::new(0.95, 0.30, 0.65)),
+                ));
+            });
         }
     });
 }
@@ -860,11 +1050,60 @@ fn spawn_bush(
                 assets.flower_yellow.clone()
             }),
         ] {
+            let center = Vec3::new(0.20, 0.50, side * 0.34);
             parent.spawn((
-                Mesh3d(assets.bush_mesh.clone()),
-                MeshMaterial3d(petal),
-                Transform::from_xyz(0.20, 0.42, side * 0.34)
-                    .with_scale(Vec3::splat(0.105)),
+                Mesh3d(assets.flower_stem_mesh.clone()),
+                MeshMaterial3d(assets.leaf.clone()),
+                Transform::from_xyz(center.x, 0.19, center.z),
+            ));
+            for petal_index in 0..5 {
+                let angle = petal_index as f32 * std::f32::consts::TAU / 5.0;
+                parent.spawn((
+                    Mesh3d(assets.flower_petal_mesh.clone()),
+                    MeshMaterial3d(petal.clone()),
+                    Transform::from_xyz(
+                        center.x + angle.cos() * 0.095,
+                        center.y,
+                        center.z + angle.sin() * 0.095,
+                    )
+                    .with_scale(Vec3::new(1.0, 0.58, 0.78)),
+                ));
+            }
+            parent.spawn((
+                Mesh3d(assets.flower_petal_mesh.clone()),
+                MeshMaterial3d(assets.crate_trim.clone()),
+                Transform::from_translation(center).with_scale(Vec3::splat(0.52)),
+            ));
+        }
+    });
+}
+
+fn spawn_grass_tuft(
+    commands: &mut Commands,
+    assets: &CourseAssets,
+    index: i64,
+    position: Vec3,
+    seed: i64,
+) {
+    let tuft = commands.spawn((
+        Transform::from_translation(position),
+        Visibility::default(),
+        GameEntity,
+        CourseChunk { index },
+    )).id();
+    commands.entity(tuft).with_children(|parent| {
+        for blade in 0..4 {
+            let angle = blade as f32 * 1.57 + sample(seed, blade as i64) * 0.35;
+            let lean = (sample(seed, blade as i64 + 19) - 0.5) * 0.38;
+            parent.spawn((
+                Mesh3d(assets.grass_blade_mesh.clone()),
+                MeshMaterial3d(if blade % 2 == 0 {
+                    assets.foliage_light.clone()
+                } else {
+                    assets.leaf.clone()
+                }),
+                Transform::from_xyz(angle.cos() * 0.12, 0.18, angle.sin() * 0.12)
+                    .with_rotation(Quat::from_rotation_z(lean)),
             ));
         }
     });
@@ -898,6 +1137,12 @@ fn spawn_mushroom_patch(
                 MeshMaterial3d(assets.mushroom_cap_material.clone()),
                 Transform::from_translation(offset + Vec3::new(0.0, 0.17, 0.0))
                     .with_scale(Vec3::new(0.23, 0.12, 0.23) * scale),
+            ));
+            parent.spawn((
+                Mesh3d(assets.flower_petal_mesh.clone()),
+                MeshMaterial3d(assets.windmill_cream.clone()),
+                Transform::from_translation(offset + Vec3::new(0.0, 0.25, 0.0))
+                    .with_scale(Vec3::splat(0.035 * scale)),
             ));
         }
     });
