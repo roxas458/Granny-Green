@@ -201,7 +201,7 @@ fn apply_interface_font(
     mut text_fonts: Query<&mut TextFont, Added<TextFont>>,
 ) {
     for mut text_font in &mut text_fonts {
-        text_font.font = typeface.0.clone();
+        text_font.font = bevy::bevy_text::FontSource::Handle(typeface.0.clone());
     }
 }
 

@@ -50,6 +50,8 @@ fn hud_string(progress: &GameProgress, settings: &GameSettings, session: &CoopSe
             progress.score,
             progress.apples,
             progress.lives,
+            progress.golden_apples,
+            progress.near_misses,
             progress.shield_charges,
             progress.magnet_timer,
             progress.boost_timer,
