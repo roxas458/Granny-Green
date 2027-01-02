@@ -2,9 +2,19 @@
 
 **Granny Green** is an original 3D roller-skating arcade adventure built with **Rust + Bevy + Avian3D**. Race through a changing countryside orchard, switch lanes, jump over crates, collect apples and power-ups, and chase a shared high score with a friend.
 
-The **0.7.0 Orchard Rework** adds a two-player online session over UDP for LAN and trusted VPN networks such as Radmin VPN. Windows x64 is the first supported co-op target.
+The **0.8.0 Golden Harvest Update** adds combo scoring, rare golden fruit, close-call skating tricks, richer orchard scenery and a bundled Cyrillic font. It builds on the two-player online session over UDP for LAN and trusted VPN networks such as Radmin VPN. Windows x64 is the first supported co-op target.
 
 > Granny Green is an independent project. It does not use Granny Smith's characters, levels, artwork, audio, or other proprietary assets.
+
+## 0.8.0 — Golden Harvest Update
+
+- Bundled Roboto UI font with Cyrillic glyphs, so Russian menus, HUD and results render correctly instead of missing-glyph squares.
+- Apple combo chains: keep collecting within the combo window to build up to a x10 streak and earn increasing bonus points.
+- Rare glowing golden apples: each is worth five apples and a large bonus; they are replicated correctly in co-op.
+- Perfect-dodge tricks: jumping close over a crate awards stunt points, with a cooldown preventing repeated farming.
+- Richer orchard scenery: fruit clusters in tree crowns, roadside stones and mushroom patches, plus clearer three-lane road markings.
+- More detailed Granny model with extra hair curls, expressive eyebrows and boot buckles.
+- Updated co-op protocol so 0.7.x clients cannot join 0.8.0 sessions.
 
 ## 0.7.0 — Orchard Rework
 
@@ -134,7 +144,7 @@ Replace the example address with the actual LAN or Radmin VPN IPv4 address. The 
 
 Open the repository's **Actions** tab, select **Windows x64 Build**, click **Run workflow**, and start it on main.
 
-When the run succeeds, download the **Granny-Green-0.7.0-Windows-x64** artifact and extract it once. It contains the executable, scripts, documentation and `assets/audio` sound effects:
+When the run succeeds, download the **Granny-Green-0.8.0-Windows-x64** artifact and extract it once. It contains the executable, scripts, documentation and `assets/audio` sound effects:
 
 - granny-green.exe
 - Run Granny Green.bat

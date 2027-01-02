@@ -79,13 +79,23 @@
 - [ ] Optional dedicated server mode.
 - [ ] Clear disconnect, timeout and session-full UI.
 
-## 0.8.0 — Android Port
+## 0.9.0 — Android Port
 
 - [ ] Android ARM64 build configuration.
 - [ ] Touch controls and landscape layout.
 - [ ] Graphics quality presets and mobile performance pass.
 - [ ] Cross-platform session compatibility with Windows.
 - [ ] APK packaging and device testing.
+
+## 0.8.0 — Golden Harvest Update
+
+- [x] Bundle the Roboto typeface with Cyrillic glyphs and apply it to UI text.
+- [x] Add apple combo chains with a timed x10 cap and score bonuses.
+- [x] Add rare golden apples worth five apples plus a bonus, replicated in co-op.
+- [x] Reward close, successful jumps over crates with perfect-dodge stunt points.
+- [x] Enrich tree crowns, verges and lane markings with lightweight procedural geometry.
+- [x] Add facial, hair and skate-boot details to the Granny character model.
+- [ ] Playtest combo pacing, golden-apple placement and stunt timing on Windows.
 
 ## Project principles
 
