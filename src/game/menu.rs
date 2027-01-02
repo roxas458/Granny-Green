@@ -974,6 +974,15 @@ pub fn cleanup_game(mut commands: Commands, entities: Query<Entity, With<GameEnt
     }
 }
 
+pub fn cleanup_pause_overlay(
+    mut commands: Commands,
+    overlays: Query<Entity, With<PauseOverlay>>,
+) {
+    for entity in &overlays {
+        commands.entity(entity).despawn();
+    }
+}
+
 pub fn spawn_network_ui(mut commands: Commands, address: Res<NetworkAddressInput>, settings: Res<GameSettings>) {
     commands.spawn((Camera2d, Camera { order: 1, clear_color: ClearColorConfig::None, ..default() }, MenuEntity));
     commands.spawn((

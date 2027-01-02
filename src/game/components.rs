@@ -170,7 +170,7 @@ impl Default for GameSettings {
             quality_preset,
             high_quality_shadows: read_setting(&saved, "shadows", quality_preset >= 1),
             smooth_camera: read_setting(&saved, "smooth_camera", true),
-            show_controls: read_setting(&saved, "show_controls", true),
+            show_controls: read_setting(&saved, "show_controls_overlay", false),
             anti_aliasing: read_setting(&saved, "anti_aliasing", quality_preset >= 2),
             fullscreen: read_setting(&saved, "fullscreen", false),
             resolution_index: read_u8(&saved, "resolution", 0).min(2),
@@ -182,7 +182,7 @@ impl Default for GameSettings {
 impl GameSettings {
     pub fn save(&self) {
         let contents = format!(
-            "language={}\nquality={}\nshadows={}\nsmooth_camera={}\nshow_controls={}\nanti_aliasing={}\nfullscreen={}\nresolution={}\nmaster_volume={:.2}\n",
+            "language={}\nquality={}\nshadows={}\nsmooth_camera={}\nshow_controls_overlay={}\nanti_aliasing={}\nfullscreen={}\nresolution={}\nmaster_volume={:.2}\n",
             self.language.code(),
             self.quality_preset,
             self.high_quality_shadows,

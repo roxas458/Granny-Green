@@ -17,14 +17,14 @@ use bevy::{
 use game::{
     camera::{follow_camera, spawn_camera},
     components::{GameMode, GameProgress, GameSettings},
-    hud::{spawn_hud, update_hud},
+    hud::{spawn_hud, toggle_controls_overlay, update_hud},
     localization::localize_ui_text,
     level::{
         animate_apples, animate_powerups, animate_windmills, collect_apples, collect_powerups,
         detect_hazards, setup_level, stream_course,
     },
     menu::{
-        animate_menu_scene, cleanup_game, cleanup_menu, pause_toggle, spawn_menu_scene,
+        animate_menu_scene, cleanup_game, cleanup_menu, cleanup_pause_overlay, pause_toggle, spawn_menu_scene,
         spawn_menu_ui, spawn_network_ui, spawn_results_ui, spawn_settings_ui, update_menu_button_styles,
         update_network_address, update_settings_labels, NetworkAddressInput,
     },
@@ -87,9 +87,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .add_systems(OnExit(GameMode::Network), cleanup_menu)
         .add_systems(
             OnEnter(GameMode::Playing),
-            (setup_level, spawn_player, spawn_camera, spawn_hud),
+            (cleanup_pause_overlay, setup_level, spawn_player, spawn_camera, spawn_hud),
         )
-        .add_systems(OnExit(GameMode::Playing), cleanup_game)
+        .add_systems(OnExit(GameMode::Playing), (cleanup_game, cleanup_pause_overlay))
         .add_systems(OnEnter(GameMode::Restarting), queue_restart)
         .add_systems(
             OnEnter(GameMode::Results),
@@ -127,6 +127,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .after(update_hud),
         )
         .add_systems(Update, update_session_status)
+        .add_systems(
+            Update,
+            toggle_controls_overlay.run_if(in_state(GameMode::Playing)),
+        )
         .add_systems(
             Update,
             pause_toggle

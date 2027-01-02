@@ -1,17 +1,19 @@
 use bevy::prelude::*;
 
-use super::components::{ChallengeKind, ControlsHint, GameEntity, GameProgress, GameSettings, HudText};
+use super::components::{
+    ChallengeKind, ControlsHint, GameEntity, GameProgress, GameSettings, HudText,
+};
 use super::localization::translate;
 use super::network::{CoopSession, SessionRole};
 
 fn objective_label(kind: ChallengeKind, russian: bool) -> &'static str {
     match (kind, russian) {
-        (ChallengeKind::CollectApples, true) => "СОБЕРИТЕ ЯБЛОКИ",
-        (ChallengeKind::TravelDistance, true) => "ПРОЕДЬТЕ ДИСТАНЦИЮ",
-        (ChallengeKind::CollectPowerUps, true) => "НАЙДИТЕ УСИЛЕНИЯ",
-        (ChallengeKind::CollectApples, false) => "COLLECT APPLES",
-        (ChallengeKind::TravelDistance, false) => "TRAVEL DISTANCE",
-        (ChallengeKind::CollectPowerUps, false) => "FIND POWER-UPS",
+        (ChallengeKind::CollectApples, true) => "ЯБЛОКИ",
+        (ChallengeKind::TravelDistance, true) => "ДИСТАНЦИЯ",
+        (ChallengeKind::CollectPowerUps, true) => "УСИЛЕНИЯ",
+        (ChallengeKind::CollectApples, false) => "APPLES",
+        (ChallengeKind::TravelDistance, false) => "DISTANCE",
+        (ChallengeKind::CollectPowerUps, false) => "POWER-UPS",
     }
 }
 
@@ -25,14 +27,14 @@ fn hud_string(progress: &GameProgress, settings: &GameSettings, session: &CoopSe
         "—".to_owned()
     };
     let objective_status = if progress.challenge_completed {
-        if russian { "ВЫПОЛНЕНО +500".to_owned() } else { "COMPLETE +500".to_owned() }
+        if russian { "ГОТОВО +500".to_owned() } else { "DONE +500".to_owned() }
     } else {
         format!("{}/{}", progress.challenge_progress, progress.challenge_target)
     };
 
     if russian {
         format!(
-            "БЕСКОНЕЧНЫЙ САД\n{status}\nДИСТАНЦИЯ  {} м    СЧЁТ  {}\nЯБЛОКИ  {}    ЖИЗНИ  {}/3\nКОМБО {combo}   ЗОЛОТЫЕ ЯБЛОКИ {}   ТРЮКИ {}\nЦЕЛЬ  {objective}  {objective_status}\nУСИЛЕНИЯ  ЩИТ {}   МАГНИТ {:.0}с   РЫВОК {:.0}с",
+            "САД • {status}\n{} м  |  СЧЁТ {}\nЯБЛОКИ {} • ЖИЗНИ {}/3 • КОМБО {combo}\nЗОЛОТЫЕ {} • ТРЮКИ {}\nЦЕЛЬ: {objective} {objective_status} • ЩИТ {} МАГНИТ {:.0}с РЫВОК {:.0}с",
             progress.distance as u32,
             progress.score,
             progress.apples,
@@ -45,7 +47,7 @@ fn hud_string(progress: &GameProgress, settings: &GameSettings, session: &CoopSe
         )
     } else {
         format!(
-            "ENDLESS ORCHARD\n{status}\nDISTANCE  {} m     SCORE  {}\nAPPLES  {}     LIVES  {}/3\nCOMBO {combo}   GOLDEN APPLES {}   NEAR-MISSES {}\nOBJECTIVE  {objective}  {objective_status}\nPOWER-UPS  SHIELD {}   MAGNET {:.0}s   BOOST {:.0}s",
+            "ORCHARD • {status}\n{} m  |  SCORE {}\nAPPLES {} • LIVES {}/3 • COMBO {combo}\nGOLDEN {} • TRICKS {}\nGOAL: {objective} {objective_status} • SHIELD {} MAGNET {:.0}s BOOST {:.0}s",
             progress.distance as u32,
             progress.score,
             progress.apples,
@@ -61,57 +63,85 @@ fn hud_string(progress: &GameProgress, settings: &GameSettings, session: &CoopSe
 
 fn controls_hint(session: &CoopSession, russian: bool) -> &'static str {
     match (session.role, russian) {
-        (SessionRole::Solo, true) => "ПРОБЕЛ — ПРЫЖОК • A/← — ТОРМОЗ • D/→ — УСКОРЕНИЕ • SHIFT — РЫВОК\nW/S ИЛИ ↑/↓ — СМЕНА ПОЛОСЫ • ESC — ПАУЗА",
-        (SessionRole::Host, true) => "P1: ПРОБЕЛ — ПРЫЖОК • W/S — ПОЛОСА • A/D — СКОРОСТЬ • LSHIFT — РЫВОК\nP2: ENTER — ПРЫЖОК • ↑/↓ — ПОЛОСА • ←/→ — СКОРОСТЬ • RSHIFT — РЫВОК",
-        (SessionRole::Client, true) => "ИГРОК 2: ENTER — ПРЫЖОК • ↑/↓ — СМЕНА ПОЛОСЫ\n←/→ — ТОРМОЗ/УСКОРЕНИЕ • RSHIFT — РЫВОК",
-        (SessionRole::Solo, false) => "SPACE  JUMP   •   A/D  BRAKE/ACCELERATE   •   SHIFT  BOOST\nW/S OR ARROWS  CHANGE LANE   •   ESC  PAUSE",
-        (SessionRole::Host, false) => "P1: SPACE JUMP • W/S LANE • A/D SPEED • LSHIFT BOOST\nP2: ENTER JUMP • ↑/↓ LANE • ←/→ SPEED • RSHIFT BOOST",
-        (SessionRole::Client, false) => "PLAYER 2: ENTER JUMP • ↑/↓ CHANGE LANE\n←/→ BRAKE/ACCELERATE • RIGHT SHIFT BOOST",
+        (SessionRole::Solo, true) =>
+            "F1 — СКРЫТЬ • ПРОБЕЛ — ПРЫЖОК • SHIFT — РЫВОК\nW/S ИЛИ ↑/↓ — ПОЛОСА • A/D — СКОРОСТЬ",
+        (SessionRole::Host, true) =>
+            "F1 — СКРЫТЬ • P1: ПРОБЕЛ / W-S / A-D / LSHIFT\nP2: ENTER / ↑↓ / ←→ / RSHIFT",
+        (SessionRole::Client, true) =>
+            "F1 — СКРЫТЬ • ENTER — ПРЫЖОК • ↑/↓ — ПОЛОСА\n←/→ — СКОРОСТЬ • RSHIFT — РЫВОК",
+        (SessionRole::Solo, false) =>
+            "F1 HIDE • SPACE JUMP • SHIFT BOOST\nW/S OR ↑/↓ LANE • A/D SPEED",
+        (SessionRole::Host, false) =>
+            "F1 HIDE • P1: SPACE / W-S / A-D / LSHIFT\nP2: ENTER / ↑↓ / ←→ / RSHIFT",
+        (SessionRole::Client, false) =>
+            "F1 HIDE • ENTER JUMP • ↑/↓ LANE\n←/→ SPEED • RIGHT SHIFT BOOST",
     }
 }
 
-pub fn spawn_hud(mut commands: Commands, session: Res<CoopSession>, settings: Res<GameSettings>, progress: Res<GameProgress>) {
+pub fn spawn_hud(
+    mut commands: Commands,
+    session: Res<CoopSession>,
+    settings: Res<GameSettings>,
+    progress: Res<GameProgress>,
+) {
     commands.spawn((
         Camera2d,
         Camera { order: 1, clear_color: ClearColorConfig::None, ..default() },
         GameEntity,
     ));
 
+    // Small status card leaves the centre and lower part of the track clear.
     commands.spawn((
         Text::new(hud_string(&progress, &settings, &session)),
-        TextFont { font_size: FontSize::Px(16.0), ..default() },
+        TextFont { font_size: FontSize::Px(13.0), ..default() },
         TextColor(Color::srgb(0.10, 0.17, 0.10)),
         Node {
             position_type: PositionType::Absolute,
-            top: px(20.0),
-            left: px(22.0),
-            padding: UiRect::axes(px(18.0), px(13.0)),
+            top: px(14.0),
+            left: px(14.0),
+            max_width: px(520.0),
+            padding: UiRect::axes(px(12.0), px(9.0)),
             border: UiRect::all(px(1.0)),
-            border_radius: BorderRadius::all(px(14.0)),
+            border_radius: BorderRadius::all(px(12.0)),
             ..default()
         },
-        BorderColor::all(Color::srgba(0.38, 0.48, 0.25, 0.25)),
-        BackgroundColor(Color::srgba(0.98, 0.96, 0.84, 0.93)),
+        BorderColor::all(Color::srgba(0.38, 0.48, 0.25, 0.18)),
+        BackgroundColor(Color::srgba(0.98, 0.96, 0.84, 0.84)),
         HudText,
         GameEntity,
     ));
 
+    // Controls are hidden on first launch; F1 and Settings can show this small card.
     commands.spawn((
-        Text::new(controls_hint(&session, settings.language == super::components::Language::Russian)),
-        TextFont { font_size: FontSize::Px(13.0), ..default() },
+        Text::new(controls_hint(
+            &session,
+            settings.language == super::components::Language::Russian,
+        )),
+        TextFont { font_size: FontSize::Px(11.0), ..default() },
         TextColor(Color::srgb(0.98, 0.96, 0.84)),
         Node {
             position_type: PositionType::Absolute,
-            bottom: px(18.0),
-            left: px(22.0),
-            padding: UiRect::axes(px(14.0), px(10.0)),
-            border_radius: BorderRadius::all(px(10.0)),
+            bottom: px(14.0),
+            right: px(16.0),
+            max_width: px(360.0),
+            padding: UiRect::axes(px(9.0), px(7.0)),
+            border_radius: BorderRadius::all(px(8.0)),
+            display: if settings.show_controls { Display::Flex } else { Display::None },
             ..default()
         },
-        BackgroundColor(Color::srgba(0.04, 0.12, 0.065, 0.82)),
+        BackgroundColor(Color::srgba(0.04, 0.12, 0.065, 0.68)),
         ControlsHint,
         GameEntity,
     ));
+}
+
+pub fn toggle_controls_overlay(
+    keyboard: Res<ButtonInput<KeyCode>>,
+    mut settings: ResMut<GameSettings>,
+) {
+    if keyboard.just_pressed(KeyCode::F1) {
+        settings.show_controls = !settings.show_controls;
+    }
 }
 
 pub fn update_hud(
