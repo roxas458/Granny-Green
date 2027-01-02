@@ -96,6 +96,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             (spawn_menu_scene, spawn_results_ui),
         )
         .add_systems(OnExit(GameMode::Results), cleanup_menu)
+        .add_systems(Startup, load_interface_font)
+        .add_systems(Update, apply_interface_font.before(localize_ui_text))
         .add_systems(Update, (apply_graphics_settings, save_game_settings, localize_ui_text))
         .add_systems(
             Update,
@@ -183,6 +185,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     app.run();
     Ok(())
+}
+
+#[derive(Resource)]
+struct InterfaceFont(Handle<Font>);
+
+fn load_interface_font(mut commands: Commands, asset_server: Res<AssetServer>) {
+    commands.insert_resource(InterfaceFont(
+        asset_server.load("fonts/Roboto-Cyrillic.ttf"),
+    ));
+}
+
+fn apply_interface_font(
+    typeface: Res<InterfaceFont>,
+    mut text_fonts: Query<&mut TextFont, Added<TextFont>>,
+) {
+    for mut text_font in &mut text_fonts {
+        text_font.font = typeface.0.clone();
+    }
 }
 
 fn game_is_running(progress: Res<GameProgress>) -> bool {

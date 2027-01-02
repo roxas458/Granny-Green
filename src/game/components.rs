@@ -32,6 +32,7 @@ pub struct Skater {
     pub jump_impulse: f32,
     pub jump_buffer: f32,
     pub coyote_time: f32,
+    pub near_miss_cooldown: f32,
 }
 
 #[derive(Component)]
@@ -39,6 +40,9 @@ pub struct WheelVisual;
 
 #[derive(Component)]
 pub struct Apple;
+
+#[derive(Component)]
+pub struct GoldenApple;
 
 #[derive(Component)]
 pub struct Hazard;
@@ -270,6 +274,13 @@ pub struct GameProgress {
     pub challenge_completed: bool,
     pub challenge_bonus: u32,
     pub powerup_bonus: u32,
+    pub combo: u8,
+    pub combo_timer: f32,
+    pub combo_bonus: u32,
+    pub golden_apples: u32,
+    pub golden_bonus: u32,
+    pub near_misses: u32,
+    pub stunt_bonus: u32,
 }
 
 impl Default for GameProgress {
@@ -293,11 +304,28 @@ impl Default for GameProgress {
             challenge_completed: false,
             challenge_bonus: 0,
             powerup_bonus: 0,
+            combo: 0,
+            combo_timer: 0.0,
+            combo_bonus: 0,
+            golden_apples: 0,
+            golden_bonus: 0,
+            near_misses: 0,
+            stunt_bonus: 0,
         }
     }
-}
 
 impl GameProgress {
+    pub fn recalculate_score(&mut self) {
+        self.score = (self.distance.max(0.0) as u32)
+            .saturating_mul(10)
+            .saturating_add(self.apples.saturating_mul(100))
+            .saturating_add(self.challenge_bonus)
+            .saturating_add(self.powerup_bonus)
+            .saturating_add(self.combo_bonus)
+            .saturating_add(self.golden_bonus)
+            .saturating_add(self.stunt_bonus);
+    }
+
     pub fn begin_run(&mut self) {
         self.runs_played = self.runs_played.wrapping_add(1);
         self.challenge_kind = match self.runs_played % 3 {
@@ -314,6 +342,13 @@ impl GameProgress {
         self.challenge_completed = false;
         self.challenge_bonus = 0;
         self.powerup_bonus = 0;
+        self.combo = 0;
+        self.combo_timer = 0.0;
+        self.combo_bonus = 0;
+        self.golden_apples = 0;
+        self.golden_bonus = 0;
+        self.near_misses = 0;
+        self.stunt_bonus = 0;
         self.paused = false;
         self.shield_charges = 0;
         self.magnet_timer = 0.0;
