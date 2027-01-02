@@ -19,6 +19,11 @@ fn hud_string(progress: &GameProgress, settings: &GameSettings, session: &CoopSe
     let russian = settings.language == super::components::Language::Russian;
     let status = translate(settings.language, &session.status);
     let objective = objective_label(progress.challenge_kind, russian);
+    let combo = if progress.combo >= 2 {
+        format!("x{}", progress.combo)
+    } else {
+        "—".to_owned()
+    };
     let objective_status = if progress.challenge_completed {
         if russian { "ВЫПОЛНЕНО +500".to_owned() } else { "COMPLETE +500".to_owned() }
     } else {
@@ -27,18 +32,20 @@ fn hud_string(progress: &GameProgress, settings: &GameSettings, session: &CoopSe
 
     if russian {
         format!(
-            "БЕСКОНЕЧНЫЙ САД\n{status}\nДИСТАНЦИЯ  {} м    СЧЁТ  {}\nЯБЛОКИ  {}    ЖИЗНИ  {}/3\nЦЕЛЬ  {objective}  {objective_status}\nУСИЛЕНИЯ  ЩИТ {}   МАГНИТ {:.0}с   РЫВОК {:.0}с",
+            "БЕСКОНЕЧНЫЙ САД\n{status}\nДИСТАНЦИЯ  {} м    СЧЁТ  {}\nЯБЛОКИ  {}    ЖИЗНИ  {}/3\nКОМБО {combo}   ЗОЛОТЫЕ ЯБЛОКИ {}   ТРЮКИ {}\nЦЕЛЬ  {objective}  {objective_status}\nУСИЛЕНИЯ  ЩИТ {}   МАГНИТ {:.0}с   РЫВОК {:.0}с",
             progress.distance as u32,
             progress.score,
             progress.apples,
             progress.lives,
+            progress.golden_apples,
+            progress.near_misses,
             progress.shield_charges,
             progress.magnet_timer,
             progress.boost_timer,
         )
     } else {
         format!(
-            "ENDLESS ORCHARD\n{status}\nDISTANCE  {} m     SCORE  {}\nAPPLES  {}     LIVES  {}/3\nOBJECTIVE  {objective}  {objective_status}\nPOWER-UPS  SHIELD {}   MAGNET {:.0}s   BOOST {:.0}s",
+            "ENDLESS ORCHARD\n{status}\nDISTANCE  {} m     SCORE  {}\nAPPLES  {}     LIVES  {}/3\nCOMBO {combo}   GOLDEN APPLES {}   NEAR-MISSES {}\nOBJECTIVE  {objective}  {objective_status}\nPOWER-UPS  SHIELD {}   MAGNET {:.0}s   BOOST {:.0}s",
             progress.distance as u32,
             progress.score,
             progress.apples,

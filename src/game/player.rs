@@ -45,6 +45,7 @@ pub fn spawn_player(
                     jump_impulse: 9.1,
                     jump_buffer: 0.0,
                     coyote_time: 0.0,
+                    near_miss_cooldown: 0.0,
                 },
                 RigidBody::Dynamic,
                 Collider::capsule(0.37, 0.64),
@@ -155,6 +156,8 @@ pub fn spawn_granny_visuals(
     let glasses_bridge_mesh = meshes.add(Cuboid::new(0.06, 0.035, 0.08));
     let coat_hem_mesh = meshes.add(Cuboid::new(0.06, 0.06, 0.72));
     let apron_trim_mesh = meshes.add(Cuboid::new(0.06, 0.035, 0.32));
+    let eyebrow_mesh = meshes.add(Cuboid::new(0.055, 0.035, 0.13));
+    let boot_buckle_mesh = meshes.add(Cuboid::new(0.035, 0.11, 0.15));
 
     commands.entity(parent_entity).with_children(|container| {
         container
@@ -263,6 +266,11 @@ pub fn spawn_granny_visuals(
                         MeshMaterial3d(boot_trim.clone()),
                         Transform::from_xyz(0.06, 0.38, side * 0.19),
                     ));
+                    parent.spawn((
+                        Mesh3d(boot_buckle_mesh.clone()),
+                        MeshMaterial3d(button_gold.clone()),
+                        Transform::from_xyz(0.24, 0.29, side * 0.365),
+                    ));
 
                     for x in [-0.17, 0.28] {
                         parent.spawn((
@@ -315,6 +323,12 @@ pub fn spawn_granny_visuals(
                     (-0.31, 2.49, 0.20, 0.14),
                     (-0.52, 2.31, -0.12, 0.13),
                     (-0.52, 2.31, 0.12, 0.13),
+                    (-0.22, 2.52, -0.31, 0.115),
+                    (-0.22, 2.52, 0.31, 0.115),
+                    (0.04, 2.48, -0.38, 0.105),
+                    (0.04, 2.48, 0.38, 0.105),
+                    (-0.58, 2.23, -0.22, 0.105),
+                    (-0.58, 2.23, 0.22, 0.105),
                 ] {
                     parent.spawn((
                         Mesh3d(sphere.clone()),
@@ -338,6 +352,12 @@ pub fn spawn_granny_visuals(
 
                 // Round spectacles, bridge, lively eyes, cheeks and a smiling mouth.
                 for side in [-1.0, 1.0] {
+                    parent.spawn((
+                        Mesh3d(eyebrow_mesh.clone()),
+                        MeshMaterial3d(hair_shadow.clone()),
+                        Transform::from_xyz(0.425, 2.145, side * 0.145)
+                            .with_rotation(Quat::from_rotation_x(side * 0.10)),
+                    ));
                     parent.spawn((
                         Mesh3d(glasses_ring.clone()),
                         MeshMaterial3d(glasses.clone()),
@@ -430,6 +450,10 @@ pub fn drive_player(
     if session.role != SessionRole::Client {
         progress.magnet_timer = (progress.magnet_timer - delta).max(0.0);
         progress.boost_timer = (progress.boost_timer - delta).max(0.0);
+        progress.combo_timer = (progress.combo_timer - delta).max(0.0);
+        if progress.combo_timer <= 0.0 {
+            progress.combo = 0;
+        }
     }
 
     for (slot, mut transform, mut velocity, mut skater) in &mut player_query {
