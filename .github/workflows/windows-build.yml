@@ -1,13 +1,16 @@
 name: Windows x64 Build
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: windows-build-${{ github.ref }}
+  group: windows-build-validation-0.9.0-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
