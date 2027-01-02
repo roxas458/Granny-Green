@@ -313,6 +313,7 @@ impl Default for GameProgress {
             stunt_bonus: 0,
         }
     }
+}
 
 impl GameProgress {
     pub fn recalculate_score(&mut self) {
