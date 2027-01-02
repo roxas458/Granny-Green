@@ -42,7 +42,6 @@ pub struct CourseAssets {
     fence_post_mesh: Handle<Mesh>,
     fence_rail_mesh: Handle<Mesh>,
     barn_wall_mesh: Handle<Mesh>,
-    barn_roof_mesh: Handle<Mesh>,
     barn_door_mesh: Handle<Mesh>,
     barn_roof_panel_mesh: Handle<Mesh>,
     barn_ridge_mesh: Handle<Mesh>,
@@ -142,7 +141,6 @@ pub fn setup_level(
         fence_post_mesh: meshes.add(Cuboid::new(0.18, 1.02, 0.18)),
         fence_rail_mesh: meshes.add(Cuboid::new(5.75, 0.14, 0.14)),
         barn_wall_mesh: meshes.add(Cuboid::new(4.5, 2.8, 3.2)),
-        barn_roof_mesh: meshes.add(Cuboid::new(5.2, 0.30, 3.8)),
         barn_door_mesh: meshes.add(Cuboid::new(1.0, 1.8, 0.12)),
         barn_roof_panel_mesh: meshes.add(Cuboid::new(3.0, 0.17, 3.85)),
         barn_ridge_mesh: meshes.add(Cuboid::new(0.18, 0.20, 3.95)),
@@ -721,6 +719,53 @@ fn spawn_hazard(
                     .with_scale(Vec3::new(0.24, 1.0, 1.0)),
             ));
         }
+    });
+}
+
+fn spawn_orchard_sign(
+    commands: &mut Commands,
+    assets: &CourseAssets,
+    index: i64,
+    x: f32,
+    z: f32,
+) {
+    let sign = commands.spawn((
+        Name::new("Orchard wayfinding sign"),
+        Transform::from_xyz(x, 0.0, z),
+        Visibility::default(),
+        GameEntity,
+        CourseChunk { index },
+    )).id();
+    commands.entity(sign).with_children(|parent| {
+        parent.spawn((
+            Mesh3d(assets.sign_post_mesh.clone()),
+            MeshMaterial3d(assets.crate_wood.clone()),
+            Transform::from_xyz(0.0, 0.95, 0.0),
+        ));
+        parent.spawn((
+            Mesh3d(assets.sign_board_mesh.clone()),
+            MeshMaterial3d(assets.foliage.clone()),
+            Transform::from_xyz(0.0, 1.48, 0.05),
+        ));
+        for y in [1.12, 1.84] {
+            parent.spawn((
+                Mesh3d(assets.barn_window_trim_mesh.clone()),
+                MeshMaterial3d(assets.crate_trim.clone()),
+                Transform::from_xyz(0.0, y, 0.14).with_scale(Vec3::new(2.2, 1.0, 1.0)),
+            ));
+        }
+        parent.spawn((
+            Mesh3d(assets.sign_icon_mesh.clone()),
+            MeshMaterial3d(assets.apple_red.clone()),
+            Transform::from_xyz(0.0, 1.48, 0.16).with_scale(Vec3::splat(0.58)),
+        ));
+        parent.spawn((
+            Mesh3d(assets.leaf_mesh.clone()),
+            MeshMaterial3d(assets.leaf.clone()),
+            Transform::from_xyz(0.15, 1.70, 0.17)
+                .with_scale(Vec3::new(0.9, 0.28, 0.62))
+                .with_rotation(Quat::from_rotation_z(-0.4)),
+        ));
     });
 }
 
