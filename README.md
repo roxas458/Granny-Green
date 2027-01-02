@@ -2,9 +2,19 @@
 
 **Granny Green** is an original 3D roller-skating arcade adventure built with **Rust + Bevy + Avian3D**. Race through a changing countryside orchard, switch lanes, jump over crates, collect apples and power-ups, and chase a shared high score with a friend.
 
-The **0.8.0 Golden Harvest Update** adds combo scoring, rare golden fruit, close-call skating tricks, richer orchard scenery and a bundled Cyrillic font. It builds on the two-player online session over UDP for LAN and trusted VPN networks such as Radmin VPN. Windows x64 is the first supported co-op target.
+The **0.9.0 Orchard World Rework** removes the oversized gameplay hint panel, adds an F1 toggle for compact controls, guarantees stale pause overlays are cleaned up, and rebuilds the orchard with continuous fences, branched fruit trees, detailed flower beds, grass clusters, a pitched-roof barn, a richer windmill and roadside signs. It retains the Cyrillic font and Golden Harvest mechanics. Windows x64 is the first supported co-op target.
 
 > Granny Green is an independent project. It does not use Granny Smith's characters, levels, artwork, audio, or other proprietary assets.
+
+## 0.9.0 — Orchard World Rework
+
+- Replaced the oversized bottom-left controls banner with a small optional hint card in the lower-right corner. It is hidden on first launch, can be toggled with F1, and remains available in Settings.
+- Added defensive pause-overlay cleanup when entering or leaving a run so a stale pause panel cannot remain above gameplay.
+- Extended fences across complete 48 m course chunks rather than isolated short sections.
+- Added tree root flares, bark bands, branching limbs, denser canopy clusters and fruit with stems and leaves.
+- Added detailed flower heads, roadside grass tufts and orchard wayfinding signs.
+- Reworked the barn roof with two pitched planes, added front windows and door trim, and detailed the windmill tower with masonry bands and a cap.
+- Reused shared meshes and materials and respected quality presets for added scenery.
 
 ## 0.8.0 — Golden Harvest Update
 
@@ -144,7 +154,7 @@ Replace the example address with the actual LAN or Radmin VPN IPv4 address. The 
 
 Open the repository's **Actions** tab, select **Windows x64 Build**, click **Run workflow**, and start it on main.
 
-When the run succeeds, download the **Granny-Green-0.8.0-Windows-x64** artifact and extract it once. It contains the executable, scripts, documentation and `assets/audio` sound effects:
+When the run succeeds, download the **Granny-Green-0.9.0-Windows-x64** artifact and extract it once. It contains the executable, scripts, documentation and `assets/audio` sound effects:
 
 - granny-green.exe
 - Run Granny Green.bat

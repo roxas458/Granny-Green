@@ -54,7 +54,7 @@ jobs:
             throw "Build output not found: $exePath"
           }
 
-          $staging = Join-Path $env:GITHUB_WORKSPACE "dist\Granny-Green-0.8.0-Windows-x64"
+          $staging = Join-Path $env:GITHUB_WORKSPACE "dist\Granny-Green-0.9.0-Windows-x64"
           New-Item -ItemType Directory -Force -Path $staging | Out-Null
 
           Copy-Item $exePath $staging
@@ -65,7 +65,7 @@ jobs:
           @'
           @echo off
           cd /d "%~dp0"
-          echo Granny Green 0.8.0 - Co-op Host
+          echo Granny Green 0.9.0 - Co-op Host
           echo Enter the IPv4 address of this PC's LAN or Radmin VPN adapter.
           echo Available IPv4 addresses by adapter:
           powershell -NoProfile -Command "Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' } | Format-Table IPAddress,InterfaceAlias -AutoSize"
@@ -92,7 +92,7 @@ jobs:
           @'
           @echo off
           cd /d "%~dp0"
-          echo Granny Green 0.8.0 - Join Co-op
+          echo Granny Green 0.9.0 - Join Co-op
           set /p HOST_IP="Enter host IPv4 address (LAN/Radmin): "
           if "%HOST_IP%"=="" (
             echo No host IP entered.
@@ -116,7 +116,7 @@ jobs:
           ) | Set-Content -Path (Join-Path $staging "Run Granny Green.bat") -Encoding ascii
 
           @(
-            "Granny Green 0.8.0 — Windows x64 Co-op Preview"
+            "Granny Green 0.9.0 — Windows x64 Co-op Preview"
             ""
             "Run Granny Green.bat starts the game. Choose PLAY WITH A FRIEND in the main menu for in-game host/join."
             "Host Co-op Session.bat remains available as a fallback host launcher."
@@ -155,7 +155,7 @@ jobs:
       - name: Upload Windows game files
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: Granny-Green-0.8.0-Windows-x64
-          path: dist/Granny-Green-0.8.0-Windows-x64/**
+          name: Granny-Green-0.9.0-Windows-x64
+          path: dist/Granny-Green-0.9.0-Windows-x64/**
           if-no-files-found: error
           retention-days: 30

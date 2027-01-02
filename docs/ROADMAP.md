@@ -79,7 +79,7 @@
 - [ ] Optional dedicated server mode.
 - [ ] Clear disconnect, timeout and session-full UI.
 
-## 0.9.0 — Android Port
+## 0.10.0 — Android Port
 
 - [ ] Android ARM64 build configuration.
 - [ ] Touch controls and landscape layout.
@@ -96,6 +96,17 @@
 - [x] Enrich tree crowns, verges and lane markings with lightweight procedural geometry.
 - [x] Add facial, hair and skate-boot details to the Granny character model.
 - [ ] Playtest combo pacing, golden-apple placement and stunt timing on Windows.
+
+## 0.9.0 — Orchard World Rework
+
+- [x] Hide the large gameplay controls panel by default; expose compact hints through F1 and Settings.
+- [x] Clean pause overlays on run entry and exit.
+- [x] Extend fence lines across complete course chunks.
+- [x] Add tree roots, branches, bark bands, layered canopies and fruit details.
+- [x] Add detailed flower beds, roadside grass and wayfinding signs.
+- [x] Rework barn roof geometry and add barn/windmill details.
+- [ ] Playtest visual density and the HUD safe area at 1280×720 and 1920×1080.
+- [ ] Verify keyboard responsiveness and pause/resume under solo and co-op play.
 
 ## Project principles
 
