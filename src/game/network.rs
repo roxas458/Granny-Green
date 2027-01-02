@@ -14,11 +14,11 @@ use bevy_renet::{
 };
 use serde::{Deserialize, Serialize};
 
-use super::components::{ChallengeKind, GameMode, GameProgress, GameSettings, PlayerSlot};
+use super::components::{ChallengeKind, GameMode, GameProgress, GameSettings, GoldenApple, PlayerSlot};
 use super::localization::{translate, SessionStatusText};
 
 pub const COOP_PORT: u16 = 47821;
-const PROTOCOL_ID: u64 = 0x4752_4545_4E00_0007;
+const PROTOCOL_ID: u64 = 0x4752_4545_4E00_0008;
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum SessionRole {
@@ -173,6 +173,13 @@ struct ProgressSnapshot {
     challenge_completed: bool,
     challenge_bonus: u32,
     powerup_bonus: u32,
+    combo: u8,
+    combo_timer: f32,
+    combo_bonus: u32,
+    golden_apples: u32,
+    golden_bonus: u32,
+    near_misses: u32,
+    stunt_bonus: u32,
 }
 
 impl From<&GameProgress> for ProgressSnapshot {
@@ -200,6 +207,13 @@ impl From<&GameProgress> for ProgressSnapshot {
             challenge_completed: progress.challenge_completed,
             challenge_bonus: progress.challenge_bonus,
             powerup_bonus: progress.powerup_bonus,
+            combo: progress.combo,
+            combo_timer: progress.combo_timer,
+            combo_bonus: progress.combo_bonus,
+            golden_apples: progress.golden_apples,
+            golden_bonus: progress.golden_bonus,
+            near_misses: progress.near_misses,
+            stunt_bonus: progress.stunt_bonus,
         }
     }
 }
@@ -228,6 +242,13 @@ impl ProgressSnapshot {
         progress.challenge_completed = self.challenge_completed;
         progress.challenge_bonus = self.challenge_bonus;
         progress.powerup_bonus = self.powerup_bonus;
+        progress.combo = self.combo;
+        progress.combo_timer = self.combo_timer;
+        progress.combo_bonus = self.combo_bonus;
+        progress.golden_apples = self.golden_apples;
+        progress.golden_bonus = self.golden_bonus;
+        progress.near_misses = self.near_misses;
+        progress.stunt_bonus = self.stunt_bonus;
     }
 }
 
@@ -372,7 +393,10 @@ pub fn apply_server_snapshots(
     state: Res<State<GameMode>>,
     mut next_state: ResMut<NextState<GameMode>>,
     mut virtual_time: ResMut<Time<Virtual>>,
-    apples: Query<(Entity, &Transform), With<super::components::Apple>>,
+    apples: Query<
+        (Entity, &Transform, Option<&GoldenApple>),
+        With<super::components::Apple>,
+    >,
     hazards: Query<(Entity, &Transform), With<super::components::Hazard>>,
     powerups: Query<(Entity, &Transform), With<super::components::PowerUp>>,
 ) {
@@ -410,7 +434,7 @@ pub fn apply_server_snapshots(
             virtual_time.unpause();
         }
 
-        let mut played_sounds = [false; 3];
+        let mut played_sounds = [false; 4];
         for event in packet.removed_objects {
             let position = Vec3::from_array(event.position);
             match event.kind {
@@ -419,8 +443,10 @@ pub fn apply_server_snapshots(
                         commands.spawn((AudioPlayer::new(asset_server.load("audio/apple.wav")), PlaybackSettings::DESPAWN));
                         played_sounds[0] = true;
                     }
-                    for (entity, transform) in &apples {
-                        if transform.translation.distance_squared(position) < 0.16 {
+                    for (entity, transform, golden) in &apples {
+                        if golden.is_none()
+                            && transform.translation.distance_squared(position) < 0.16
+                        {
                             commands.entity(entity).despawn();
                         }
                     }
@@ -443,6 +469,19 @@ pub fn apply_server_snapshots(
                     }
                     for (entity, transform) in &powerups {
                         if transform.translation.distance_squared(position) < 0.16 {
+                            commands.entity(entity).despawn();
+                        }
+                    }
+                }
+                3 => {
+                    if !played_sounds[3] {
+                        commands.spawn((AudioPlayer::new(asset_server.load("audio/boost.wav")), PlaybackSettings::DESPAWN));
+                        played_sounds[3] = true;
+                    }
+                    for (entity, transform, golden) in &apples {
+                        if golden.is_some()
+                            && transform.translation.distance_squared(position) < 0.16
+                        {
                             commands.entity(entity).despawn();
                         }
                     }
