@@ -3,7 +3,7 @@ use bevy::{audio::{AudioPlayer, PlaybackSettings}, light::CascadeShadowConfigBui
 
 use super::components::{
     Apple, ChallengeKind, CourseChunk, CourseRuntime, GameEntity, GameProgress, GameSettings,
-    Hazard, PowerUp, PowerUpKind, Skater, WindmillRotor,
+    GoldenApple, Hazard, PowerUp, PowerUpKind, Skater, WindmillRotor,
 };
 use super::network::{push_world_event, CoopSession, PendingWorldEvents, SessionRole};
 
@@ -25,6 +25,12 @@ pub struct CourseAssets {
     apple_mesh: Handle<Mesh>,
     stem_mesh: Handle<Mesh>,
     leaf_mesh: Handle<Mesh>,
+    golden_apple_material: Handle<StandardMaterial>,
+    stone_mesh: Handle<Mesh>,
+    stone_material: Handle<StandardMaterial>,
+    mushroom_stem_mesh: Handle<Mesh>,
+    mushroom_cap_mesh: Handle<Mesh>,
+    mushroom_cap_material: Handle<StandardMaterial>,
     cloud_mesh: Handle<Mesh>,
     crate_mesh: Handle<Mesh>,
     fence_post_mesh: Handle<Mesh>,
@@ -89,6 +95,26 @@ pub fn setup_level(
         apple_mesh: meshes.add(Sphere::new(0.34).mesh().uv(24, 16)),
         stem_mesh: meshes.add(Capsule3d::new(0.025, 0.13)),
         leaf_mesh: meshes.add(Sphere::new(0.12).mesh().uv(12, 8)),
+        golden_apple_material: materials.add(StandardMaterial {
+            base_color: Color::srgb(1.0, 0.72, 0.12),
+            emissive: Color::srgb(0.58, 0.28, 0.015).into(),
+            metallic: 0.18,
+            perceptual_roughness: 0.28,
+            ..default()
+        }),
+        stone_mesh: meshes.add(Sphere::new(1.0).mesh().uv(12, 8)),
+        stone_material: materials.add(StandardMaterial {
+            base_color: Color::srgb(0.42, 0.43, 0.38),
+            perceptual_roughness: 0.98,
+            ..default()
+        }),
+        mushroom_stem_mesh: meshes.add(Cylinder::new(0.095, 0.24)),
+        mushroom_cap_mesh: meshes.add(Sphere::new(1.0).mesh().uv(12, 8)),
+        mushroom_cap_material: materials.add(StandardMaterial {
+            base_color: Color::srgb(0.76, 0.20, 0.12),
+            perceptual_roughness: 0.72,
+            ..default()
+        }),
         cloud_mesh: meshes.add(Sphere::new(1.0).mesh().uv(16, 12)),
         crate_mesh: meshes.add(Cuboid::new(1.15, 1.15, 1.15)),
         fence_post_mesh: meshes.add(Cuboid::new(0.16, 0.94, 0.16)),
@@ -275,10 +301,7 @@ pub fn stream_course(
             progress.distance = distance;
             let distance_gained = (distance as u32).saturating_sub(previous_distance);
             progress.advance_challenge(ChallengeKind::TravelDistance, distance_gained);
-            progress.score = (progress.distance as u32).saturating_mul(10)
-                .saturating_add(progress.apples.saturating_mul(100))
-                .saturating_add(progress.challenge_bonus)
-                .saturating_add(progress.powerup_bonus);
+            progress.recalculate_score();
         }
     }
 
@@ -366,14 +389,17 @@ fn spawn_course_chunk(
             CourseChunk { index },
         ));
     }
-    for x in (0..7).map(|slot| start + 3.0 + slot as f32 * 6.8) {
-        commands.spawn((
-            Mesh3d(assets.dash_mesh.clone()),
-            MeshMaterial3d(assets.dash.clone()),
-            Transform::from_xyz(x, 0.004, 0.0),
-            GameEntity,
-            CourseChunk { index },
-        ));
+    // Three subtle dashed guides make all lanes readable at a glance.
+    for z in [-1.22, 0.0, 1.22] {
+        for x in (0..7).map(|slot| start + 3.0 + slot as f32 * 6.8) {
+            commands.spawn((
+                Mesh3d(assets.dash_mesh.clone()),
+                MeshMaterial3d(assets.dash.clone()),
+                Transform::from_xyz(x, 0.004, z),
+                GameEntity,
+                CourseChunk { index },
+            ));
+        }
     }
 
     // Different scenery rhythms every few chunks keep the endless route from feeling tiled.
@@ -429,6 +455,24 @@ fn spawn_course_chunk(
             let x = start + 4.0 + slot as f32 * (CHUNK_LENGTH - 10.0) / bush_count as f32;
             let position = Vec3::new(x, 0.28, side * 5.2);
             spawn_bush(commands, assets, index, position, theme);
+        }
+
+        // Low-poly stones and small mushroom patches make the verge less repetitive.
+        for slot in 0..3 {
+            let x = start + 6.0 + slot as f32 * 13.5
+                + sample(global_index, slot as i64 + (side as i64 * 11)) * 3.0;
+            let size = 0.22 + sample(global_index, slot as i64 + 27) * 0.20;
+            spawn_piece(
+                commands,
+                assets.stone_mesh.clone(),
+                assets.stone_material.clone(),
+                Vec3::new(x, size * 0.42, side * (6.0 + size)),
+                Vec3::new(size * 1.35, size * 0.72, size),
+                index,
+            );
+        }
+        if global_index.rem_euclid(3) == 1 {
+            spawn_mushroom_patch(commands, assets, index, start + 17.0, side * 5.9);
         }
 
         let hill_scale = if theme == 1 { 1.0 } else { 0.86 };
@@ -502,6 +546,35 @@ fn spawn_course_chunk(
             ))
             .id();
         commands.entity(apple).with_children(|parent| {
+            parent.spawn((
+                Mesh3d(assets.stem_mesh.clone()),
+                MeshMaterial3d(assets.bark.clone()),
+                Transform::from_xyz(0.0, 0.36, 0.0),
+            ));
+            parent.spawn((
+                Mesh3d(assets.leaf_mesh.clone()),
+                MeshMaterial3d(assets.leaf.clone()),
+                Transform::from_xyz(0.13, 0.37, 0.0)
+                    .with_scale(Vec3::new(1.0, 0.34, 0.70))
+                    .with_rotation(Quat::from_rotation_z(-0.32)),
+            ));
+        });
+    }
+
+    // A rare glowing golden apple appears in a clear lane once every seven chunks.
+    if global_index.rem_euclid(7) == 4 {
+        let lane = if global_index.rem_euclid(2) == 0 { -1.75 } else { 1.75 };
+        let golden = commands.spawn((
+            Name::new("Rare golden apple"),
+            Mesh3d(assets.apple_mesh.clone()),
+            MeshMaterial3d(assets.golden_apple_material.clone()),
+            Transform::from_xyz(start + 10.0, 1.95, lane).with_scale(Vec3::splat(1.18)),
+            Apple,
+            GoldenApple,
+            GameEntity,
+            CourseChunk { index },
+        )).id();
+        commands.entity(golden).with_children(|parent| {
             parent.spawn((
                 Mesh3d(assets.stem_mesh.clone()),
                 MeshMaterial3d(assets.bark.clone()),
@@ -733,6 +806,18 @@ fn spawn_tree(
                 Transform::from_translation(offset).with_scale(size),
             ));
         }
+        // Tiny apple clusters give each tree a more finished orchard silhouette.
+        for (position, fruit_material, scale) in [
+            (Vec3::new(0.48, 2.78, 0.66), assets.apple_red.clone(), 0.15),
+            (Vec3::new(-0.52, 2.55, -0.63), assets.apple_green.clone(), 0.13),
+            (Vec3::new(0.04, 3.48, -0.48), assets.apple_red.clone(), 0.12),
+        ] {
+            parent.spawn((
+                Mesh3d(assets.apple_mesh.clone()),
+                MeshMaterial3d(fruit_material),
+                Transform::from_translation(position).with_scale(Vec3::splat(scale)),
+            ));
+        }
     });
 }
 
@@ -785,6 +870,39 @@ fn spawn_bush(
     });
 }
 
+fn spawn_mushroom_patch(
+    commands: &mut Commands,
+    assets: &CourseAssets,
+    index: i64,
+    x: f32,
+    z: f32,
+) {
+    let patch = commands.spawn((
+        Transform::from_xyz(x, 0.0, z),
+        Visibility::default(),
+        GameEntity,
+        CourseChunk { index },
+    )).id();
+    commands.entity(patch).with_children(|parent| {
+        for (offset, scale) in [
+            (Vec3::new(0.0, 0.12, 0.0), 0.75),
+            (Vec3::new(0.28, 0.10, 0.18), 0.54),
+        ] {
+            parent.spawn((
+                Mesh3d(assets.mushroom_stem_mesh.clone()),
+                MeshMaterial3d(assets.windmill_cream.clone()),
+                Transform::from_translation(offset).with_scale(Vec3::splat(scale)),
+            ));
+            parent.spawn((
+                Mesh3d(assets.mushroom_cap_mesh.clone()),
+                MeshMaterial3d(assets.mushroom_cap_material.clone()),
+                Transform::from_translation(offset + Vec3::new(0.0, 0.17, 0.0))
+                    .with_scale(Vec3::new(0.23, 0.12, 0.23) * scale),
+            ));
+        }
+    });
+}
+
 fn spawn_piece(
     commands: &mut Commands,
     mesh: Handle<Mesh>,
@@ -812,7 +930,10 @@ pub fn detect_hazards(
     time: Res<Time>,
     mut commands: Commands,
     asset_server: Res<AssetServer>,
-    mut player_query: Query<(&Transform, &mut avian3d::prelude::LinearVelocity), With<Skater>>,
+    mut player_query: Query<
+        (&Transform, &mut avian3d::prelude::LinearVelocity, &mut Skater),
+        With<Skater>,
+    >,
     hazards: Query<(Entity, &Transform), With<Hazard>>,
     mut progress: ResMut<GameProgress>,
     session: Res<CoopSession>,
@@ -825,13 +946,26 @@ pub fn detect_hazards(
         return;
     }
 
-    'players: for (player_transform, mut velocity) in &mut player_query {
+    'players: for (player_transform, mut velocity, mut skater) in &mut player_query {
+        skater.near_miss_cooldown = (skater.near_miss_cooldown - delta).max(0.0);
         for (entity, hazard_transform) in &hazards {
             let horizontal_gap =
                 (player_transform.translation.x - hazard_transform.translation.x).abs();
             let lane_gap =
                 (player_transform.translation.z - hazard_transform.translation.z).abs();
             let has_jumped_over = player_transform.translation.y > 1.90;
+
+            if horizontal_gap < 1.65
+                && horizontal_gap >= 0.92
+                && lane_gap < 0.92
+                && has_jumped_over
+                && skater.near_miss_cooldown <= 0.0
+            {
+                skater.near_miss_cooldown = 1.0;
+                progress.near_misses = progress.near_misses.saturating_add(1);
+                progress.stunt_bonus = progress.stunt_bonus.saturating_add(175);
+                progress.recalculate_score();
+            }
 
             if horizontal_gap < 0.92 && lane_gap < 0.92 && !has_jumped_over {
                 commands.entity(entity).despawn();
@@ -843,7 +977,7 @@ pub fn detect_hazards(
                 if progress.shield_charges > 0 {
                     progress.shield_charges -= 1;
                     progress.powerup_bonus = progress.powerup_bonus.saturating_add(100);
-                    progress.score = progress.score.saturating_add(100);
+                    progress.recalculate_score();
                 } else {
                     progress.lives = progress.lives.saturating_sub(1);
                 }
@@ -926,13 +1060,21 @@ pub fn collect_powerups(
         }
         progress.advance_challenge(ChallengeKind::CollectPowerUps, 1);
         progress.powerup_bonus = progress.powerup_bonus.saturating_add(75);
-        progress.score = progress.score.saturating_add(75);
+        progress.recalculate_score();
     }
 }
 
-pub fn animate_apples(time: Res<Time>, mut apples: Query<&mut Transform, With<Apple>>) {
-    for mut transform in &mut apples {
-        transform.rotate_y(time.delta_secs() * 1.8);
+pub fn animate_apples(
+    time: Res<Time>,
+    mut apples: Query<(&mut Transform, Option<&GoldenApple>), With<Apple>>,
+) {
+    let seconds = time.elapsed_secs();
+    for (mut transform, golden) in &mut apples {
+        transform.rotate_y(time.delta_secs() * if golden.is_some() { 2.5 } else { 1.8 });
+        if golden.is_some() {
+            let pulse = 1.12 + (seconds * 4.0 + transform.translation.x).sin() * 0.08;
+            transform.scale = Vec3::splat(pulse);
+        }
     }
 }
 
@@ -940,7 +1082,7 @@ pub fn collect_apples(
     mut commands: Commands,
     asset_server: Res<AssetServer>,
     player_query: Query<&Transform, With<Skater>>,
-    apple_query: Query<(Entity, &Transform), With<Apple>>,
+    apple_query: Query<(Entity, &Transform, Option<&GoldenApple>), With<Apple>>,
     mut progress: ResMut<GameProgress>,
     session: Res<CoopSession>,
     mut world_events: ResMut<PendingWorldEvents>,
@@ -949,7 +1091,7 @@ pub fn collect_apples(
     let pickup_range = if progress.magnet_timer > 0.0 { 4.2 } else { 1.15 };
     let pickup_range_squared = pickup_range * pickup_range;
 
-    for (entity, apple_transform) in &apple_query {
+    for (entity, apple_transform, golden) in &apple_query {
         let collected = player_query.iter().any(|player| {
             let origin = player.translation + Vec3::new(0.0, 1.25, 0.0);
             origin.distance_squared(apple_transform.translation) < pickup_range_squared
@@ -960,17 +1102,36 @@ pub fn collect_apples(
 
         commands.entity(entity).despawn();
         if !played_sound {
-            commands.spawn((AudioPlayer::new(asset_server.load("audio/apple.wav")), PlaybackSettings::DESPAWN));
+            let sound = if golden.is_some() { "audio/boost.wav" } else { "audio/apple.wav" };
+            commands.spawn((AudioPlayer::new(asset_server.load(sound)), PlaybackSettings::DESPAWN));
             played_sound = true;
         }
         if session.role == SessionRole::Host {
-            push_world_event(&mut world_events, 0, apple_transform.translation);
+            push_world_event(
+                &mut world_events,
+                if golden.is_some() { 3 } else { 0 },
+                apple_transform.translation,
+            );
         }
-        progress.apples = progress.apples.saturating_add(1);
-        progress.advance_challenge(ChallengeKind::CollectApples, 1);
-        progress.score = (progress.distance as u32).saturating_mul(10)
-            .saturating_add(progress.apples.saturating_mul(100))
-            .saturating_add(progress.challenge_bonus)
-            .saturating_add(progress.powerup_bonus);
+
+        progress.combo = if progress.combo_timer > 0.0 {
+            progress.combo.saturating_add(1).min(10)
+        } else {
+            1
+        };
+        progress.combo_timer = 2.8;
+        progress.combo_bonus = progress.combo_bonus
+            .saturating_add(25_u32.saturating_mul(progress.combo as u32));
+
+        if golden.is_some() {
+            progress.apples = progress.apples.saturating_add(5);
+            progress.golden_apples = progress.golden_apples.saturating_add(1);
+            progress.golden_bonus = progress.golden_bonus.saturating_add(750);
+            progress.advance_challenge(ChallengeKind::CollectApples, 5);
+        } else {
+            progress.apples = progress.apples.saturating_add(1);
+            progress.advance_challenge(ChallengeKind::CollectApples, 1);
+        }
+        progress.recalculate_score();
     }
 }
